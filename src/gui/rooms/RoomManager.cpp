@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/27 11:48:23 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/11/30 16:16:55 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,8 +18,6 @@
 # include <string>
 # include <nlohmann/json.hpp>
 
-# include "gui/HUD/TextBoxs/TextBoxManager.hpp"
-# include "gui/HUD/TextBoxs/WaitingTextBox.hpp"
 # include "gui/GameCamera.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "gui/Items/VisualItem.hpp"
@@ -126,11 +124,33 @@ void    		RoomManager::checkItemsPickedUp() {
 
 		if (IsKeyReleased(KEY_E)) {
 			if (CheckCollisionPointRec(this->_user->getPos(), item->getItemBox())) {
-				item->ItemPicked();
-				TextBoxManager::access().addTextBox<WaitingTextBox>("You found an item !");
+				_link.send_commande("TAKE " + item->getID(), Commande::TAKE);
 			}
 		}
 	}
+}
+
+void		RoomManager::pickItems() {
+	std::string reply = _link.getTakeReply();
+	if (reply == "" or reply.find("ERR 408") == 0) { return ; }
+	
+	_current_room->getItems().at(reply.substr(reply.find("=") + 1))->pickItem();
+}
+
+void		RoomManager::removeItems() {
+	for (auto item_pair: this->_current_room->getItems()) {
+		if (item_pair.second->isPicked() == true) {
+			std::cout << "ITEM REMOVED BECAUSE PICKED UP\n";
+			_current_room->removeItem(item_pair.first);
+			return;
+		}
+	}
+}
+
+void			RoomManager::updateItems() {
+	this->checkItemsPickedUp();
+	this->pickItems();
+	this->getCurrentRoom()->updateItemInRoom();
 }
 
 void			RoomManager::updateRoom() {
@@ -139,8 +159,8 @@ void			RoomManager::updateRoom() {
 	if (_changing_room == true) {
 		this->updateRoomState();
 	}
-	
-	this->checkItemsPickedUp();
+
+	this->updateItems();
 }
 
 

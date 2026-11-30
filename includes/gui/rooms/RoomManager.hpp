@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:44:56 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/24 10:11:18 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/11/30 15:51:05 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,8 +61,14 @@ class RoomManager
 		// variable to false
 		void		changeRoom(const std::string &room_id, Direction direction);
 		
+		void		updateItems();
+		
 		// Update items (in the current room) state if the player picked it up
         void    	checkItemsPickedUp();
+
+		void		removeItems();
+
+		void		pickItems();
         
 		// Update current room state
 		void		updateRoom();

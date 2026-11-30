@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 09:13:44 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/11/30 15:22:13 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,7 +86,7 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
     SetTargetFPS(60);
 	// const float panSpeed = 150.0f;
 
-	ServerLink			connection(argc, argv);
+	ServerLink			connection(argc, argv, true);
 
 	LoadedAssets		assets;
 	LoadAssets(world_config, assets);
@@ -113,7 +113,7 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
 		connection.recive();
 	}
 
-	TextBoxManager::access().addTextBox<AutoTextBox>("Test Cedric"); // <-- textBox exemple
+	// TextBoxManager::access().addTextBox<AutoTextBox>("Test Cedric"); // <-- textBox exemple
 
     while (!WindowShouldClose())
     {

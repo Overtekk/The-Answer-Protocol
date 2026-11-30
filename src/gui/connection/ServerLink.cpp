@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/25 14:20:44 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/11/30 15:28:10 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -204,7 +204,7 @@ const std::string	ServerLink::getTakeReply() {
 	if (this->debug == true) {std::cout << "[DEBUG] Take responce = [" << this->lines.front() << "]\n"; }
 
 	// get the command result ad pop it
-	std::string line = move(this->lines.front());
+	std::string line = std::move(this->lines.front());
 	this->lines.pop();
 
 	// remove the commande TAKE from the commande_log to recall it later if needed
