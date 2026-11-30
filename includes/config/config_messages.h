@@ -61,16 +61,18 @@ inline std::string	userAlreadyExist(const std::string& player_name) {
 // ==============
 // === EVENTS ===
 // ==============
-inline std::string	EnterRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "(Room)" RESET ": player " + player_name + " has entered " + zone_name ;}
-inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "(Room)" RESET ": player " + player_name + " has left " + zone_name ;}
-// todo
-inline std::string	RoomChatEvent(const std::string& player_name, const std::string& message) { return NAME_EVENT "(Room)" RESET ": player " + player_name + ": \"" + message + "\"" ;}
-inline std::string	GlobalChatEvent(const std::string& player_name, const std::string& zone_name, const std::string& message) { return NAME_EVENT "(Global)" RESET ": player " + player_name + " (" + zone_name + "): \"" + message + "\"" ;}
-inline std::string	GroupInviteEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "(Group)" RESET ": player " + player_name + " has received an invite to join " + group_name ;}
-inline std::string	GroupJoinEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "(Group)" RESET ": player " + player_name + " has joined " + group_name ;}
-inline std::string	GroupLeaveEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "(Group)" RESET ": player " + player_name + " has left " + group_name ;}
-inline std::string	GroupChatEvent(const std::string& player_name, const std::string& group_name, const std::string& message) { return NAME_EVENT "(Group)" RESET ": player " + player_name + " (" + group_name + "): \"" + message + "\"" ;}
-inline std::string	StatsPlayersEvent() { return NAME_EVENT "Stats: " ;}
+inline std::string	EnterRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE ENTER" RESET ": player " + player_name + " entered " + zone_name + "\n" ;}
+inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE LEAVE" RESET ": player " + player_name + " left " + zone_name + "\n" ;}
+
+inline std::string	RoomChatEvent(const std::string& player_name, const std::string& message) { return NAME_EVENT "ROOM CHAT" RESET ": player " + player_name + ": \"" + message + "\"\n" ;} // todo
+inline std::string	GroupChatEvent(const std::string& player_name, const std::string& group_name, const std::string& message) { return NAME_EVENT "GROUP CHAT" RESET ": player " + player_name + " (" + group_name + "): \"" + message + "\"\n" ;} // todo
+inline std::string	GlobalChatEvent(const std::string& player_name, const std::string& zone_name, const std::string& message) { return NAME_EVENT "GLOBAL CHAT" RESET ": player " + player_name + " (" + zone_name + "): \"" + message + "\"\n" ;} // todo
+
+inline std::string	GroupInviteEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP INVITE" RESET ": player " + player_name + " has received an invite to join " + group_name + "\n" ;} // todo
+inline std::string	GroupJoinEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP JOIN" RESET ": player " + player_name + " has joined " + group_name + "\n" ;} // todo
+inline std::string	GroupLeaveEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP LEAVE" RESET ": player " + player_name + " has left " + group_name + "\n" ;} // todo
+
+inline std::string	StatsPlayersEvent(const std::string& player_count) { return NAME_EVENT "STATS players=" + player_count + RESET "\n" ;}
 
 // ==============
 // ==== MAIN ====

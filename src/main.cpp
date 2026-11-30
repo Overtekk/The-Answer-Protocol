@@ -41,9 +41,9 @@ int main() {
 	// Create the manager.
 	GasterManager gaster(world_data);
 
-	CommandHandler	cmd_handler(gaster);
-
 	TCPEvent	evt_handler(gaster);
+
+	CommandHandler	cmd_handler(gaster, evt_handler);
 
 	// Create the server.
 	TCPServer server(SERVER_PORT, cmd_handler, evt_handler);

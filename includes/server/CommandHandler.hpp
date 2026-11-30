@@ -20,11 +20,13 @@
 
 class GasterManager;
 class TCPSession;
+class TCPEvent;
 
 
 class CommandHandler {
 	private :
 		GasterManager&				_manager;
+		TCPEvent&					_evt_handler;
 
 		// GET COMMAND TYPE
 		void	handleHandshake(TCPSession& session, const std::string& raw_line);
@@ -85,7 +87,7 @@ class CommandHandler {
 
 	public :
 		// --- CONSTRUCTOR ---
-		explicit CommandHandler(GasterManager& manager);
+		explicit CommandHandler(GasterManager& manager, TCPEvent& evt_handler);
 		// --- DESTRUCTOR ---
 		~CommandHandler() = default;
 

@@ -14,24 +14,25 @@
 
 # include <string>
 # include <vector>
+# include <unordered_set>
 
 # include "server/manager/GasterManager.hpp"
 # include "server/TCPSession.hpp"
 
 
-struct EventDetails {
+struct SessionDetails {
+	TCPSession* player_session;
 	std::string	player_name;
-	std::string	evt_type;
-	std::string	evt_message;
 };
 
 
 class TCPEvent {
 	private:
 		GasterManager&				_manager;
+		std::vector<SessionDetails>	_sessions_list;
 
 		// Utils
-		std::vector<std::string>	select_players();
+		std::vector<std::string>		getServerPlayers();
 
 	public:
 		// --- CONSTRUCTOR ---
@@ -39,9 +40,11 @@ class TCPEvent {
 		// --- DESTRUCTOR ---
 		~TCPEvent() = default;
 
-		std::vector<EventDetails>	updateEvents(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
-		void						TCP_room_event(TCPSession& session, const std::string& zone_name, bool leave);
-		void						TCP_global_event(TCPSession& session);
-		void						TCP_group_event(TCPSession& session, std::string& group_name);
-		void						TCP_stats_event(TCPSession& session);
+		void		updateEvents(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
+
+		void		TCP_room_event(TCPSession& session, const std::string& zone_name, bool leave);
+		void		TCP_global_event(TCPSession& session);
+		void		TCP_group_event(TCPSession& session, std::string& group_name);
+
+		std::string	TCP_stats_event(const std::string& zone_name);
 };

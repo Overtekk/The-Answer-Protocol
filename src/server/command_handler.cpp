@@ -175,7 +175,9 @@ void	captalize_the_string(std::string& text) {
 // =========================       METHODS      ===============================
 // ============================================================================
 // --- CONSTRUCTOR ---
-CommandHandler::CommandHandler(GasterManager& manager): _manager(manager) {}
+CommandHandler::CommandHandler(GasterManager& manager, TCPEvent& evt_handler):
+	_manager(manager),
+	_evt_handler(evt_handler) {}
 
 // ============================================================================
 // =========================       PUBLIC      ================================
@@ -522,14 +524,13 @@ void	CommandHandler::commandMove(TCPSession& session, std::string& argument) {
 		return;
 	}
 
-	// Sends message that the player leaves the room
-	event.TCP_room_event(session, prev_room, true);
-
 	// Move player
 	session.add_msg_to_buffer(getTCP_OK_operation(okRoom(_manager.getPlayerRoom(session.getUsername()))));
 
-	// Sends message that the player enters the room
-	event.TCP_room_event(session, _manager.getPlayerRoom(session.getUsername()), false);
+	// Sends message that the player enters or leaves the room
+	_evt_handler.TCP_room_event(session, prev_room, true);
+	_evt_handler.TCP_room_event(session, _manager.getPlayerRoom(session.getUsername()), false);
+
 	return;
 }
 

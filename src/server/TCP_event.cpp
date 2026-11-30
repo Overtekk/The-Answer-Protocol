@@ -30,20 +30,19 @@ TCPEvent::TCPEvent(GasterManager& manager): _manager(manager) {}
 // =========================       PUBLIC      ================================
 // ============================================================================
 // * Updates the events *
-std::vector<EventDetails>	TCPEvent::updateEvents(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions) {
-	std::vector<std::string>	player_list = select_players();
-	std::vector<EventDetails>	msg_list;
+void TCPEvent::updateEvents(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions) {
+	_sessions_list.clear();
 
 	for (auto& it : sessions) {
-		EventDetails message;
-		TCPSession& session = *it.second;
-		message.player_name = session.getUsername();
-		message.evt_type = "";
-		message.evt_message = "";
-		msg_list.push_back(message);
+		TCPSession& other = *it.second;
+		if (other.getSessionState() != SessionState::AUTHENTICATED)
+			continue;
+		
+		SessionDetails session;
+		session.player_session = &other;
+		session.player_name = other.getUsername();
+		_sessions_list.push_back(session);
 	}
-
-	return msg_list;
 }
 
 
@@ -51,18 +50,25 @@ std::vector<EventDetails>	TCPEvent::updateEvents(std::unordered_map<int, std::un
 void TCPEvent::TCP_room_event(TCPSession& session, const std::string& zone_name, bool leave) {
 	std::string	event;
 
+	// Retrieve the event
 	if (leave == true)
 		event = LeaveRoomEvent(session.getUsername(), zone_name);
 	else
 		event = EnterRoomEvent(session.getUsername(), zone_name);
 
+	std::string stats = TCP_stats_event(zone_name);
+
 	// Sends event to every players in the room
-	for (const EventDetails& msg : msg_list) {
-		for (auto& it : sessions) {
-			TCPSession& session = *it.second;
-			if (session.getUsername() != msg.player_name)
-				session.add_msg_to_buffer(msg.evt_message);
-		}
+	for (const SessionDetails& other : _sessions_list) {
+		// Players are not in the same room 
+		if (_manager.getPlayerRoom(other.player_name) != zone_name)
+			continue;
+
+		// To avoid notifying session moving
+		if (other.player_session != &session)
+			other.player_session->add_msg_to_buffer(event);
+		
+		other.player_session->add_msg_to_buffer(stats);
 	}
 }
 
@@ -87,16 +93,24 @@ void TCPEvent::TCP_room_event(TCPSession& session, const std::string& zone_name,
 
 
 // * Handles Stats Event. *
-// void TCPEvent::TCP_stats_event(TCPSession& session) { // todo
-// 	;
-// }
+std::string TCPEvent::TCP_stats_event(const std::string& zone_name) {
+	int	count = 0;
+
+	// Counts the players in the same room
+	for (const SessionDetails& other : _sessions_list) {
+		if (_manager.getPlayerRoom(other.player_name) == zone_name)
+			count += 1;
+	}
+
+	return StatsPlayersEvent(std::to_string(count));
+}
 
 
 // ============================================================================
 // =========================       PRIVATE      ===============================
 // ============================================================================
 // * Makes a list of players included for the event message. *
-std::vector<std::string> TCPEvent::select_players() {
+std::vector<std::string> TCPEvent::getServerPlayers() {
 	std::string					raw_list = _manager.getListOfPlayers();
 	std::vector<std::string>	player_list;
 	std::string					delim = ", ";

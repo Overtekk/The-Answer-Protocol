@@ -71,6 +71,7 @@ void	TCPServer::run() {
 			// console input (stdin)
 			else if (fd == STDIN_FILENO && (revents & POLLIN)) {
 				handleStdinRead();
+				_evt_handler.updateEvents(_sessions);
 			}
 			// new client
 			else if (fd == _listen_socket.getFD() && revents & POLLIN) {
@@ -261,6 +262,7 @@ void	TCPServer::handleClientRead(int fd) {
 	// Send the line to the command handler
 	for (const auto& line : lines) {
 		_cmd_handler.processCommand(*(it->second), line);
+		_evt_handler.updateEvents(_sessions);
 	}
 }
 
@@ -289,4 +291,9 @@ void	TCPServer::handleClientWrite(int fd) {
 }
 
 // * Disconnect a client. *
-void	TCPServer::disconnectedClient(int fd) { _sessions.erase(fd); }
+void	TCPServer::disconnectedClient(int fd) { 
+	_sessions.erase(fd);
+
+	// Updates the sessions list
+	_evt_handler.updateEvents(_sessions);
+}
