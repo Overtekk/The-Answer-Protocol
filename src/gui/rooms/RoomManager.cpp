@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/25 11:57:11 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/11/27 11:48:23 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@
 # include <string>
 # include <nlohmann/json.hpp>
 
+# include "gui/HUD/TextBoxs/TextBoxManager.hpp"
+# include "gui/HUD/TextBoxs/WaitingTextBox.hpp"
 # include "gui/GameCamera.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "gui/Items/VisualItem.hpp"
@@ -123,9 +125,9 @@ void    		RoomManager::checkItemsPickedUp() {
 		VisualItem	*item = item_pair.second;
 
 		if (IsKeyReleased(KEY_E)) {
-			if (CheckCollisionPointRec(this->_user->getPos(), item->getItemBox())
-			) {
+			if (CheckCollisionPointRec(this->_user->getPos(), item->getItemBox())) {
 				item->ItemPicked();
+				TextBoxManager::access().addTextBox<WaitingTextBox>("You found an item !");
 			}
 		}
 	}
