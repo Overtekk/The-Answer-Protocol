@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/25 11:07:51 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/25 13:41:41 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/11/30 09:07:56 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,6 +109,8 @@ void User::update() {
 };
 
 bool		User::checkMapCollision(Rectangle &user_foot) {
+    if (_room->getCurrentRoom()->getTileMap()->layersLength <= 1) { return false;} // used for a map with a bad structur
+
     TmxLayer 	*object_layers = _room->getCurrentRoom()->getTileMap()->layers[3].layers; // we collect all the sub layer from the 3rd level
 	int32_t		nb_layers = _room->getCurrentRoom()->getTileMap()->layers[3].layersLength; // how many sub layer we have
 	int 		i = 0;

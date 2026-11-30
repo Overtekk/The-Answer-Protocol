@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 15:21:42 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/27 15:30:22 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/11/30 08:46:48 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,7 +81,7 @@ class TextBoxManager {
 		// update box lifetime and remove it when the fifetime as eddend
         void    updatedTextBoxes();
 
-		// Return is the queu is empty or not
+		// Return if the queu is empty or not
 		bool	boxQueuEmpty() const;
 
 		// Draw the box and display the formated text

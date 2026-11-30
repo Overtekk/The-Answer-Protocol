@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/27 13:57:31 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/11/30 09:13:44 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,7 +113,7 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
 		connection.recive();
 	}
 
-	// TextBoxManager::access().addTextBox<AutoTextBox>("Test Cedric"); <-- textBox exemple
+	TextBoxManager::access().addTextBox<AutoTextBox>("Test Cedric"); // <-- textBox exemple
 
     while (!WindowShouldClose())
     {
