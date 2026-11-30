@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:07:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 11:50:04 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 14:39:53 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include <unordered_map>
 # include <string>
 # include <random>
+# include <string>
 
 # include "base_class/entities/Enemy.hpp"
 # include "base_class/entities/Player.hpp"
@@ -23,7 +24,6 @@
 # include "core/CombatBehavior.hpp"
 # include "core/DialogueManager.hpp"
 # include "core/CombatTypes.hpp"
-# include "core/DefaultBehavior.hpp"
 # include "config/Enums.hpp"
 
 

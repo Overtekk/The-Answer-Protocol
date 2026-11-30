@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 10:33:11 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 14:35:45 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -542,7 +542,7 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 
 		// The queue is empty: the enemy plays and we fill the queue with what happened
 		if (combat.messages.empty()) {
-			combat.messages.push(_combat_manager.enemyBasicAttack(combat.player, combat.entity));
+			combat.messages.push(_combat_manager.enemyTurn(combat.player, combat.entity, combat.context));
 
 			// Only read the result here (no erase). The combat really ends when the queue is empty.
 			combat.end_status = _combat_manager.getCombatStatus(combat.player, combat.entity);
@@ -823,7 +823,7 @@ ActReturn					GasterManager::combatAct(const std::string &player_name, const std
 		return result;
 	}
 
-	result = _combat_manager.enemyAct(it->second.entity, action);
+	result = _combat_manager.enemyAct(it->second.entity, it->second.context, action);
 
 	return result;
 }

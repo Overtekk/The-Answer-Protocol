@@ -6,11 +6,12 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:36:35 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 11:44:21 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 14:38:53 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <optional>
+#include <tuple>
 
 # include "core/DefaultBehavior.hpp"
 # include "config/config_messages.h"
@@ -32,6 +33,8 @@ DefaultBehavior::DefaultBehavior(DialogueManager& dialogue_manager, CombatManage
 // =====================         PUBLIC      ==================================
 // ============================================================================
 std::string	DefaultBehavior::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
+	std::ignore = context;
+
 	_combat_manager.setRandomSparedStatus(entity);
 	return _combat_manager.enemyBasicAttack(player, entity);
 }
@@ -47,9 +50,12 @@ std::vector<std::string>	DefaultBehavior::getActionNames() const {
 
 std::optional<ActReturn>	DefaultBehavior::actSpecific(Enemy* enemy, CombatContext& context, const std::string& action) {
 	ActReturn result;
+	std::ignore = context;
 
 	if (action == "talk")
 		result.message = actDefaultActTalk(enemy->getName());
+	else
+		return std::nullopt;
 
-	return std::nullopt;
+	return result;
 }

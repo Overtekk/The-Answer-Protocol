@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 11:54:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 14:40:13 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,13 +15,12 @@
 # include <memory>
 # include <random>
 # include <string>
-# include <vector>
 
 # include "base_class/entities/Player.hpp"
 # include "base_class/entities/Entity.hpp"
 # include "base_class/entities/Enemy.hpp"
 # include "core/CombatManager.hpp"
-#include "core/DefaultBehavior.hpp"
+# include "core/DefaultBehavior.hpp"
 # include "core/DialogueManager.hpp"
 # include "core/CombatTypes.hpp"
 # include "config/Enums.hpp"
@@ -33,8 +32,9 @@
 // ============================================================================
 CombatManager::CombatManager(DialogueManager& dialogue_manager):
 	_dialogue_manager(dialogue_manager),
-	_behaviors[EnemyBehavior::BASIC] = std::make_unique<DefaultBehavior>(_dialogue_manager, *this);
-	_rng(std::random_device{}()) {}
+	_rng(std::random_device{}()) {
+		_behaviors[EnemyBehavior::BASIC] = std::make_unique<DefaultBehavior>(_dialogue_manager, *this);
+	}
 
 
 // ============================================================================
@@ -148,37 +148,13 @@ ActReturn			CombatManager::enemyAct(Entity *entity, CombatContext& context, cons
 	if (!enemy)
 		return result;
 
-	switch (entity->getBehavior()) {
-		case EnemyBehavior::BASIC:			result = actDefault(enemy, action);	break;
-		case EnemyBehavior::VIROVIROKUN:	result = actDefault(enemy, action);	break;
-		case EnemyBehavior::MAUS:			result = actDefault(enemy, action);	break;
-		case EnemyBehavior::KAWKAW:			result = actDefault(enemy, action);	break;
-		case EnemyBehavior::SWATCHLINGS:	result = actDefault(enemy, action);	break;
-		case EnemyBehavior::K_ROUND:		result = actDefault(enemy, action);	break;
-		case EnemyBehavior::GUARD_DOG:		result = actDefault(enemy, action);	break;
-		case EnemyBehavior::QUEEN:			result = actDefault(enemy, action);	break;
-	}
-
-	return result;
+	return getBehavior(entity->getBehavior()).act(enemy, context, action);
 }
 
 
 // TURN
 const std::string	CombatManager::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
-	std::string	result;
-
-	switch (entity->getBehavior()) {
-		case EnemyBehavior::BASIC:			result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::VIROVIROKUN:	result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::MAUS:			result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::KAWKAW:			result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::SWATCHLINGS:	result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::K_ROUND:		result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::GUARD_DOG:		result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::QUEEN:			result = enemyBasicAttack(player, entity);	break;
-	}
-
-	return result;
+	return getBehavior(entity->getBehavior()).enemyTurn(player, entity, context);
 }
 
 
@@ -258,7 +234,7 @@ const std::string	CombatManager::rewardsPlayer(Player *player, Enemy *enemy) {
 // =====================         PRIVATE      =================================
 // ============================================================================
 
-bool		CombatManager::setRandomSparedStatus(Entity *entity) {
+bool				CombatManager::setRandomSparedStatus(Entity *entity) {
 	Enemy* enemy = dynamic_cast<Enemy*>(entity);
 	if (!enemy)
 		return false;
@@ -277,43 +253,10 @@ bool		CombatManager::setRandomSparedStatus(Entity *entity) {
 }
 
 
-ActReturn	CombatManager::actDefault(Enemy *enemy, const std::string &action) {
-	ActReturn result = {};
+CombatBehavior&		CombatManager::getBehavior(EnemyBehavior behavior) const {
+	auto it = _behaviors.find(behavior);
+	if (it == _behaviors.end())
+		_behaviors.find(EnemyBehavior::BASIC);
 
-	std::vector<std::string> available_actions = {"check", "talk"};
-
-	if (action == available_actions[0])
-		result.message = getCheckStatus(enemy);
-
-	else if (action == available_actions[1])
-		result.message = actDefaultActTalk(enemy->getName());
-
-	else {
-		result.message = getActListCommands(available_actions);
-		result.next_turn = false;
-	}
-
-	return result;
-}
-
-
-
-ActReturn	CombatManager::ActVirovirokun(Enemy *enemy, const std::string &action) {
-	ActReturn result = {};
-
-	std::vector<std::string> available_actions = {"check", "cure"};
-
-	if (action == available_actions[0])
-		result.message = getCheckStatus(enemy);
-
-	else if (action == available_actions[1]) {
-
-	}
-
-	else {
-		result.message = getActListCommands(available_actions);
-		result.next_turn = false;
-	}
-
-	return result;
+	return *it->second;
 }

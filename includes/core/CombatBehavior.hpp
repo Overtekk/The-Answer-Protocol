@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:03:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 11:27:28 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 14:39:13 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ class	CombatBehavior {
 
 		ActReturn	act(Enemy* enemy, CombatContext& context, const std::string& action);
 
-		virtual std::string	enemyTurn(Player* player, Entity* entity, CombatContext& context);
+		virtual std::string	enemyTurn(Player* player, Entity* entity, CombatContext& context) = 0;
 
 	protected :
 		virtual std::vector<std::string>	getActionNames() const = 0;
