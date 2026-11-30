@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 14:13:25 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 10:29:42 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -806,7 +806,7 @@ void						GasterManager::finishCombat(const std::string &player_name) {
 		enemy->setCanBeSparedState(false);
 	}
 
-	it->second.entity->setHealth(enemy->getMaxHealth());
+	it->second.entity->setHealth(it->second.entity->getMaxHealth());
 	_combat_manager.finishCombat(it->second.player);
 	_combat_lists.erase(it);
 }

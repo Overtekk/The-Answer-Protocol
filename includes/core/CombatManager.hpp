@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:07:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 09:16:50 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 10:28:22 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,9 +44,9 @@ class CombatManager {
 		// - Methods -
 		bool				setRandomSparedStatus(Entity* entity);
 		const std::string	getCheckStatus(Enemy* enemy);
-		const std::string	getActListCommands(std::vector<std::string>& available_actions);
+		const std::string	getActListCommands(const std::vector<std::string>& available_actions);
 		ActReturn			actDefault(Enemy* enemy, const std::string& action);
-		ActReturn			enemyActVirovirokun(Enemy* enemy, const std::string& action);
+		ActReturn			ActVirovirokun(Enemy* enemy, const std::string& action);
 
 	public :
 		// --- CONSTRUCTOR ---

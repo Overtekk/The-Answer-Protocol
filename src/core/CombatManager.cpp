@@ -6,15 +6,14 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 09:39:53 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 10:28:57 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <algorithm>
-#include <cctype>
+# include <cctype>
 # include <random>
 # include <string>
-#include <tuple>
 # include <vector>
 
 # include "core/CombatManager.hpp"
@@ -287,14 +286,15 @@ const std::string	CombatManager::getCheckStatus(Enemy* enemy) {
 }
 
 
-const std::string	CombatManager::getActListCommands(std::vector<std::string> &available_actions) {
+const std::string	CombatManager::getActListCommands(const std::vector<std::string>& available_actions) {
 	std::string result = "Actions: ";
 
-	for (auto& actions : available_actions) {
-		for (char& c : actions)
+	for (auto& action : available_actions) {
+		std::string action_copy = action;
+		for (char& c : action_copy)
 			c = std::toupper(c);
 
-		result += actions + ", ";
+		result += action_copy + ", ";
 	}
 
 	result.pop_back();
@@ -323,7 +323,7 @@ ActReturn	CombatManager::actDefault(Enemy *enemy, const std::string &action) {
 
 
 
-ActReturn	CombatManager::enemyActVirovirokun(Enemy *enemy, const std::string &action) {
+ActReturn	CombatManager::ActVirovirokun(Enemy *enemy, const std::string &action) {
 	ActReturn result = {};
 
 	std::vector<std::string> available_actions = {"check", "cure"};
