@@ -6,13 +6,16 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 08:52:28 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 09:39:53 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <algorithm>
+#include <cctype>
 # include <random>
 # include <string>
+#include <tuple>
+# include <vector>
 
 # include "core/CombatManager.hpp"
 # include "base_class/entities/Player.hpp"
@@ -273,25 +276,67 @@ bool		CombatManager::setRandomSparedStatus(Entity *entity) {
 }
 
 
+const std::string	CombatManager::getCheckStatus(Enemy* enemy) {
+	if (enemy->getCanBeSparedState())
+		return _dialogue_manager.getCanSpareText(enemy->getID());
+
+	else if (enemy->getMaxHealth() / 3 > enemy->getHealth())
+		return _dialogue_manager.getLowHPText(enemy->getID());
+
+	return _dialogue_manager.getCheckDialogue(enemy->getID());
+}
+
+
+const std::string	CombatManager::getActListCommands(std::vector<std::string> &available_actions) {
+	std::string result = "Actions: ";
+
+	for (auto& actions : available_actions) {
+		for (char& c : actions)
+			c = std::toupper(c);
+
+		result += actions + ", ";
+	}
+
+	result.pop_back();
+	result.pop_back();
+	return result;
+}
+
 ActReturn	CombatManager::actDefault(Enemy *enemy, const std::string &action) {
 	ActReturn result = {};
 
-	if (action == "talk")
+	std::vector<std::string> available_actions = {"check", "talk"};
+
+	if (action == available_actions[0])
+		result.message = getCheckStatus(enemy);
+
+	else if (action == available_actions[1])
 		result.message = actDefaultActTalk(enemy->getName());
 
-	else if (action == "check") {
-		if (enemy->getCanBeSparedState())
-			result.message = _dialogue_manager.getCanSpareText(enemy->getID());
+	else {
+		result.message = getActListCommands(available_actions);
+		result.next_turn = false;
+	}
 
-		else if (enemy->getMaxHealth() / 3 > enemy->getHealth())
-			result.message = _dialogue_manager.getLowHPText(enemy->getID());
+	return result;
+}
 
-		else
-			result.message = _dialogue_manager.getCheckDialogue(enemy->getID());
+
+
+ActReturn	CombatManager::enemyActVirovirokun(Enemy *enemy, const std::string &action) {
+	ActReturn result = {};
+
+	std::vector<std::string> available_actions = {"check", "cure"};
+
+	if (action == available_actions[0])
+		result.message = getCheckStatus(enemy);
+
+	else if (action == available_actions[1]) {
+
 	}
 
 	else {
-		result.message = "Actions: TALK, CHECK";
+		result.message = getActListCommands(available_actions);
 		result.next_turn = false;
 	}
 

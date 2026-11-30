@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:07:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 08:50:31 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 09:16:50 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 
 # include <string>
 # include <random>
+# include <vector>
 
 # include "base_class/entities/Enemy.hpp"
 # include "base_class/entities/Player.hpp"
@@ -40,9 +41,12 @@ class CombatManager {
 		inline static constexpr float	MAX_FLEE_CHANCE = 90.0f;
 		std::mt19937	_rng;
 
-		bool		setRandomSparedStatus(Entity* entity);
-		ActReturn	actDefault(Enemy* enemy, const std::string& action);
-		ActReturn	enemyActVirovirokun(Enemy* enemy, const std::string& action);
+		// - Methods -
+		bool				setRandomSparedStatus(Entity* entity);
+		const std::string	getCheckStatus(Enemy* enemy);
+		const std::string	getActListCommands(std::vector<std::string>& available_actions);
+		ActReturn			actDefault(Enemy* enemy, const std::string& action);
+		ActReturn			enemyActVirovirokun(Enemy* enemy, const std::string& action);
 
 	public :
 		// --- CONSTRUCTOR ---
