@@ -6,21 +6,24 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 10:28:57 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 11:54:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <algorithm>
 # include <cctype>
+# include <memory>
 # include <random>
 # include <string>
 # include <vector>
 
-# include "core/CombatManager.hpp"
 # include "base_class/entities/Player.hpp"
 # include "base_class/entities/Entity.hpp"
 # include "base_class/entities/Enemy.hpp"
+# include "core/CombatManager.hpp"
+#include "core/DefaultBehavior.hpp"
 # include "core/DialogueManager.hpp"
+# include "core/CombatTypes.hpp"
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 
@@ -30,6 +33,7 @@
 // ============================================================================
 CombatManager::CombatManager(DialogueManager& dialogue_manager):
 	_dialogue_manager(dialogue_manager),
+	_behaviors[EnemyBehavior::BASIC] = std::make_unique<DefaultBehavior>(_dialogue_manager, *this);
 	_rng(std::random_device{}()) {}
 
 
@@ -108,8 +112,6 @@ const std::string	CombatManager::playerBasicAttack(Player *player, Entity *entit
 
 
 const std::string	CombatManager::enemyBasicAttack(Player *player, Entity *entity) {
-	setRandomSparedStatus(entity);
-
 	// player chance
 	float bonus_chance = std::clamp((player->getLuck() * BONUS_CHANCE_MULTIPLIER), 0.0f, 100.0f);
 
@@ -139,7 +141,7 @@ const std::string	CombatManager::enemyBasicAttack(Player *player, Entity *entity
 
 
 // ACT
-ActReturn	CombatManager::enemyAct(Entity *entity, const std::string& action) {
+ActReturn			CombatManager::enemyAct(Entity *entity, CombatContext& context, const std::string& action) {
 	ActReturn	result;
 
 	Enemy* enemy = dynamic_cast<Enemy*>(entity);
@@ -162,7 +164,7 @@ ActReturn	CombatManager::enemyAct(Entity *entity, const std::string& action) {
 
 
 // TURN
-const std::string	CombatManager::enemyTurn(Player* player, Entity* entity) {
+const std::string	CombatManager::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
 	std::string	result;
 
 	switch (entity->getBehavior()) {
@@ -274,33 +276,6 @@ bool		CombatManager::setRandomSparedStatus(Entity *entity) {
 
 }
 
-
-const std::string	CombatManager::getCheckStatus(Enemy* enemy) {
-	if (enemy->getCanBeSparedState())
-		return _dialogue_manager.getCanSpareText(enemy->getID());
-
-	else if (enemy->getMaxHealth() / 3 > enemy->getHealth())
-		return _dialogue_manager.getLowHPText(enemy->getID());
-
-	return _dialogue_manager.getCheckDialogue(enemy->getID());
-}
-
-
-const std::string	CombatManager::getActListCommands(const std::vector<std::string>& available_actions) {
-	std::string result = "Actions: ";
-
-	for (auto& action : available_actions) {
-		std::string action_copy = action;
-		for (char& c : action_copy)
-			c = std::toupper(c);
-
-		result += action_copy + ", ";
-	}
-
-	result.pop_back();
-	result.pop_back();
-	return result;
-}
 
 ActReturn	CombatManager::actDefault(Enemy *enemy, const std::string &action) {
 	ActReturn result = {};

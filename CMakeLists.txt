@@ -65,6 +65,8 @@ set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 	src/core/DialogueManager.cpp
 	src/core/CombatManager.cpp
 	src/core/ShopManager.cpp
+	src/core/CombatBehavior.cpp
+	src/core/DefaultBehavior.cpp
 	src/config/enemy_template.cpp
 	src/utils/files.cpp
 	src/utils/random.cpp

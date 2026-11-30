@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 10:29:42 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 10:33:11 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,7 @@
 # include "core/CombatManager.hpp"
 # include "core/QuestManager.hpp"
 # include "core/DialogueManager.hpp"
+# include "core/CombatManager.hpp"
 # include "server/manager/GasterManager.hpp"
 # include "config/WorldConfig.hpp"
 # include "config/WorldState.hpp"

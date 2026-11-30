@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 14:11:25 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 11:10:44 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,10 +22,11 @@
 # include "config/Enums.hpp"
 # include "config/WorldConfig.hpp"
 # include "config/WorldState.hpp"
+# include "core/CombatTypes.hpp"
 # include "core/QuestManager.hpp"
 # include "core/DialogueManager.hpp"
-# include "core/CombatManager.hpp"
 # include "core/ShopManager.hpp"
+# include "core/CombatManager.hpp"
 
 
 // Dialogue
@@ -38,7 +39,7 @@ struct TalkResult {
 	bool		has_more = false;
 };
 
-// Combat
+// Combat logic
 enum class CombatTurn {PLAYER, ENTITY, NONE};
 inline constexpr std::chrono::milliseconds	COMBAT_CLOCK_DELAY{1000};
 
@@ -49,10 +50,12 @@ struct CombatMessage {
 	bool		combat_over = false;
 };
 
+// Progress of a combat between player and enemy
 struct CombatProgress {
 	Player*		player;
 	Entity*		entity;
-	CombatTurn	turn = CombatTurn::PLAYER;
+	CombatTurn		turn = CombatTurn::PLAYER;
+	CombatContext	context;
 	std::chrono::steady_clock::time_point	next_action_time;
 	std::queue<std::string>					messages;			// messages waiting to be sent, one per delay
 	CombatStatus							end_status = CombatStatus::NOTHING;	// result of the enemy action

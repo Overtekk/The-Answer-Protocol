@@ -6,32 +6,31 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:07:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 10:28:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 11:50:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #pragma once
 
+# include <memory>
+# include <unordered_map>
 # include <string>
 # include <random>
-# include <vector>
 
 # include "base_class/entities/Enemy.hpp"
 # include "base_class/entities/Player.hpp"
 # include "base_class/entities/Entity.hpp"
+# include "core/CombatBehavior.hpp"
 # include "core/DialogueManager.hpp"
+# include "core/CombatTypes.hpp"
+# include "core/DefaultBehavior.hpp"
 # include "config/Enums.hpp"
-
-
-struct ActReturn {
-	std::string	message;
-	bool	next_turn = true;
-};
 
 
 class CombatManager {
 	private :
 		DialogueManager&	_dialogue_manager;
+		std::unordered_map<EnemyBehavior, std::unique_ptr<CombatBehavior>>	_behaviors;
 
 		inline static constexpr float	BONUS_CHANCE_MULTIPLIER = 0.66f;
 		inline static constexpr float	BASE_LUCK_FLEE = 0.5f;
@@ -42,11 +41,7 @@ class CombatManager {
 		std::mt19937	_rng;
 
 		// - Methods -
-		bool				setRandomSparedStatus(Entity* entity);
-		const std::string	getCheckStatus(Enemy* enemy);
-		const std::string	getActListCommands(const std::vector<std::string>& available_actions);
-		ActReturn			actDefault(Enemy* enemy, const std::string& action);
-		ActReturn			ActVirovirokun(Enemy* enemy, const std::string& action);
+		CombatBehavior&		getBehavior(EnemyBehavior behavior) const;
 
 	public :
 		// --- CONSTRUCTOR ---
@@ -61,23 +56,25 @@ class CombatManager {
 		// COMBAT STATUS
 		const std::string	getCombatStats(Player* player, Entity* entity) const;
 		CombatStatus		getCombatStatus(Player* player, Entity* entity) const;
+		bool				setRandomSparedStatus(Entity* entity);
 
 		// ATTACK
 		const std::string	playerBasicAttack(Player* player, Entity* entity);
 		const std::string	enemyBasicAttack(Player* player, Entity* entity);
 
 		// ACT
-		ActReturn	enemyAct(Entity* entity, const std::string& action);
+		ActReturn			enemyAct(Entity* entity, CombatContext& context, const std::string& action);
 
 		// TURN
-		const std::string	enemyTurn(Player* player, Entity* entity);
+		const std::string	enemyTurn(Player* player, Entity* entity, CombatContext& context);
 
 		// SPARE
-		bool	trySpare(Entity* entity);
+		bool				trySpare(Entity* entity);
 
 		// RUNAWAY
-		bool	tryFlee(Player* player, Entity* entity);
+		bool				tryFlee(Player* player, Entity* entity);
 
 		// REWARDS
 		const std::string	rewardsPlayer(Player* player, Enemy* enemy);
+
 };

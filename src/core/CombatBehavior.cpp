@@ -1,0 +1,88 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   CombatBehavior.cpp                                 :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/30 11:15:54 by roandrie          #+#    #+#             */
+/*   Updated: 2026/11/30 11:31:25 by roandrie         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+# include <cctype>
+# include <optional>
+# include <vector>
+# include <string>
+
+# include "core/CombatBehavior.hpp"
+# include "core/CombatManager.hpp"
+# include "core/CombatTypes.hpp"
+# include "core/DialogueManager.hpp"
+# include "base_class/entities/Enemy.hpp"
+
+
+// ============================================================================
+// =====================       CONSTRUCTOR      ===============================
+// ============================================================================
+CombatBehavior::CombatBehavior(DialogueManager& dialogue_manager, CombatManager& combat_manager):
+	_dialogue_manager(dialogue_manager),
+	_combat_manager(combat_manager) {}
+
+
+// ============================================================================
+// =====================         PUBLIC      ==================================
+// ============================================================================
+
+ActReturn	CombatBehavior::act(Enemy* enemy, CombatContext& context, const std::string& action) {
+	ActReturn result;
+
+	if (action == "check") {
+		result.message = getCheckStatus(enemy);
+		return result;
+	}
+
+	std::optional<ActReturn> specific = actSpecific(enemy, context, action);
+	if (specific)
+		return *specific;
+
+	std::vector<std::string> names = {"check"};
+	std::vector<std::string> more = getActionNames();
+	names.insert(names.end(), more.begin(), more.end());
+
+	result.message = getActListCommands(names);
+	result.next_turn = false;
+	return result;
+}
+
+
+// ============================================================================
+// =====================         PRIVATE      =================================
+// ============================================================================
+
+const std::string	CombatBehavior::getCheckStatus(Enemy* enemy) const {
+	if (enemy->getCanBeSparedState())
+		return _dialogue_manager.getCanSpareText(enemy->getID());
+
+	else if (enemy->getMaxHealth() / 3 > enemy->getHealth())
+		return _dialogue_manager.getLowHPText(enemy->getID());
+
+	return _dialogue_manager.getCheckDialogue(enemy->getID());
+}
+
+
+const std::string	CombatBehavior::getActListCommands(const std::vector<std::string>& available_actions) const {
+	std::string result = "Actions: ";
+
+	for (auto& action : available_actions) {
+		std::string action_copy = action;
+		for (char& c : action_copy)
+			c = std::toupper(c);
+
+		result += action_copy + ", ";
+	}
+
+	result.pop_back();
+	result.pop_back();
+	return result;
+}
