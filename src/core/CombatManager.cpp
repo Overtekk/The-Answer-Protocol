@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 13:56:46 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 08:52:28 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -140,15 +140,19 @@ const std::string	CombatManager::enemyBasicAttack(Player *player, Entity *entity
 ActReturn	CombatManager::enemyAct(Entity *entity, const std::string& action) {
 	ActReturn	result;
 
+	Enemy* enemy = dynamic_cast<Enemy*>(entity);
+	if (!enemy)
+		return result;
+
 	switch (entity->getBehavior()) {
-		case EnemyBehavior::BASIC:			result = actDefault(entity, action);	break;
-		case EnemyBehavior::VIROVIROKUN:	result = actDefault(entity, action);	break;
-		case EnemyBehavior::MAUS:			result = actDefault(entity, action);	break;
-		case EnemyBehavior::KAWKAW:			result = actDefault(entity, action);	break;
-		case EnemyBehavior::SWATCHLINGS:	result = actDefault(entity, action);	break;
-		case EnemyBehavior::K_ROUND:		result = actDefault(entity, action);	break;
-		case EnemyBehavior::GUARD_DOG:		result = actDefault(entity, action);	break;
-		case EnemyBehavior::QUEEN:			result = actDefault(entity, action);	break;
+		case EnemyBehavior::BASIC:			result = actDefault(enemy, action);	break;
+		case EnemyBehavior::VIROVIROKUN:	result = actDefault(enemy, action);	break;
+		case EnemyBehavior::MAUS:			result = actDefault(enemy, action);	break;
+		case EnemyBehavior::KAWKAW:			result = actDefault(enemy, action);	break;
+		case EnemyBehavior::SWATCHLINGS:	result = actDefault(enemy, action);	break;
+		case EnemyBehavior::K_ROUND:		result = actDefault(enemy, action);	break;
+		case EnemyBehavior::GUARD_DOG:		result = actDefault(enemy, action);	break;
+		case EnemyBehavior::QUEEN:			result = actDefault(enemy, action);	break;
 	}
 
 	return result;
@@ -269,11 +273,8 @@ bool		CombatManager::setRandomSparedStatus(Entity *entity) {
 }
 
 
-ActReturn	CombatManager::actDefault(Entity *entity, const std::string &action) {
+ActReturn	CombatManager::actDefault(Enemy *enemy, const std::string &action) {
 	ActReturn result = {};
-	Enemy* enemy = dynamic_cast<Enemy*>(entity);
-	if (!enemy)
-		return result;
 
 	if (action == "talk")
 		result.message = actDefaultActTalk(enemy->getName());
