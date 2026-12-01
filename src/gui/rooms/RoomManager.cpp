@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 10:35:05 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 16:07:49 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@
 # include "gui/GameCamera.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "gui/Items/VisualItem.hpp"
+#include "gui/Items/VisualItemInRoom.hpp"
 # include "gui/rooms/VisualRoom.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "gui/connection/ServerLink.hpp"
@@ -76,22 +77,22 @@ void    		RoomManager::addItemsToRoom(const json &data) {
 
 		if (item_data[1] == "weapon") {
 			std::cout << "weapon item ";
-			item = this->_data.getAddWeapon(item_data[0], creation_position);
+			item = this->_data.getAddWeapon(item_data[0]);
 		}
 		else if (item_data[1] == "key") {
 			std::cout << "key item ";	
-			item = this->_data.getAddKey(item_data[0], creation_position);
+			item = this->_data.getAddKey(item_data[0]);
 		}
 		else if (item_data[1] == "consumable") {
 			std::cout << "consumable item ";
-			item = this->_data.getAddConsumable(item_data[0], creation_position);
+			item = this->_data.getAddConsumable(item_data[0]);
 		}
 		else {
 			std::cout << "untyped item ";
-			item = this->_data.getAddItem(item_data[0], creation_position);
+			item = this->_data.getAddItem(item_data[0]);
 		}
 
-		this->_current_room->addItem(item, item_data[0]);
+		this->_current_room->addItem(VisualItemInRoom(item, 1.0f, creation_position));
 	}
 }
 
@@ -119,12 +120,13 @@ void			RoomManager::changeRoom(const std::string &room_id, Direction direction) 
 }
 
 void    		RoomManager::checkItemsPickedUp() {
-	for (auto item_pair : this->_current_room->getItems()) {
-		VisualItem	*item = item_pair.second;
+	for (auto &item_pair : this->_current_room->getItems()) {
+		VisualItemInRoom	item = item_pair.second;
 
 		if (IsKeyReleased(KEY_E)) {
-			if (CheckCollisionPointRec(this->_user->getPos(), item->getItemBox())) {
-				_link.send_commande("TAKE " + item->getID(), Commande::TAKE);
+			if (CheckCollisionPointRec(this->_user->getPos(), item.getItemBox())) {
+				_link.send_commande("TAKE " + item.getItemID(), Commande::TAKE);
+				_itemPickedPanding.push(item_pair.first);
 			}
 		}
 	}
@@ -134,7 +136,9 @@ void		RoomManager::pickItems() {
 	std::string reply = _link.getTakeReply();
 	if (reply == "" or reply.find("ERR 408") == 0) { return ; }
 	
-	_current_room->getItems().at(reply.substr(reply.find("=") + 1))->pickItem();
+	_current_room->getItem(_itemPickedPanding.front())->pickItem();
+	_itemPickedPanding.pop();
+	std::cout << "queue size = [" << _itemPickedPanding.size() << "]\n";
 }
 
 void			RoomManager::updateItems() {

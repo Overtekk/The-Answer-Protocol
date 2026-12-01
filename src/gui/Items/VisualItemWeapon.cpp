@@ -6,11 +6,9 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:38:04 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/10/19 11:52:14 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 11:28:40 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
-# include <iostream>
 
 # include "raylib.h"
 # include "gui/Items/VisualItemWeapon.hpp"
@@ -18,10 +16,12 @@
 VisualItemWeapon::VisualItemWeapon(
     const std::string &id,
 	const LoadedAssets &assets,
-	float sprite_scale
+    float obj_scale
 ):
-	VisualItem(id, assets, sprite_scale),
-	_obj_texture(assets.sprites.at("ItemsIcons")) {}
+	VisualItem(id, assets),
+	_obj_texture(assets.sprites.at("ItemsIcons")),
+    _obj_scale(obj_scale)
+{}
 
 void VisualItemWeapon::DrawWeaponIcon(float x, float y, float width, float height){
     if (width < 0)
@@ -39,8 +39,8 @@ void VisualItemWeapon::DrawWeaponIcon(float x, float y, float width, float heigh
     Rectangle dest = Rectangle{
         .x = x,
         .y = y,
-        .width = width * this->_sprite_scale,
-        .height = height * this->_sprite_scale,
+        .width = width * this->_obj_scale,
+        .height = height * this->_obj_scale,
     };
 
     DrawTexturePro(this->_obj_texture, src, dest, {width / 2, height / 2}, 0, WHITE);
