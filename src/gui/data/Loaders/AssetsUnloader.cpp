@@ -1,31 +1,28 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   AssetsLoader.cpp                                   :+:      :+:    :+:   */
+/*   AssetsUnloader.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/12 13:21:45 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/10/12 14:13:56 by nbuchy           ###   ########.fr       */
+/*   Created: 2026/10/12 14:04:20 by nbuchy            #+#    #+#             */
+/*   Updated: 2026/11/27 12:19:52 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-
 # include "raylib.h"
+# include "raytmx.h"
 # include "config/LoadedAssets.hpp"
-# include "config/WorldConfig.hpp"
-# include "gui.h"
 
-bool LoadAssets(WorldConfig& config, LoadedAssets& assets) {
-    for (auto unloaded_sprites : config.sprite) {
-        assets.sprits.insert(
-            {unloaded_sprites.first,
-            LoadTexture(unloaded_sprites.second.path.c_str())}
-        );
-        if (assets.sprits[unloaded_sprites.first].id == 0) {
-            UnloadAssets(assets);
-            return (false);
-        }
+void UnloadAssets(LoadedAssets& assets) {
+    for (auto loaded_sprites : assets.assets.sprites) {
+       UnloadTexture(loaded_sprites.second);
     }
-    return (true);
+    
+    for (auto loaded_tiles_map : assets.assets.tile_maps) {
+       UnloadTMX(loaded_tiles_map.second);
+    }
+    assets.sprites.clear();
+    assets.tile_maps.clear();
+    UnloadFont(assets.font);
 }

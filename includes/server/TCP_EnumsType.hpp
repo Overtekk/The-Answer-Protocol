@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/18 14:27:42 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/26 10:23:14 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@
 // AUTHENTICATED: connected to the game (have username).
 // CLOSING: asking to quit.
 enum class SessionState {CONNECTED, LOGGING, AUTHENTICATED, CLOSING};
-enum class SubSessionState {MOVING, IN_COMBAT};
+enum class SubSessionState {MOVING, IN_COMBAT, IN_SHOP};
 enum class OperationState {SUCCESS, WAITING, DECONNEXION, ERROR, NETWORK_ERROR};
 
 // === COMMANDHANDLER ===
@@ -46,19 +46,27 @@ enum class GameCommand {
 	QUEST,
 	QUESTS,
 	EQUIP,
-	INFO_ITEM,
+	ITEM_INFO,
 	HELP,
 };
 
 enum class CombatCommand {
 	ATTACK,
-	ACT, //todo
+	ACT,
 	ITEM,
 	SPARE,
 	FLEE,
-	CHECK,
 	STATUS,
 	HELP,
+};
+
+enum class ShopCommand {
+	ITEMS,
+	ITEM_INFO,
+	INVENTORY,
+	BUY,
+	QUIT,
+	HELP
 };
 
 enum class UsernameLoggingCommand {

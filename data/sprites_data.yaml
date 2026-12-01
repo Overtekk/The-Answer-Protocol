@@ -14,3 +14,7 @@ sprites:
   ItemsIcons:
     name: "ItemsIcons"
     path: "assets/HUD/Item_icons.png"
+
+  HUD:
+    name: "HUD"
+    path: "assets/HUD/HUD.png"

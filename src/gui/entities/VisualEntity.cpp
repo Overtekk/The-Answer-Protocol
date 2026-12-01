@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   VisualEntity.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/21 14:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/10 15:18:15 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/25 10:41:29 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,15 +16,16 @@
 
 # include "gui/entities/VisualEntity.hpp"
 # include "config/config_messages.h"
+#include "raylib.h"
 # include "utils.h"
 
 # define FRAME_DURATION 0.18f
 
 VisualEntity::VisualEntity(
-	const Entity& entity, const std::string &texture, std::tuple<int, int> sprite_dim, float scale
+	const std::string &id, const Texture2D &texture, std::tuple<int, int> sprite_dim, float scale
 ):
-	_entity(entity),
-	_img(LoadTexture(texture.c_str())),
+	_id(id),
+	_img(texture),
 	_sprite_dim(sprite_dim),
 	_sprite_scale(scale),
 	_idle(Animation(this->_img, sprite_dim, 1, 1, 0, FRAME_DURATION)),
@@ -34,10 +35,10 @@ VisualEntity::VisualEntity(
 	{
 		if (this->_img.id == 0)
 			this->sendObjectError("Error while loading texture");
-		std::cout << this->_entity.getName() << " Created\n";
+		std::cout << this->_id << " Created\n";
 	}
 
-VisualEntity::~VisualEntity() { UnloadTexture(this->_img); }
+VisualEntity::~VisualEntity() {}
 
 // Update
 void VisualEntity::update() {
@@ -155,6 +156,13 @@ int		VisualEntity::getHeight() const
 }
 
 // Error
-void VisualEntity::sendObjectError(const std::string &error) {
+void 	VisualEntity::sendObjectError(const std::string &error) {
    print_log(errObject(error));
+}
+
+void	VisualEntity::debug_orientation() {
+	if (IsKeyReleased(KEY_C)) {
+		if (this->_orientation == EntityDirection::RIGHT) {setOrientation(EntityDirection::LEFT); }
+		else if (this->_orientation == EntityDirection::LEFT) {setOrientation(EntityDirection::RIGHT); }
+	}
 }
