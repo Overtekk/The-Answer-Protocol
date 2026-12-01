@@ -130,6 +130,11 @@ bool	GasterManager::reconnectPlayer(const std::string &player_name) {
 
 // --- DISCONNECTING ---
 bool	GasterManager::disconnectPlayer(const std::string &player_name) {
+	// A client who leaves before choosing a username has no player to remove.
+	if (player_name.empty()) {
+		return false;
+	}
+
 	Player* player = getPlayer(player_name);
 	if (!player) {
 		print_log_error("GasterManager", errCantFindPlayer(player_name));
