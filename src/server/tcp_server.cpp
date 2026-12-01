@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 15:22:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 16:14:58 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:02:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,7 @@ void	TCPServer::run() {
 			if (errno == EINTR) {
 				continue;
 			}
-			std::cerr << "poll error: " << std::strerror(errno) << '\n';
+			print_log_error("TCPServer", errPoll(std::strerror(errno)));
 		}
 		// timeout
 		else if (return_value == 0) {
@@ -107,7 +107,7 @@ void	TCPServer::init(std::uint16_t port) {
 	// 0 = let the system choose which protocol to use by default.
 	int	fd = socket(AF_INET, SOCK_STREAM, 0);
 	if (fd == -1) {
-		std::cout << getTCP_error(TCPErrorCode::SYSTEM_ERROR);
+		print_log_error("TCPServer", errSocketCreate(std::strerror(errno)));
 		throw std::system_error();
 	}
 
@@ -127,15 +127,16 @@ void	TCPServer::init(std::uint16_t port) {
 
 	// attach the socket to the machine IP and port (error if -1).
 	if (bind(fd, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)) == -1) {
+		// log before close(): close() can change errno
+		print_log_error("TCPServer", errSocketBind(std::strerror(errno)));
     	close(fd);
-		std::cout << getTCP_error(TCPErrorCode::SYSTEM_ERROR);
 		throw std::system_error();
 	}
 	// put the socket in passive mode to accept incoming client connections.
 	// SOMAXCONN = (Socket Maximum Connections) use max queue allowed by the OS.
 	if (listen(fd, SOMAXCONN) == -1) {
+		print_log_error("TCPServer", errSocketListen(std::strerror(errno)));
     	close(fd);
-		std::cout << getTCP_error(TCPErrorCode::SYSTEM_ERROR);
 		throw std::system_error();
 	}
 
@@ -184,7 +185,7 @@ void	TCPServer::handleNewConnection() {
 		_listen_socket.getFD(), reinterpret_cast<struct sockaddr*>(&client_addr), &client_len);
 
 	if (client_fd == -1) {
-		std::cout << getTCP_error(TCPErrorCode::CONNECTION_FAILED);
+		print_log_error("TCPServer", errSocketAccept(std::strerror(errno)));
 		return;
 	}
 
@@ -207,12 +208,18 @@ void	TCPServer::handleStdinRead() {
 		return;
 	}
 
+	if (command.empty()) {
+		return;
+	}
+
+	// Log every command typed in the server console
+	print_log("Console", logServerCommand(command));
+
 	if (command == "stop" || command == "quit") {
 		stop();
 		return;
 	}
 	else if (command.rfind("kill", 0) == 0) {
-		 print_log("Console", logServerCommand(command));
 		_cmd_handler.processAdminCommand(command);
 
 		// Get the killed player name (after "kill ")
@@ -233,6 +240,7 @@ void	TCPServer::handleStdinRead() {
 		return;
 	}
 
+	print_log_warn("Console", logUnknownConsoleCommand(command));
 }
 
 // * Read incoming data from a client. *

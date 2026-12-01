@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 12:16:02 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 15:51:34 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:02:23 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,17 @@ static std::string	make_timestamp(const char* format, char ms_separator) {
 }
 
 
+// === Replace control characters (newline, ESC...) by '?' so a client can't fake log lines or colors ===
+static std::string	sanitize(const std::string& text) {
+	std::string clean = text;
+	for (char& c : clean) {
+		if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f)
+			c = '?';
+	}
+	return clean;
+}
+
+
 // === Write the current log (timestamp, log level, message) and print it ===
 static void	write_log(LogLevel level, const std::string& source, const std::string& msg) {
 	std::string	log_name;
@@ -59,7 +70,11 @@ static void	write_log(LogLevel level, const std::string& source, const std::stri
 	}
 
 	// Construct the log line
-	std::string line = "[LOG] [" + log_name + "] [" + make_timestamp("%d/%m/%Y-%H:%M:%S", '.') + "]: [" + source + "] > " + msg;
+	// A log without source is a general server log: "[LOG] [INFO] [date]: message"
+	std::string line = "[LOG] [" + log_name + "] [" + make_timestamp("%d/%m/%Y-%H:%M:%S", '.') + "]: ";
+	if (!source.empty())
+		line += "[" + sanitize(source) + "] > ";
+	line += sanitize(msg);
 
 	// Send it to the server
 	if (level == LogLevel::INFO)

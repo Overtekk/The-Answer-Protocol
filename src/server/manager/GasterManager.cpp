@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 16:09:36 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:02:05 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,8 +86,11 @@ void	GasterManager::createPlayer(const std::string& player_name) {
 	std::string default_quests_list;
 	for (const auto& quest : player->getCurrentQuests())
 		default_quests_list += quest + ", ";
-	default_quests_list.pop_back();
-	default_quests_list.pop_back();
+	// remove the last ", "
+	if (default_quests_list.size() >= 2) {
+		default_quests_list.pop_back();
+		default_quests_list.pop_back();
+	}
 
 	print_log("GasterManager", SuccessAddDefaultQuest(player_name, default_quests_list));
 
@@ -239,7 +242,8 @@ ReturnState			GasterManager::movePlayer(const std::string& player_name, const Di
 	}
 
 	// Get the zone of the player
-	const std::string& zone_player = player->getZone();
+	// Copy (not a reference): the zone of the player changes when he moves, we need the old one for the log
+	const std::string zone_player = player->getZone();
 	auto room_it = _world_state.rooms.find(zone_player);
 	if (zone_player.empty() || room_it == _world_state.rooms.end())  {
 		print_log_error("GasterManager", errCantGetPlayerRoom(player->getName()));
@@ -250,7 +254,7 @@ ReturnState			GasterManager::movePlayer(const std::string& player_name, const Di
 	Room* current_room = room_it->second.get();
 	Room* new_room = current_room->getFromDirection(direction);
 	if (!new_room) {
-		print_log_warn("GasterManager", errBadMovement(zone_player, direction_to_string(direction)));
+		print_log_warn("GasterManager", errBadMovement(player_name, zone_player, direction_to_string(direction)));
 		return ReturnState::ROOM_NOT_FOUND;
 	}
 
@@ -259,7 +263,7 @@ ReturnState			GasterManager::movePlayer(const std::string& player_name, const Di
 	new_room->addPlayer(player);
 	player->setZone(new_room->getID());
 
-	print_log("GasterManager", SuccessPlayerMoved(player_name, zone_player, new_room->getName()));
+	print_log("GasterManager", SuccessPlayerMoved(player_name, current_room->getName(), new_room->getName()));
 	return ReturnState::VALID;
 }
 
@@ -288,7 +292,7 @@ TalkResult			GasterManager::getDialogue(const std::string& player_name, const st
 	// Check if entity is in player room
 	Entity* entity_in_room = player_room->getEntity(entity->getName());
 	if (!entity_in_room) {
-		print_log_warn("GasterManager", errEntityNotInRoom(entity->getName()));
+		print_log_warn("GasterManager", errEntityNotInRoom(player_name, entity->getName()));
 		return result;
 	}
 
@@ -365,7 +369,7 @@ ReturnState			GasterManager::takeItem(const std::string& player_name, const std:
 	// Get the item requested
 	Item* item = player_room->findItemByName(item_name);
 	if (!item) {
-		print_log_warn("GasterManager", errItemNotInRoom(item_name));
+		print_log_warn("GasterManager", errItemNotInRoom(player_name, item_name));
 		return ReturnState::ITEM_NOT_IN_PLAYER_ROOM;
 	}
 
@@ -397,14 +401,14 @@ ReturnState			GasterManager::dropItem(const std::string& player_name, const std:
 	// Get the item requested
 	std::optional<ItemID> item_id = player->getItemIdByName(item_name);
 	if (!item_id) {
-		print_log_warn("GasterManager", errItemNotInInventory(item_name));
+		print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
 		return ReturnState::ITEM_NOT_IN_PLAYER_INVENTORY;
 	}
 
 	// Pop item from player inventory
 	Item *item_player = player->popItemFromInventory(*item_id);
 	if (!item_player) {
-		print_log_warn("GasterManager", errItemNotInInventory(item_name));
+		print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
 		return ReturnState::ITEM_NOT_IN_PLAYER_INVENTORY;
 	}
 
@@ -434,13 +438,13 @@ ReturnState			GasterManager::equipNewWeapon(const std::string &player_name, cons
 
 	std::optional<ItemID> item_id = player->getItemIdByName(item_name);
 	if (item_id == std::nullopt) {
-		print_log_warn("GasterManager", errItemNotInInventory(item_name));
+		print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
 		return ReturnState::ITEM_NOT_IN_PLAYER_INVENTORY;
 	}
 	Item* item = player->getItem(*item_id);
 
 	if (item->getType() != ItemType::WEAPON) {
-		print_log_warn("GasterManager", errItemNotWeapon(item_name));
+		print_log_warn("GasterManager", errItemNotWeapon(player_name, item_name));
 		return ReturnState::ITEM_NOT_WEAPON;
 	}
 
@@ -506,7 +510,7 @@ const std::string	GasterManager::getItemStat(const std::string &player_name, con
 	if (result.empty()) {
 		std::optional<ItemID> item_id = player->getItemIdByName(item_name);
 		if (item_id == std::nullopt) {
-			print_log_error("GasterManager", errCantFindItem(item_name));
+			print_log_warn("GasterManager", errCantFindItem(item_name));
 			return "";
 		}
 
@@ -546,7 +550,13 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 
 		// The queue is empty: the enemy plays and we fill the queue with what happened
 		if (combat.messages.empty()) {
+			int player_hp_before = combat.player->getHealth();
 			combat.messages.push(_combat_manager.enemyBasicAttack(combat.player, combat.entity));
+			int enemy_damage = player_hp_before - combat.player->getHealth();
+			if (enemy_damage > 0)
+				print_log("GasterManager", logCombatEnemyHit(combat.entity->getName(), name, enemy_damage, combat.player->getHealth(), combat.player->getMaxHealth()));
+			else
+				print_log("GasterManager", logCombatEnemyMissed(combat.entity->getName(), name));
 
 			// Only read the result here (no erase). The combat really ends when the queue is empty.
 			combat.end_status = _combat_manager.getCombatStatus(combat.player, combat.entity);
@@ -597,7 +607,7 @@ ReturnState					GasterManager::isEnemyType(const std::string& player_name, const
 
 	Entity* entity = getEntity(entity_id);
 	if (!entity) {
-		print_log_error("GasterManager", errCantFindEntity(entity_id));
+		// already logged by getEntity()
 		return ReturnState::ENTITY_NOT_FOUND;
 	}
 
@@ -611,24 +621,24 @@ ReturnState					GasterManager::isEnemyType(const std::string& player_name, const
 	// Check if entity is in player room
 	Entity* entity_in_room = player_room->getEntity(entity->getName());
 	if (!entity_in_room) {
-		print_log_warn("GasterManager", errEntityNotInRoom(entity->getName()));
+		print_log_warn("GasterManager", errEntityNotInRoom(player_name, entity->getName()));
 		return ReturnState::ENTITY_NOT_IN_PLAYER_ROOM;
 	}
 
 	// check if the entity is enemy type
 	if (entity_in_room->getType() != EnemyType::ENEMY) {
-		print_log_warn("GasterManager", errEntityNotEnemy(entity->getName()));
+		print_log_warn("GasterManager", errEntityNotEnemy(player_name, entity->getName()));
 		return ReturnState::ENTITY_NOT_ENEMY;
 	}
 
 	Enemy* enemy = dynamic_cast<Enemy*>(entity_in_room);
 	if (enemy && enemy->hasBeenSpared()) {
-		print_log_warn("GasterManager", errEntityHasBeenSpared(entity->getName()));
+		print_log_warn("GasterManager", errEntityHasBeenSpared(player_name, entity->getName()));
 		return ReturnState::ENTITY_SPARED;
 	}
 
 	if (entity_in_room->inCombat()) {
-		print_log_warn("GasterManager", errEntityAlreadyInCombat(entity->getName()));
+		print_log_warn("GasterManager", errEntityAlreadyInCombat(player_name, entity->getName()));
 		return ReturnState::ENTITY_ALREADY_IN_BATTLE;
 	}
 
@@ -691,20 +701,21 @@ const std::string			GasterManager::useConsumableItem(const std::string &player_n
 
 	std::optional<ItemID> item_id = it->second.player->getItemIdByName(item_name);
 	if (item_id == std::nullopt) {
-		print_log_error("GasterManager", errCantFindItem(item_name));
+		print_log_warn("GasterManager", errCantFindItem(item_name));
 		return "";
 	}
 
 	Item* item = it->second.player->getItem(*item_id);
 
 	if (!it->second.player->checkItemInInventory(item->getUniqueID())) {
-		print_log_warn("GasterManager", errItemNotInInventory(item_name));
+		print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
 		return "";
 	}
 
 	int hp_gained = item->getHP();
 	it->second.player->setHealth(std::clamp(it->second.player->getHealth() + hp_gained, 0, it->second.player->getMaxHealth()));
 	it->second.player->removeItemFromInventory(item->getUniqueID());
+	print_log("GasterManager", logCombatItemUsed(player_name, item_name, hp_gained));
 	return "You used " + item_name + ". You gained +" + std::to_string(hp_gained) + " HP.";
 }
 
@@ -717,7 +728,11 @@ const std::string			GasterManager::combatPlayerAttack(const std::string &player_
 		return "";
 	}
 
-	return _combat_manager.playerBasicAttack(it->second.player, it->second.entity);
+	Entity* entity = it->second.entity;
+	int entity_hp_before = entity->getHealth();
+	std::string result = _combat_manager.playerBasicAttack(it->second.player, entity);
+	print_log("GasterManager", logCombatPlayerHit(player_name, entity->getName(), entity_hp_before - entity->getHealth(), entity->getHealth(), entity->getMaxHealth()));
+	return result;
 }
 
 
@@ -747,8 +762,8 @@ CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name,
 	if (result == CombatStatus::PLAYER_LOSE) {
 		it->second.entity->setHealth(it->second.entity->getMaxHealth());		// fill entity with max hp
 		// respawn player
+		print_log("GasterManager", logCombatLost(player_name, it->second.entity->getName()));
 		respawnPlayer(it->second.player);
-		print_log("GasterManager", SuccessPlayerRespawned(it->second.player->getName()));
 		flag = true;
 	}
 	else if (result == CombatStatus::ENTITY_LOSE) {
@@ -757,6 +772,7 @@ CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name,
 			rewards_msg = _combat_manager.rewardsPlayer(it->second.player, enemy);
 
 		std::string entity_id = it->second.entity->getID();
+		print_log("GasterManager", logCombatWon(player_name, it->second.entity->getName(), rewards_msg));
 		deleteEntity(it->second.entity);
 		print_log("GasterManager", SuccessEntityDeleted(entity_id));
 		flag = true;
@@ -776,7 +792,9 @@ bool						GasterManager::tryFlee(const std::string &player_name) {
 		return false;
 	}
 
-	return _combat_manager.tryFlee(it->second.player, it->second.entity);
+	bool fled = _combat_manager.tryFlee(it->second.player, it->second.entity);
+	print_log("GasterManager", logCombatFlee(player_name, it->second.entity->getName(), fled));
+	return fled;
 }
 
 
@@ -787,8 +805,11 @@ bool						GasterManager::trySpare(const std::string &player_name, std::string& r
 		return false;
 	}
 
-	if (!_combat_manager.trySpare(it->second.entity))
+	if (!_combat_manager.trySpare(it->second.entity)) {
+		print_log("GasterManager", logCombatSpare(player_name, it->second.entity->getName(), false));
 		return false;
+	}
+	print_log("GasterManager", logCombatSpare(player_name, it->second.entity->getName(), true));
 
 	// Spared: give the rewards now (the enemy is flagged as spared, so the bonus applies)
 	Enemy* enemy = dynamic_cast<Enemy*>(it->second.entity);
@@ -811,7 +832,8 @@ void						GasterManager::finishCombat(const std::string &player_name) {
 		enemy->setCanBeSparedState(false);
 	}
 
-	it->second.entity->setHealth(enemy->getMaxHealth());
+	it->second.entity->setHealth(it->second.entity->getMaxHealth());
+	print_log("GasterManager", logCombatEnded(player_name, it->second.entity->getName()));
 	_combat_manager.finishCombat(it->second.player);
 	_combat_lists.erase(it);
 }
@@ -828,6 +850,7 @@ ActReturn					GasterManager::combatAct(const std::string &player_name, const std
 	}
 
 	result = _combat_manager.enemyAct(it->second.entity, action);
+	print_log("GasterManager", logCombatAct(player_name, it->second.entity->getName(), action));
 
 	return result;
 }
@@ -917,14 +940,16 @@ ReturnState			GasterManager::buyItem(const std::string &player_name, const std::
 	if (!_shop_manager.doesHaveItem(npc_shop, item_id))
 		return ReturnState::ITEM_NOT_FOUND;
 
-	if (!_shop_manager.doesPlayerHaveMoney(npc_shop, player, item_id))
+	if (!_shop_manager.doesPlayerHaveMoney(npc_shop, player, item_id)) {
+		print_log_warn("GasterManager", logPlayerNoMoney(player_name, item_id));
 		return ReturnState::NO_MONEY;
+	}
 
 
 	Item* new_item = createItem(item_id);
 	player->addItemToInventory(new_item);
-	print_log("GasterManager", addItemInInventory(item_id));
 	_shop_manager.buyObject(npc_shop, player, item_id);
+	print_log("GasterManager", SuccessPlayerBought(player_name, item_id, shop_id));
 
 	return ReturnState::VALID;
 }
@@ -1070,7 +1095,7 @@ Room*			GasterManager::getRoom(const std::string& room_id) {
 const Entity*	GasterManager::getEntity(const std::string& entity_id) const {
 	auto it = _world_state.entities.find(entity_id);
 	if (it == _world_state.entities.end()) {
-		print_log_error("GasterManager", errCantFindEntity(entity_id));
+		print_log_warn("GasterManager", errCantFindEntity(entity_id));
 		return nullptr;
 	}
 	return it->second.get();
@@ -1327,6 +1352,7 @@ ReturnState		GasterManager::adminKill(const std::string& player_name) {
 	auto combat_it = _combat_lists.find(player_name);
 	if (combat_it != _combat_lists.end()) {
 		combat_it->second.entity->setHealth(combat_it->second.entity->getMaxHealth());
+		print_log("GasterManager", logCombatEnded(player_name, combat_it->second.entity->getName()));
 		_combat_manager.finishCombat(player);
 		_combat_lists.erase(combat_it);
 	}

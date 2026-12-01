@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 16:16:57 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:02:10 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -243,15 +243,15 @@ void	CommandHandler::processAdminCommand(const std::string& raw_line) {
 
 	if (command == "KILL") {
 		if (argument.empty()) {
-			print_error(ERR_KILL_CMD);
+			print_log_warn("Console", ERR_KILL_CMD);
 			return;
 		}
 
 		ReturnState state = _manager.adminKill(argument);
 		if (state == ReturnState::VALID)
-			print_success(SuccessAdminKill(argument));
+			print_log("Console", SuccessAdminKill(argument));
 		else
-			print_error(errCantKillPlayer(argument));
+			print_log_warn("Console", errCantKillPlayer(argument));
 	}
 }
 
@@ -509,21 +509,22 @@ void	CommandHandler::commandCombatStatus(TCPSession &session, std::string& argum
 // === HANDSHAKE COMMANDS ===
 void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) {
 	if (argument.empty()) {
-		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_USERNAME));
 		print_server_log_warning(session, ERR_LOG_MISSING_USERNAME);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_USERNAME));
 		return;
 	}
 	if (argument.length() < 3 || argument.length() > 20) {
-		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::INVALID_USERNAME));
 		print_server_log_warning(session, ERR_LOG_INVALID_USERNAME);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::INVALID_USERNAME));
 		return;
 	}
 	if (_manager.checkIfUserExist(argument)) {
-		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NAME_IN_USE));
 		print_server_log_warning(session, ERR_LOG_NAME_IN_USE);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NAME_IN_USE));
 		return;
 	}
 	if (_manager.checkIfPlayerExist(argument)) {
+		print_server_log_message(session, logUsernameAlreadyExist(argument));
 		session.add_msg_to_buffer(userAlreadyExist(argument));
 		session.setSessionState(SessionState::LOGGING);
 		session.setTmpUsername(argument);
@@ -532,9 +533,9 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 
 	session.setUsername(argument);
 	session.setSessionState(SessionState::AUTHENTICATED);
-	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	_manager.createPlayer(argument);
-	print_server_log_message(session, SuccessNewPlayerCreated(argument));
+	print_server_log_message(session, LOG_JOINED_GAME);
+	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }
 
@@ -587,8 +588,8 @@ void	CommandHandler::commandMove(TCPSession& session, std::string& argument) {
 		argument != direction_to_string(Direction::SOUTH) &&
 		argument != direction_to_string(Direction::EAST) &&
 		argument != direction_to_string(Direction::WEST)) {
-			session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NO_EXIT));
 			print_server_log_warning(session, ERR_LOG_BAD_DIRECTION);
+			session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NO_EXIT));
 			return;
 		}
 
@@ -623,6 +624,7 @@ void	CommandHandler::commandTake(TCPSession& session, std::string& argument) {
 		return;
 	}
 
+	print_server_log_message(session, logPlayerTook(session.getUsername(), argument));
 	session.add_msg_to_buffer(getTCP_OK_operation(okTaken(argument)));
 	return;
 }
@@ -639,6 +641,7 @@ void	CommandHandler::commandDrop(TCPSession& session, std::string& argument) {
 		return;
 	}
 
+	print_server_log_message(session, logPlayerDropped(session.getUsername(), argument));
 	session.add_msg_to_buffer(getTCP_OK_operation(okDropped(argument)));
 	return;
 }
@@ -662,7 +665,6 @@ void	CommandHandler::commandItemStat(TCPSession &session, std::string& argument)
 
 	if (argument.empty()) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_ITEM));
-		print_server_log_warning(session, getTCP_error(TCPErrorCode::MISSING_ITEM));
 		return;
 	}
 
@@ -699,23 +701,24 @@ void	CommandHandler::commandTalk(TCPSession& session, std::string& argument) {
 
 	TalkResult result = _manager.getDialogue(session.getUsername(), argument);
 	if (result.status == TalkStatus::NOT_FOUND) {
-		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NPC_NOT_FOUND));
 		print_server_log_warning(session, ERR_LOG_NPC_NOT_FOUND);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NPC_NOT_FOUND));
 		return;
 	}
 	else if (result.status == TalkStatus::NO_DIALOGUE) {
-		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NPC_NO_DIALOGUE));
 		print_server_log_warning(session, ERR_LOG_NPC_NO_DIALOGUE);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NPC_NO_DIALOGUE));
 		return;
 	}
 	else if (result.status == TalkStatus::OPEN_SHOP) {
+		print_server_log_message(session, SuccessPlayerEnteredShop(session.getUsername(), result.entity_name));
 		session.add_msg_to_buffer(getTCP_OK_operation(logEnterShop(result.entity_name)));
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.enterShop(session.getUsername(), result.entity_id)));
-		print_server_log_message(session, SuccessPlayerEnteredShop(session.getUsername(), result.entity_name));
 		session.setSubSessionState(SubSessionState::IN_SHOP);
 		return;
 	}
 
+	print_server_log_message(session, logPlayerTalked(session.getUsername(), result.entity_name));
 	session.add_msg_to_buffer(getTCP_OK_operation(okTalk(result.entity_name, result.text)));
 	return;
 }
@@ -725,8 +728,10 @@ void	CommandHandler::commandEquip(TCPSession &session, std::string& argument) {
 	lower_the_string(argument);
 
 	ReturnState command_state = _manager.equipNewWeapon(session.getUsername(), argument);
-	if (command_state == ReturnState::VALID)
+	if (command_state == ReturnState::VALID) {
+		print_server_log_message(session, logPlayerEquipped(session.getUsername(), argument));
 		session.add_msg_to_buffer(getTCP_OK_operation(okEquipped(argument)));
+	}
 	else
 		sendErrorToUser(session, command_state);
 	return;
@@ -737,8 +742,8 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 	lower_the_string(argument);
 
 	if (argument.empty()) {
-		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_NPC));
 		print_server_log_warning(session, ERR_LOG_MISSING_NPC);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_NPC));
 		return;
 	}
 
@@ -850,7 +855,6 @@ void	CommandHandler::commandCombatFlee(TCPSession &session, std::string& argumen
 	bool result = _manager.tryFlee(session.getUsername());
 	if (result) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_SUCCESS_FLEE));
-		print_server_log_message(session, SuccessPlayerFled(session.getUsername()));
 		manageCombatFinish(session);
 		return;
 	}
@@ -963,7 +967,6 @@ void	CommandHandler::commandShopBuy(TCPSession &session, std::string &argument) 
 
 	if (result == ReturnState::VALID) {
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.getBuyOKmessage(session.getUsername())));
-		print_server_log_message(session, SuccessPlayerBuy(argument));
 		return;
 	}
 
@@ -1030,6 +1033,7 @@ void	CommandHandler::commandLoggingUsernameKeep(TCPSession& session, std::string
 	std::string wanted_name = session.getTmpUsername();
 
 	 if (!_manager.reconnectPlayer(wanted_name)) {
+		print_server_log_error(session, logKeepFailed(wanted_name));
 		session.setSessionState(SessionState::CONNECTED);
 		session.add_msg_to_buffer(ERR_CONNECTION_FAILED);
 		return;
@@ -1037,6 +1041,7 @@ void	CommandHandler::commandLoggingUsernameKeep(TCPSession& session, std::string
 
 	session.setUsername(wanted_name);
 	session.setSessionState(SessionState::AUTHENTICATED);
+	print_server_log_message(session, LOG_JOINED_GAME);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }
@@ -1047,6 +1052,7 @@ void	CommandHandler::commandLoggingUsernameErase(TCPSession& session, std::strin
 	std::string wanted_name = session.getTmpUsername();
 
 	if (!_manager.deletePlayer(wanted_name)) {
+		print_server_log_error(session, logKeepFailed(wanted_name));
 		session.setSessionState(SessionState::CONNECTED);
 		session.add_msg_to_buffer(ERR_CONNECTION_FAILED);
 		return;
