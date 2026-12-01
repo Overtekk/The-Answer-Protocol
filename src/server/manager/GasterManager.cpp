@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:02:05 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:18:55 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -761,6 +761,7 @@ CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name,
 	bool flag = false;
 	if (result == CombatStatus::PLAYER_LOSE) {
 		it->second.entity->setHealth(it->second.entity->getMaxHealth());		// fill entity with max hp
+		it->second.entity->setCombat(false);	// the enemy can be fought again
 		// respawn player
 		print_log("GasterManager", logCombatLost(player_name, it->second.entity->getName()));
 		respawnPlayer(it->second.player);
@@ -833,6 +834,7 @@ void						GasterManager::finishCombat(const std::string &player_name) {
 	}
 
 	it->second.entity->setHealth(it->second.entity->getMaxHealth());
+	it->second.entity->setCombat(false);	// the enemy can be fought again
 	print_log("GasterManager", logCombatEnded(player_name, it->second.entity->getName()));
 	_combat_manager.finishCombat(it->second.player);
 	_combat_lists.erase(it);
@@ -1352,6 +1354,7 @@ ReturnState		GasterManager::adminKill(const std::string& player_name) {
 	auto combat_it = _combat_lists.find(player_name);
 	if (combat_it != _combat_lists.end()) {
 		combat_it->second.entity->setHealth(combat_it->second.entity->getMaxHealth());
+		combat_it->second.entity->setCombat(false);	// the enemy can be fought again
 		print_log("GasterManager", logCombatEnded(player_name, combat_it->second.entity->getName()));
 		_combat_manager.finishCombat(player);
 		_combat_lists.erase(combat_it);

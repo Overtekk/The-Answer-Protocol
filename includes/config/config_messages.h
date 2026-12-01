@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:01:50 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:17:29 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,11 +16,6 @@
 
 # include "config/config.hpp"
 
-// ==============
-// ==== NAME ====
-// ==============
-# define NAME_SERVER				"[Server] "
-# define NAME_SHOP_MANAGER			"[ShopManager]: "
 
 // ==============
 // == ACTIONS ===
