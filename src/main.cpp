@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 11:28:25 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:02:34 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:15:24 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,6 +52,8 @@ int main() {
 	// Create the server (it can throw if the port is already used for example).
 	try {
 		TCPServer server(SERVER_PORT, cmd_handler);
+		std::cout << SERVER_LISTENING_PORT << SERVER_PORT << "...\n";
+		std::cout << SERVER_LISTENING_MSG;
 		print_log("", logServerOpened("0.0.0.0", SERVER_PORT));
 		server.run();
 	}
