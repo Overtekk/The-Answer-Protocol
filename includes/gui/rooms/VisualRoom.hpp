@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 10:45:11 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/30 16:12:59 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:37:47 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,8 +39,10 @@ class VisualRoom
         // Add any type of item to the room
         void    										addItem(VisualItem *item, const std::string &id);
 
+        // Remove a specifique item
         bool                                            removeItem(const std::string &id);
 
+        // Remove all item picked up from the room, when removed their state is reset
         void                                            updateItemInRoom();
 
         // Get a dict of all items in the room

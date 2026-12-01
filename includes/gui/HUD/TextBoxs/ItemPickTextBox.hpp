@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:58:16 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/30 14:24:17 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:44:07 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,6 @@ class ItemPickTextBox : public TextBoxInterface {
     public:
         ItemPickTextBox(const std::string &msg, int font_size , bool *picked_flag);
 
-        // Skip the box when the timer ended (default = 2.0s)
+        // Skip the box when the user pressed enter, it will set the picked_flag to true
         virtual void	skipTextBox() override;
 };

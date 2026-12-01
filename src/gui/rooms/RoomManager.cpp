@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/30 16:16:55 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:35:05 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,7 +72,7 @@ void    		RoomManager::addItemsToRoom(const json &data) {
 	for (auto item_data : data.at("items")) {
 		VisualItem	*item;
 		// Set a position for any new item created
-		creation_position = Vector2 {(float)(rand() % 800), (float)(rand() % 450)};
+		creation_position = Vector2 {(float)(rand() % 800), (float)(rand() % (250 - 200 + 1) + 200)};
 
 		if (item_data[1] == "weapon") {
 			std::cout << "weapon item ";
@@ -135,16 +135,6 @@ void		RoomManager::pickItems() {
 	if (reply == "" or reply.find("ERR 408") == 0) { return ; }
 	
 	_current_room->getItems().at(reply.substr(reply.find("=") + 1))->pickItem();
-}
-
-void		RoomManager::removeItems() {
-	for (auto item_pair: this->_current_room->getItems()) {
-		if (item_pair.second->isPicked() == true) {
-			std::cout << "ITEM REMOVED BECAUSE PICKED UP\n";
-			_current_room->removeItem(item_pair.first);
-			return;
-		}
-	}
 }
 
 void			RoomManager::updateItems() {

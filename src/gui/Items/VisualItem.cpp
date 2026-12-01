@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 15:27:08 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/30 15:29:57 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 09:36:06 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,6 +50,11 @@ void    VisualItem::pickItem()
 
 bool	VisualItem::isPicked() const {
     return (this->_picked);
+}
+
+void	VisualItem::resetItemState() {
+    this->_chest_sprits.setFrame(0);
+    this->_picked = false;
 }
 
 void VisualItem::setPos(const Vector2 &new_pos)

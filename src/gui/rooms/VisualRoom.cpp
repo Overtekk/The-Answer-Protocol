@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 12:00:27 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/30 16:19:41 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 09:33:47 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@ bool                                            VisualRoom::removeItem(const std
 void                                            VisualRoom::updateItemInRoom() {
     for (auto it = items.begin(); it != items.end(); ) {
         if (it->second->isPicked() == true) {
+            it->second->resetItemState();
             it = items.erase(it); // --> il renvoit l'iterateur suivant, pratique pour eviter les effets de bord
         }
         else {

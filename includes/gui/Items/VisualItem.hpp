@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 11:42:22 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/30 15:33:51 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:43:22 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,8 +29,8 @@ class VisualItem
 	
 		Rectangle 					_item_box; // used for collision
 		float						_sprite_scale;
-	public:
 		bool						_picked = false;
+	public:
 
         VisualItem(
 			const std::string &id,
@@ -42,9 +42,14 @@ class VisualItem
 		// Draw item representation when it's in a room (it's a chest)
 		void 				DrawInRoom();
 
+		// Set the cheast sprite to open and creat a text Box
 		void 				pickItem();
 
+		// Return the picked flage
 		bool				isPicked() const;
+
+		// Set the picked flag to false and reset the cheast sprite
+		void				resetItemState();
 
 		// Set object coordinates
 		void				setPos(const Vector2 &new_pos);
