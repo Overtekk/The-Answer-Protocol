@@ -1,7 +1,7 @@
 *This project has been created as part of the 42 curriculum by npillet, nbuchy, roandrie*
 
 <p align="center">
-  <img src="link" width="260" />
+  <img src="assets/tap.png" width="260" />
 </p>
 <h3 align="center">
   <em>A shared-world retro text adventure</em>
