@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:18:55 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:21:27 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -139,8 +139,7 @@ bool	GasterManager::disconnectPlayer(const std::string &player_name) {
 	}
 
 	Player* player = getPlayer(player_name);
-	if (!player) {
-		print_log_error("GasterManager", errCantFindPlayer(player_name));
+	if (!player) {	// already logged by getPlayer()
 		return false;
 	}
 
@@ -236,8 +235,7 @@ const std::string	GasterManager::getPlayerRoom(const std::string& player_name) c
 ReturnState			GasterManager::movePlayer(const std::string& player_name, const Direction direction) {
 	// Get player
 	Player* player = getPlayer(player_name);
-	if (!player) {
-		print_log_error("GasterManager", errCantFindPlayer(player_name));
+	if (!player) {	// already logged by getPlayer()
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 
@@ -354,8 +352,7 @@ TalkResult			GasterManager::getDialogue(const std::string& player_name, const st
 ReturnState			GasterManager::takeItem(const std::string& player_name, const std::string& item_name) {
 	// Get the player
 	Player*	player = getPlayer(player_name);
-	if (!player) {
-		print_log_error("GasterManager", errCantFindPlayer(player_name));
+	if (!player) {	// already logged by getPlayer()
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 
@@ -386,8 +383,7 @@ ReturnState			GasterManager::takeItem(const std::string& player_name, const std:
 ReturnState			GasterManager::dropItem(const std::string& player_name, const std::string& item_name) {
 	// Get the player
 	Player*	player = getPlayer(player_name);
-	if (!player) {
-		print_log_error("GasterManager", errCantFindPlayer(player_name));
+	if (!player) {	// already logged by getPlayer()
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 
@@ -431,8 +427,7 @@ const std::string	GasterManager::getPlayerInventory(const std::string& player_na
 // * Equip a new weapon (switch with the current one and place it in the player inventory). *
 ReturnState			GasterManager::equipNewWeapon(const std::string &player_name, const std::string &item_name) {
 	Player* player = getPlayer(player_name);
-	if (!player) {
-		print_log_error("GasterManager", errCantFindPlayer(player_name));
+	if (!player) {	// already logged by getPlayer()
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 
@@ -600,8 +595,7 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 // * Check if the requested enemy is a enemy and launch the combat. *
 ReturnState					GasterManager::isEnemyType(const std::string& player_name, const std::string& entity_id) {
 	Player* player = getPlayer(player_name);
-	if (!player) {
-		print_log_error("GasterManager", errCantFindPlayer(player_name));
+	if (!player) {	// already logged by getPlayer()
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 

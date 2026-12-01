@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:02:10 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:21:25 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -257,7 +257,12 @@ void	CommandHandler::processAdminCommand(const std::string& raw_line) {
 
 
 // If a player is disconnected other than with the "QUIT" command, the player need to be properly disconnected (finish the combat, clear the ptr...)
-void	CommandHandler::clearDisconnectedPlayer(TCPSession &session) { _manager.disconnectPlayer(session.getUsername()); }
+void	CommandHandler::clearDisconnectedPlayer(TCPSession &session) {
+	// If the player already left with "QUIT" (ex: ctrl + c right after), he is already saved: nothing to do.
+	if (!_manager.checkIfUserExist(session.getUsername()))
+		return;
+	_manager.disconnectPlayer(session.getUsername());
+}
 
 
 // * Make the enemies play and send their messages to the right players. Called by the server loop. *
