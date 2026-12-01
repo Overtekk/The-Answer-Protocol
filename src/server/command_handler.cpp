@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 10:09:01 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/01 14:17:14 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -461,6 +461,9 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	_manager.createPlayer(argument);
 	print_log_message(session, SuccessNewPlayerCreated(argument));
+
+	// Sends message that the player spawned
+	_evt_handler.TCP_spawn_event(session);
 	return;
 }
 
@@ -552,6 +555,7 @@ void	CommandHandler::commandTake(TCPSession& session, std::string& argument) {
 	}
 
 	session.add_msg_to_buffer(getTCP_OK_operation(okTaken(argument)));
+	_evt_handler.TCP_item_event(session, argument, "", true);
 	return;
 }
 
@@ -560,6 +564,7 @@ void	CommandHandler::commandDrop(TCPSession& session, std::string& argument) {
 	lower_the_string(argument);
 
 	// Drop item if possible
+	std::string	item_type = _evt_handler.getItemType(session, argument);
 	ReturnState command_state =_manager.dropItem(session.getUsername(), argument);
 	if (command_state != ReturnState::VALID) {
 		sendErrorToUser(session, command_state);
@@ -567,6 +572,7 @@ void	CommandHandler::commandDrop(TCPSession& session, std::string& argument) {
 	}
 
 	session.add_msg_to_buffer(getTCP_OK_operation(okDropped(argument)));
+	_evt_handler.TCP_item_event(session, argument, item_type, false);
 	return;
 }
 

@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 10:22:19 by npillet           #+#    #+#             */
-/*   Updated: 2026/11/26 14:49:32 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/01 14:17:00 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,6 @@
 
 # include <string>
 # include <vector>
-# include <unordered_set>
 
 # include "server/manager/GasterManager.hpp"
 # include "server/TCPSession.hpp"
@@ -46,5 +45,11 @@ class TCPEvent {
 		void		TCP_global_event(TCPSession& session);
 		void		TCP_group_event(TCPSession& session, std::string& group_name);
 
-		std::string	TCP_stats_event(const std::string& zone_name);
+		std::string	TCP_stats_event(const std::string& zone_name, bool spawn);
+
+		// Bonus Events
+		void		TCP_spawn_event(TCPSession& session);
+		void		TCP_item_event(TCPSession& session, const std::string& item_name, std::string item_type, bool take);
+
+		std::string	getItemType(TCPSession& session, const std::string& item_name);
 };

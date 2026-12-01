@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 09:23:18 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/01 11:57:14 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,6 +61,7 @@ inline std::string	userAlreadyExist(const std::string& player_name) {
 // ==============
 // === EVENTS ===
 // ==============
+inline std::string	SpawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE ENTER" RESET ": player " + player_name + " spawned \n" ;}
 inline std::string	EnterRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE ENTER" RESET ": player " + player_name + " entered " + zone_name + "\n" ;}
 inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE LEAVE" RESET ": player " + player_name + " left " + zone_name + "\n" ;}
 
@@ -73,6 +74,10 @@ inline std::string	GroupJoinEvent(const std::string& player_name, const std::str
 inline std::string	GroupLeaveEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP LEAVE" RESET ": player " + player_name + " has left " + group_name + "\n" ;} // todo
 
 inline std::string	StatsPlayersEvent(const std::string& player_count) { return NAME_EVENT "STATS players=" + player_count + RESET "\n" ;}
+
+inline std::string	TakeItemEvent(const std::string& player_name, const std::string& item_name) { return NAME_EVENT "TAKE ITEM" RESET ": player " + player_name + " took item " + item_name + "\n" ;}
+inline std::string	DropItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "DROP ITEM" RESET ": player " + player_name + " dropped item " + item_name + " (" + item_type + ")\n" ;}
+
 
 // ==============
 // ==== MAIN ====
