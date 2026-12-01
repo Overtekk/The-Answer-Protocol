@@ -6,10 +6,11 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 11:28:25 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/10 13:53:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 15:53:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <cstdlib>
 # include <iostream>
 # include <yaml-cpp/yaml.h>
 
@@ -24,6 +25,12 @@
 
 
 int main() {
+	// Init the log
+	if (!log_init()) {
+		print_error("Cannot create the log file.");
+		return EXIT_FAILURE;
+	}
+
 	// Check if world data file is valid or exist.
 	YAML::Node root = load_file(DATA_PATH);
 	if (root.IsNull()) {

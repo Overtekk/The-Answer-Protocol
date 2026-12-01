@@ -6,27 +6,39 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 15:44:33 by roandrie          #+#    #+#             */
-/*   Updated: 2026/10/08 15:47:36 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 15:59:24 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-# include "server/logger.hpp"
+
 # include "utils.h"
 
-// * Print a log in the console terminal and save it to the log file.*
-void	print_log_message(TCPSession& session, const std::string& log_msg) {
-	std::string	formatted_log_msg = "";
+# include "server/logger.hpp"
+# include "server/TCPSession.hpp"
 
-	if (session.getUsername().empty()) {
-		formatted_log_msg = "[" + session.getIP() + "]: " + log_msg;
-	}
-	else {
-		formatted_log_msg = "[" + session.getIP() + "](" + session.getUsername() + "):" + log_msg;
-	}
 
-	// if (_save_log_in_file) {
-	// 	// todo: print logs to a file
-	// }
+// Construct the source (IP - Username) or (IP) for the log
+static std::string	make_source(TCPSession& session) {
+	if (session.getUsername().empty())
+		return session.getIP();
+	return session.getIP() + " - " + session.getUsername();
+}
 
-	print_log(formatted_log_msg);
+
+// === PUBLIC LOGS FUNCTIONS ===
+// Print a log message of level INFO
+void	print_server_log_message(TCPSession &session, const std::string &msg) {
+	print_log(make_source(session), msg);
+}
+
+
+// Print a log message of level WARNING
+void	print_server_log_warning(TCPSession &session, const std::string &msg) {
+	print_log_warn(make_source(session), msg);
+}
+
+
+// Print a log message of level ERROR
+void	print_server_log_error(TCPSession &session, const std::string &msg) {
+	print_log_error(make_source(session), msg);
 }
