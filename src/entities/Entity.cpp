@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/21 14:06:16 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/10 15:17:43 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:11:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,5 +70,5 @@ void	Entity::setBehavior(EnemyBehavior new_behavior) { _behavior = new_behavior;
 // =====================           ERROR      =================================
 // ============================================================================
 void Entity::sendObjectError(const std::string& error) const {
-	print_log(errObject(error));
+	 print_log_error("Entity", errObject(error));
 }

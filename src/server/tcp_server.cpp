@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 15:22:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/18 14:41:46 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:14:58 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,7 +77,7 @@ void	TCPServer::run() {
 			else if (revents & (POLLERR | POLLHUP | POLLNVAL)) {
 				auto it = _sessions.find(fd);
 				if (it != _sessions.end()) {
-					print_log_message(*(it->second), CONNEXION_DROPPED);
+					print_server_log_message(*(it->second), CONNEXION_DROPPED);
 				}
 				disconnectedClient(fd);
 			}
@@ -196,7 +196,7 @@ void	TCPServer::handleNewConnection() {
 
 	TCPSocket client_socket(client_fd);
 	_sessions[client_fd] = std::make_unique<TCPSession>(std::move(client_socket), ip_str, client_port);
-	print_log_message(*_sessions[client_fd], logClientConnected(client_fd));
+	print_server_log_message(*_sessions[client_fd], logClientConnected(client_fd));
 	_sessions[client_fd]->add_msg_to_buffer(SERVER_ASK_USERNAME);
 }
 
@@ -212,7 +212,7 @@ void	TCPServer::handleStdinRead() {
 		return;
 	}
 	else if (command.rfind("kill", 0) == 0) {
-		print_log(logServerCommand(command));
+		 print_log("Console", logServerCommand(command));
 		_cmd_handler.processAdminCommand(command);
 
 		// Get the killed player name (after "kill ")
@@ -246,7 +246,7 @@ void	TCPServer::handleClientRead(int fd) {
 	// Read the message
 	OperationState state = it->second->readData();
 	if (state == OperationState::DECONNEXION || state == OperationState::NETWORK_ERROR) {
-		print_log_message(*(it->second), CONNEXION_CLOSED_CLIENT);
+		print_server_log_message(*(it->second), CONNEXION_CLOSED_CLIENT);
 		_cmd_handler.clearDisconnectedPlayer(*it->second);
 		disconnectedClient(fd);
 		return;
@@ -272,14 +272,14 @@ void	TCPServer::handleClientWrite(int fd) {
 	//
 	OperationState state = it->second->sendPendingData();
 	if (state == OperationState::ERROR) {
-		print_log_message(*(it->second), ERR_DISCONNECTED_MSG);
+		print_server_log_error(*(it->second), ERR_DISCONNECTED_MSG);
 		disconnectedClient(fd);
 		return;
 	}
 
 	// Handle question asking to disconnect
 	if (!it->second->hasDataToSend() and it->second->getSessionState() == SessionState::CLOSING) {
-		print_log_message(*(it->second), DISCONNEXION_MSG);
+		print_server_log_message(*(it->second), DISCONNEXION_MSG);
 		disconnectedClient(fd);
 		return;
 	}

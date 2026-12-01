@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 14:11:07 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:16:57 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 # include <cctype>
 # include <tuple>
 
-#include "core/CombatManager.hpp"
+# include "core/CombatManager.hpp"
 # include "server/CommandHandler.hpp"
 # include "server/TCPSession.hpp"
 # include "server/TCP_EnumsType.hpp"
@@ -287,7 +287,7 @@ void	CommandHandler::updateCombats(std::unordered_map<int, std::unique_ptr<TCPSe
 void	CommandHandler::handleHandshake(TCPSession& session, const std::string& raw_line) {
 	// Clear the line received
 	std::string raw_command = clean_line(raw_line);
-	print_log_message(session, logCommandEntered(raw_command));
+	print_server_log_message(session, logCommandEntered(raw_command));
 
 	// Get the command and the arguments
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -317,7 +317,7 @@ void	CommandHandler::handleHandshake(TCPSession& session, const std::string& raw
 void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& raw_line) {
 	// Clear the line received
 	std::string raw_command = clean_line(raw_line);
-	print_log_message(session, logCommandEntered(raw_command));
+	print_server_log_message(session, logCommandEntered(raw_command));
 
 	// Get the command and the arguments
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -369,7 +369,7 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 void	CommandHandler::handleCombatCommand(TCPSession &session, const std::string &raw_line) {
 	// Clear the line received
 	std::string raw_command = clean_line(raw_line);
-	print_log_message(session, logCommandEntered(raw_command));
+	print_server_log_message(session, logCommandEntered(raw_command));
 
 	// Get the command and the arguments
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -411,7 +411,7 @@ void	CommandHandler::handleCombatCommand(TCPSession &session, const std::string 
 void	CommandHandler::handleShopCommand(TCPSession &session, const std::string &raw_line) {
 	// Clear the line received
 	std::string raw_command = clean_line(raw_line);
-	print_log_message(session, logCommandEntered(raw_command));
+	print_server_log_message(session, logCommandEntered(raw_command));
 
 	// Get the command and the arguments
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -449,7 +449,7 @@ void	CommandHandler::handleShopCommand(TCPSession &session, const std::string &r
 // * Handling commands when the client have the same username than an existing player. *
 void	CommandHandler::handleUsernameLoggingCommand(TCPSession &session, const std::string &raw_line) {
 	std::string raw_command = clean_line(raw_line);
-	print_log_message(session, logCommandEntered(raw_command));
+	print_server_log_message(session, logCommandEntered(raw_command));
 
 	// Get the command and the arguments
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -479,7 +479,7 @@ void	CommandHandler::handleUsernameLoggingCommand(TCPSession &session, const std
 // ============================================================================
 // === UNKOWN ===
 void	CommandHandler::commandUnknown(TCPSession& session, std::string& command) {
-	print_log_message(session, logCommandRejected(command));
+	print_server_log_warning(session, logCommandRejected(command));
 	session.add_msg_to_buffer(getTCP_error(TCPErrorCode::COMMAND_NOT_FOUND));
 	return;
 }
@@ -488,7 +488,7 @@ void	CommandHandler::commandUnknown(TCPSession& session, std::string& command) {
 // === COMMON COMMANDS ===
 void	CommandHandler::commandQuit(TCPSession& session, std::string& argument) {
 	std::ignore = argument;
-	print_log_message(session, LOG_QUIT_REQUEST);
+	print_server_log_message(session, LOG_QUIT_REQUEST);
 
 	// disconnect the player from the world
 	_manager.disconnectPlayer(session.getUsername());
@@ -510,17 +510,17 @@ void	CommandHandler::commandCombatStatus(TCPSession &session, std::string& argum
 void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) {
 	if (argument.empty()) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_USERNAME));
-		print_log_message(session, ERR_LOG_MISSING_USERNAME);
+		print_server_log_warning(session, ERR_LOG_MISSING_USERNAME);
 		return;
 	}
 	if (argument.length() < 3 || argument.length() > 20) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::INVALID_USERNAME));
-		print_log_message(session, ERR_LOG_INVALID_USERNAME);
+		print_server_log_warning(session, ERR_LOG_INVALID_USERNAME);
 		return;
 	}
 	if (_manager.checkIfUserExist(argument)) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NAME_IN_USE));
-		print_log_message(session, ERR_LOG_NAME_IN_USE);
+		print_server_log_warning(session, ERR_LOG_NAME_IN_USE);
 		return;
 	}
 	if (_manager.checkIfPlayerExist(argument)) {
@@ -534,7 +534,7 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 	session.setSessionState(SessionState::AUTHENTICATED);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	_manager.createPlayer(argument);
-	print_log_message(session, SuccessNewPlayerCreated(argument));
+	print_server_log_message(session, SuccessNewPlayerCreated(argument));
 	return;
 }
 
@@ -588,7 +588,7 @@ void	CommandHandler::commandMove(TCPSession& session, std::string& argument) {
 		argument != direction_to_string(Direction::EAST) &&
 		argument != direction_to_string(Direction::WEST)) {
 			session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NO_EXIT));
-			print_log_message(session, ERR_LOG_BAD_DIRECTION);
+			print_server_log_warning(session, ERR_LOG_BAD_DIRECTION);
 			return;
 		}
 
@@ -662,7 +662,7 @@ void	CommandHandler::commandItemStat(TCPSession &session, std::string& argument)
 
 	if (argument.empty()) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_ITEM));
-		print_log_message(session, getTCP_error(TCPErrorCode::MISSING_ITEM));
+		print_server_log_warning(session, getTCP_error(TCPErrorCode::MISSING_ITEM));
 		return;
 	}
 
@@ -700,18 +700,18 @@ void	CommandHandler::commandTalk(TCPSession& session, std::string& argument) {
 	TalkResult result = _manager.getDialogue(session.getUsername(), argument);
 	if (result.status == TalkStatus::NOT_FOUND) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NPC_NOT_FOUND));
-		print_log_message(session, ERR_LOG_NPC_NOT_FOUND);
+		print_server_log_warning(session, ERR_LOG_NPC_NOT_FOUND);
 		return;
 	}
 	else if (result.status == TalkStatus::NO_DIALOGUE) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NPC_NO_DIALOGUE));
-		print_log_message(session, ERR_LOG_NPC_NO_DIALOGUE);
+		print_server_log_warning(session, ERR_LOG_NPC_NO_DIALOGUE);
 		return;
 	}
 	else if (result.status == TalkStatus::OPEN_SHOP) {
 		session.add_msg_to_buffer(getTCP_OK_operation(logEnterShop(result.entity_name)));
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.enterShop(session.getUsername(), result.entity_id)));
-		print_log_message(session, SuccessPlayerEnteredShop(session.getUsername(), result.entity_name));
+		print_server_log_message(session, SuccessPlayerEnteredShop(session.getUsername(), result.entity_name));
 		session.setSubSessionState(SubSessionState::IN_SHOP);
 		return;
 	}
@@ -738,7 +738,7 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 
 	if (argument.empty()) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_NPC));
-		print_log_message(session, ERR_LOG_MISSING_NPC);
+		print_server_log_warning(session, ERR_LOG_MISSING_NPC);
 		return;
 	}
 
@@ -850,7 +850,7 @@ void	CommandHandler::commandCombatFlee(TCPSession &session, std::string& argumen
 	bool result = _manager.tryFlee(session.getUsername());
 	if (result) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_SUCCESS_FLEE));
-		print_log(SuccessPlayerFled(session.getUsername()));
+		print_server_log_message(session, SuccessPlayerFled(session.getUsername()));
 		manageCombatFinish(session);
 		return;
 	}
@@ -963,7 +963,7 @@ void	CommandHandler::commandShopBuy(TCPSession &session, std::string &argument) 
 
 	if (result == ReturnState::VALID) {
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.getBuyOKmessage(session.getUsername())));
-		print_log(SuccessPlayerBuy(argument));
+		print_server_log_message(session, SuccessPlayerBuy(argument));
 		return;
 	}
 
@@ -985,7 +985,7 @@ void	CommandHandler::commandShopQuit(TCPSession &session, std::string &argument)
 	session.add_msg_to_buffer(getTCP_OK_operation(_manager.leaveShop(session.getUsername())));
 	session.add_msg_to_buffer(getTCP_OK_operation(logLeaveShop));
 	session.setSubSessionState(SubSessionState::MOVING);
-	print_log_message(session, SuccessPlayerLeavedShop(session.getUsername()));
+	print_server_log_message(session, SuccessPlayerLeavedShop(session.getUsername()));
 	return;
 }
 

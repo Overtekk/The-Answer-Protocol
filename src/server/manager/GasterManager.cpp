@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 14:13:25 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:09:36 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,7 +78,7 @@ void	GasterManager::createPlayer(const std::string& player_name) {
 	_world_state.players[player_name] = std::move(new_player);
 	spawn->addPlayer(player);
 
-	print_log(SuccessPlayerSpawned(player_name, _world_state.players[player_name]->getZone()));
+	print_log("GasterManager", SuccessPlayerSpawned(player_name, _world_state.players[player_name]->getZone()));
 
 	// Give the player the default quests
 	_quest_manager.addDefaultQuests(*player);
@@ -89,27 +89,27 @@ void	GasterManager::createPlayer(const std::string& player_name) {
 	default_quests_list.pop_back();
 	default_quests_list.pop_back();
 
-	print_log(SuccessAddDefaultQuest(player_name, default_quests_list));
+	print_log("GasterManager", SuccessAddDefaultQuest(player_name, default_quests_list));
 
 	// Create and equip the starting weapon on the player
 	std::string name_player = player_name;
 	Item* weapon = createStartingWeapon(name_player);
 	player->setEquippedWeapon(weapon);
 
-	print_log(SuccessAddDefaultWeapon(player_name, weapon->getID()));
+	print_log("GasterManager", SuccessAddDefaultWeapon(player_name, weapon->getID()));
 }
 
 
 bool	GasterManager::reconnectPlayer(const std::string &player_name) {
 	auto it = _world_state.old_players.find(player_name);
 	if (it == _world_state.old_players.end()) {
-		print_log(errCantFindPlayer(player_name));
+		print_log_error("GasterManager", errCantFindPlayer(player_name));
 		return false;
 	}
 
 	_world_state.players[player_name] = std::move(_world_state.old_players[player_name]);
 	_world_state.old_players.erase(player_name);
-	print_log(logReconnectPlayer(player_name));
+	print_log("GasterManager", logReconnectPlayer(player_name));
 
 	Player* player = _world_state.players[player_name].get();
 
@@ -132,7 +132,7 @@ bool	GasterManager::reconnectPlayer(const std::string &player_name) {
 bool	GasterManager::disconnectPlayer(const std::string &player_name) {
 	Player* player = getPlayer(player_name);
 	if (!player) {
-		print_log(errCantFindPlayer(player_name));
+		print_log_error("GasterManager", errCantFindPlayer(player_name));
 		return false;
 	}
 
@@ -148,7 +148,7 @@ bool	GasterManager::disconnectPlayer(const std::string &player_name) {
 	// store the player (if he wants to reconnect later)
 	_world_state.old_players[player->getName()] = std::move(_world_state.players[player_name]);
 	_world_state.players.erase(player_name);
-	print_log(logDisconnectPlayer(player_name));
+	print_log("GasterManager", logDisconnectPlayer(player_name));
 	return true;
 }
 
@@ -156,13 +156,13 @@ bool	GasterManager::disconnectPlayer(const std::string &player_name) {
 bool	GasterManager::deletePlayer(const std::string &player_name) {
 	auto it = _world_state.old_players.find(player_name);
 	if (it == _world_state.old_players.end()) {
-		print_log(errCantFindPlayer(player_name));
+		print_log_error("GasterManager", errCantFindPlayer(player_name));
 		return false;
 	}
 
 	// erase a player (goodbye, old friend)
 	_world_state.old_players.erase(player_name);
-	print_log(logErasePlayer(player_name));
+	print_log("GasterManager", logErasePlayer(player_name));
 	return true;
 }
 
@@ -214,7 +214,7 @@ const std::string	GasterManager::getPlayerRoom(const std::string& player_name) c
 	// Get the room of the player
 	const std::string& zone_player = player->getZone();
 	if (zone_player.empty() || _world_state.rooms.find(zone_player) == _world_state.rooms.end()) {
-		print_log(errCantFindPlayerZone(player_name));
+		print_log_error("GasterManager", errCantFindPlayerZone(player_name));
 		return "";
 	}
 	return zone_player;
@@ -229,7 +229,7 @@ ReturnState			GasterManager::movePlayer(const std::string& player_name, const Di
 	// Get player
 	Player* player = getPlayer(player_name);
 	if (!player) {
-		print_log(errCantFindPlayer(player_name));
+		print_log_error("GasterManager", errCantFindPlayer(player_name));
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 
@@ -237,7 +237,7 @@ ReturnState			GasterManager::movePlayer(const std::string& player_name, const Di
 	const std::string& zone_player = player->getZone();
 	auto room_it = _world_state.rooms.find(zone_player);
 	if (zone_player.empty() || room_it == _world_state.rooms.end())  {
-		print_log(errCantGetPlayerRoom(player->getName()));
+		print_log_error("GasterManager", errCantGetPlayerRoom(player->getName()));
 		return ReturnState::ROOM_NOT_FOUND;
 	}
 
@@ -245,7 +245,7 @@ ReturnState			GasterManager::movePlayer(const std::string& player_name, const Di
 	Room* current_room = room_it->second.get();
 	Room* new_room = current_room->getFromDirection(direction);
 	if (!new_room) {
-		print_log(errBadMovement(zone_player, direction_to_string(direction)));
+		print_log_warn("GasterManager", errBadMovement(zone_player, direction_to_string(direction)));
 		return ReturnState::ROOM_NOT_FOUND;
 	}
 
@@ -254,7 +254,7 @@ ReturnState			GasterManager::movePlayer(const std::string& player_name, const Di
 	new_room->addPlayer(player);
 	player->setZone(new_room->getID());
 
-	print_log(SuccessPlayerMoved(player_name, zone_player, new_room->getName()));
+	print_log("GasterManager", SuccessPlayerMoved(player_name, zone_player, new_room->getName()));
 	return ReturnState::VALID;
 }
 
@@ -277,13 +277,13 @@ TalkResult			GasterManager::getDialogue(const std::string& player_name, const st
 	// Get the room of the player
 	Room* player_room = getRoom(player->getZone());
 	if (!player_room) {
-		print_log(errCantGetPlayerRoom(player->getName()));
+		print_log_error("GasterManager", errCantGetPlayerRoom(player->getName()));
 		return result;
 	}
 	// Check if entity is in player room
 	Entity* entity_in_room = player_room->getEntity(entity->getName());
 	if (!entity_in_room) {
-		print_log(errEntityNotInRoom(entity->getName()));
+		print_log_warn("GasterManager", errEntityNotInRoom(entity->getName()));
 		return result;
 	}
 
@@ -346,21 +346,21 @@ ReturnState			GasterManager::takeItem(const std::string& player_name, const std:
 	// Get the player
 	Player*	player = getPlayer(player_name);
 	if (!player) {
-		print_log(errCantFindPlayer(player_name));
+		print_log_error("GasterManager", errCantFindPlayer(player_name));
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 
 	// Get the room of the player
 	Room* player_room = getRoom(player->getZone());
 	if (!player_room) {
-		print_log(errCantGetPlayerRoom(player->getName()));
+		print_log_error("GasterManager", errCantGetPlayerRoom(player->getName()));
 		return ReturnState::ROOM_NOT_FOUND;
 	}
 
 	// Get the item requested
 	Item* item = player_room->findItemByName(item_name);
 	if (!item) {
-		print_log(errItemNotInRoom(item_name));
+		print_log_warn("GasterManager", errItemNotInRoom(item_name));
 		return ReturnState::ITEM_NOT_IN_PLAYER_ROOM;
 	}
 
@@ -378,28 +378,28 @@ ReturnState			GasterManager::dropItem(const std::string& player_name, const std:
 	// Get the player
 	Player*	player = getPlayer(player_name);
 	if (!player) {
-		print_log(errCantFindPlayer(player_name));
+		print_log_error("GasterManager", errCantFindPlayer(player_name));
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 
 	// Get the room of the player
 	Room* player_room = getRoom(player->getZone());
 	if (!player_room) {
-		print_log(errCantGetPlayerRoom(player->getName()));
+		print_log_error("GasterManager", errCantGetPlayerRoom(player->getName()));
 		return ReturnState::ROOM_NOT_FOUND;
 	}
 
 	// Get the item requested
 	std::optional<ItemID> item_id = player->getItemIdByName(item_name);
 	if (!item_id) {
-		print_log(errItemNotInInventory(item_name));
+		print_log_warn("GasterManager", errItemNotInInventory(item_name));
 		return ReturnState::ITEM_NOT_IN_PLAYER_INVENTORY;
 	}
 
 	// Pop item from player inventory
 	Item *item_player = player->popItemFromInventory(*item_id);
 	if (!item_player) {
-		print_log(errItemNotInInventory(item_name));
+		print_log_warn("GasterManager", errItemNotInInventory(item_name));
 		return ReturnState::ITEM_NOT_IN_PLAYER_INVENTORY;
 	}
 
@@ -423,19 +423,19 @@ const std::string	GasterManager::getPlayerInventory(const std::string& player_na
 ReturnState			GasterManager::equipNewWeapon(const std::string &player_name, const std::string &item_name) {
 	Player* player = getPlayer(player_name);
 	if (!player) {
-		print_log(errCantFindPlayer(player_name));
+		print_log_error("GasterManager", errCantFindPlayer(player_name));
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 
 	std::optional<ItemID> item_id = player->getItemIdByName(item_name);
 	if (item_id == std::nullopt) {
-		print_log(errItemNotInInventory(item_name));
+		print_log_warn("GasterManager", errItemNotInInventory(item_name));
 		return ReturnState::ITEM_NOT_IN_PLAYER_INVENTORY;
 	}
 	Item* item = player->getItem(*item_id);
 
 	if (item->getType() != ItemType::WEAPON) {
-		print_log(errItemNotWeapon(item_name));
+		print_log_warn("GasterManager", errItemNotWeapon(item_name));
 		return ReturnState::ITEM_NOT_WEAPON;
 	}
 
@@ -464,7 +464,7 @@ const std::string	GasterManager::getItemStat(const std::string &player_name, con
 			npc_shop = dynamic_cast<NPCShop*>(it_shop->second.get());
 
 		if (!npc_shop)
-			print_log(errEntityNotShop(player->getCurrentShop()));
+			print_log_warn("GasterManager", errEntityNotShop(player->getCurrentShop()));
 		else {
 			// The shop stock is indexed by config id
 			const auto& stock_list = npc_shop->getShopList();
@@ -501,7 +501,7 @@ const std::string	GasterManager::getItemStat(const std::string &player_name, con
 	if (result.empty()) {
 		std::optional<ItemID> item_id = player->getItemIdByName(item_name);
 		if (item_id == std::nullopt) {
-			print_log(errCantFindItem(item_name));
+			print_log_error("GasterManager", errCantFindItem(item_name));
 			return "";
 		}
 
@@ -586,44 +586,44 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 ReturnState					GasterManager::isEnemyType(const std::string& player_name, const std::string& entity_id) {
 	Player* player = getPlayer(player_name);
 	if (!player) {
-		print_log(errCantFindPlayer(player_name));
+		print_log_error("GasterManager", errCantFindPlayer(player_name));
 		return ReturnState::PLAYER_NOT_FOUND;
 	}
 
 	Entity* entity = getEntity(entity_id);
 	if (!entity) {
-		print_log(errCantFindEntity(entity_id));
+		print_log_error("GasterManager", errCantFindEntity(entity_id));
 		return ReturnState::ENTITY_NOT_FOUND;
 	}
 
 	// Get the room of the player
 	Room* player_room = getRoom(player->getZone());
 	if (!player_room) {
-		print_log(errCantGetPlayerRoom(player->getName()));
+		print_log_error("GasterManager", errCantGetPlayerRoom(player->getName()));
 		return ReturnState::ROOM_NOT_FOUND;
 	}
 
 	// Check if entity is in player room
 	Entity* entity_in_room = player_room->getEntity(entity->getName());
 	if (!entity_in_room) {
-		print_log(errEntityNotInRoom(entity->getName()));
+		print_log_warn("GasterManager", errEntityNotInRoom(entity->getName()));
 		return ReturnState::ENTITY_NOT_IN_PLAYER_ROOM;
 	}
 
 	// check if the entity is enemy type
 	if (entity_in_room->getType() != EnemyType::ENEMY) {
-		print_log(errEntityNotEnemy(entity->getName()));
+		print_log_warn("GasterManager", errEntityNotEnemy(entity->getName()));
 		return ReturnState::ENTITY_NOT_ENEMY;
 	}
 
 	Enemy* enemy = dynamic_cast<Enemy*>(entity_in_room);
 	if (enemy && enemy->hasBeenSpared()) {
-		print_log(errEntityHasBeenSpared(entity->getName()));
+		print_log_warn("GasterManager", errEntityHasBeenSpared(entity->getName()));
 		return ReturnState::ENTITY_SPARED;
 	}
 
 	if (entity_in_room->inCombat()) {
-		print_log(errEntityAlreadyInCombat(entity->getName()));
+		print_log_warn("GasterManager", errEntityAlreadyInCombat(entity->getName()));
 		return ReturnState::ENTITY_ALREADY_IN_BATTLE;
 	}
 
@@ -632,7 +632,7 @@ ReturnState					GasterManager::isEnemyType(const std::string& player_name, const
 	combat_progress.player = player;
 	combat_progress.turn = CombatTurn::PLAYER;
 	_combat_lists[player->getName()] = combat_progress;
-	print_log(SuccessCombatStarted(player_name, entity_id));
+	print_log("GasterManager", SuccessCombatStarted(player_name, entity_id));
 
 	return ReturnState::VALID;
 }
@@ -642,7 +642,7 @@ ReturnState					GasterManager::isEnemyType(const std::string& player_name, const
 const std::string			GasterManager::initCombat(const std::string &player_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCombatNotStarted(player_name));
+		print_log_warn("GasterManager", errCombatNotStarted(player_name));
 		return "";
 	}
 
@@ -658,7 +658,7 @@ const std::string			GasterManager::getCombatStatus(const std::string &player_nam
 
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCombatNotStarted(player_name));
+		print_log_warn("GasterManager", errCombatNotStarted(player_name));
 		return "";
 	}
 
@@ -669,7 +669,7 @@ const std::string			GasterManager::getCombatStatus(const std::string &player_nam
 const std::string			GasterManager::getConsumableItemsList(const std::string &player_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return "";
 	}
 
@@ -680,20 +680,20 @@ const std::string			GasterManager::getConsumableItemsList(const std::string &pla
 const std::string			GasterManager::useConsumableItem(const std::string &player_name, const std::string &item_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return "";
 	}
 
 	std::optional<ItemID> item_id = it->second.player->getItemIdByName(item_name);
 	if (item_id == std::nullopt) {
-		print_log(errCantFindItem(item_name));
+		print_log_error("GasterManager", errCantFindItem(item_name));
 		return "";
 	}
 
 	Item* item = it->second.player->getItem(*item_id);
 
 	if (!it->second.player->checkItemInInventory(item->getUniqueID())) {
-		print_log(errItemNotInInventory(item_name));
+		print_log_warn("GasterManager", errItemNotInInventory(item_name));
 		return "";
 	}
 
@@ -708,7 +708,7 @@ const std::string			GasterManager::useConsumableItem(const std::string &player_n
 const std::string			GasterManager::combatPlayerAttack(const std::string &player_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return "";
 	}
 
@@ -719,7 +719,7 @@ const std::string			GasterManager::combatPlayerAttack(const std::string &player_
 const std::string			GasterManager::combatEnemyAttack(const std::string &player_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return "";
 	}
 
@@ -731,7 +731,7 @@ const std::string			GasterManager::combatEnemyAttack(const std::string &player_n
 CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name, std::string& rewards_msg) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantCheckNoCombat(player_name));
+		print_log_warn("GasterManager", errCantCheckNoCombat(player_name));
 		return CombatStatus::NOTHING;
 	}
 
@@ -743,7 +743,7 @@ CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name,
 		it->second.entity->setHealth(it->second.entity->getMaxHealth());		// fill entity with max hp
 		// respawn player
 		respawnPlayer(it->second.player);
-		print_log(SuccessPlayerRespawned(it->second.player->getName()));
+		print_log("GasterManager", SuccessPlayerRespawned(it->second.player->getName()));
 		flag = true;
 	}
 	else if (result == CombatStatus::ENTITY_LOSE) {
@@ -753,7 +753,7 @@ CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name,
 
 		std::string entity_id = it->second.entity->getID();
 		deleteEntity(it->second.entity);
-		print_log(SuccessEntityDeleted(entity_id));
+		print_log("GasterManager", SuccessEntityDeleted(entity_id));
 		flag = true;
 	}
 	if (flag) {
@@ -767,7 +767,7 @@ CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name,
 bool						GasterManager::tryFlee(const std::string &player_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return false;
 	}
 
@@ -778,7 +778,7 @@ bool						GasterManager::tryFlee(const std::string &player_name) {
 bool						GasterManager::trySpare(const std::string &player_name, std::string& rewards_msg) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return false;
 	}
 
@@ -796,7 +796,7 @@ bool						GasterManager::trySpare(const std::string &player_name, std::string& r
 void						GasterManager::finishCombat(const std::string &player_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return;
 	}
 
@@ -818,7 +818,7 @@ ActReturn					GasterManager::combatAct(const std::string &player_name, const std
 
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return result;
 	}
 
@@ -831,7 +831,7 @@ ActReturn					GasterManager::combatAct(const std::string &player_name, const std
 CombatTurn					GasterManager::getCombatWhoTurn(const std::string &player_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return CombatTurn::NONE;
 	}
 
@@ -842,7 +842,7 @@ CombatTurn					GasterManager::getCombatWhoTurn(const std::string &player_name) {
 const std::string			GasterManager::changeCombatWhoTurn(const std::string &player_name, CombatTurn turn) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
-		print_log(errCantAttackNoCombat(player_name));
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return "";
 	}
 
@@ -877,13 +877,13 @@ const std::string	GasterManager::getShopItemsList(const std::string& player_name
 	std::string shop_id = player->getCurrentShop();
 	const auto& it = _world_state.entities.find(shop_id);
 	if (it == _world_state.entities.end()) {
-		print_log(errCantFindEntity(shop_id));
+		print_log_error("GasterManager", errCantFindEntity(shop_id));
 		return "";
 	}
 
 	NPCShop* npc_shop = dynamic_cast<NPCShop*>(it->second.get());
 	if (!npc_shop) {
-		print_log(errEntityNotShop(shop_id));
+		print_log_warn("GasterManager", errEntityNotShop(shop_id));
 		return "";
 	}
 
@@ -899,13 +899,13 @@ ReturnState			GasterManager::buyItem(const std::string &player_name, const std::
 	std::string shop_id = player->getCurrentShop();
 	const auto& it = _world_state.entities.find(shop_id);
 	if (it == _world_state.entities.end()) {
-		print_log(errCantFindEntity(shop_id));
+		print_log_error("GasterManager", errCantFindEntity(shop_id));
 		return ReturnState::ENTITY_NOT_FOUND;
 	}
 
 	NPCShop* npc_shop = dynamic_cast<NPCShop*>(it->second.get());
 	if (!npc_shop) {
-		print_log(errEntityNotShop(shop_id));
+		print_log_warn("GasterManager", errEntityNotShop(shop_id));
 		return ReturnState::ENTITY_NOT_SHOP;
 	}
 
@@ -918,7 +918,7 @@ ReturnState			GasterManager::buyItem(const std::string &player_name, const std::
 
 	Item* new_item = createItem(item_id);
 	player->addItemToInventory(new_item);
-	print_log(addItemInInventory(item_id));
+	print_log("GasterManager", addItemInInventory(item_id));
 	_shop_manager.buyObject(npc_shop, player, item_id);
 
 	return ReturnState::VALID;
@@ -1031,7 +1031,7 @@ bool			GasterManager::checkIfPlayerExist(const std::string &player_name) const {
 const Player*	GasterManager::getPlayer(const std::string& player_name) const {
 	auto it = _world_state.players.find(player_name);
 	if (it == _world_state.players.end()) {
-		print_log(errCantFindPlayer(player_name));
+		print_log_error("GasterManager", errCantFindPlayer(player_name));
 		return nullptr;
 	}
 	return it->second.get();
@@ -1048,7 +1048,7 @@ Player* 		GasterManager::getPlayer(const std::string& player_name) {
 const Room*		GasterManager::getRoom(const std::string& room_id) const {
 	auto it = _world_state.rooms.find(room_id);
 	if (it == _world_state.rooms.end()) {
-		print_log(errCantFindRoom(room_id));
+		print_log_error("GasterManager", errCantFindRoom(room_id));
 		return nullptr;
 	}
 	return it->second.get();
@@ -1065,7 +1065,7 @@ Room*			GasterManager::getRoom(const std::string& room_id) {
 const Entity*	GasterManager::getEntity(const std::string& entity_id) const {
 	auto it = _world_state.entities.find(entity_id);
 	if (it == _world_state.entities.end()) {
-		print_log(errCantFindEntity(entity_id));
+		print_log_error("GasterManager", errCantFindEntity(entity_id));
 		return nullptr;
 	}
 	return it->second.get();
@@ -1255,7 +1255,7 @@ std::unique_ptr<Item>	GasterManager::buildItem(const std::string &item_id, const
 Item*			GasterManager::createItem(const std::string& item_id) {
 	const auto& it = _world_data.items.find(item_id);
 	if (it == _world_data.items.end()) {
-		print_log(errCantFindItem(item_id));
+		print_log_error("GasterManager", errCantFindItem(item_id));
 		return nullptr;
 	}
 
@@ -1305,7 +1305,7 @@ void			GasterManager::respawnPlayer(Player *player) {
 		spawn->addPlayer(player);
 		player->setZone(spawn->getID());
 		player->setHealth(player->getMaxHealth() / 2);
-		print_log(SuccessPlayerRespawned(player->getName()));
+		print_log("GasterManager", SuccessPlayerRespawned(player->getName()));
 	}
 }
 
@@ -1328,6 +1328,6 @@ ReturnState		GasterManager::adminKill(const std::string& player_name) {
 
 	respawnPlayer(player);
 
-	print_log(SuccessPlayerKilledByAdmin(player_name));
+	print_log("GasterManager", SuccessPlayerKilledByAdmin(player_name));
 	return ReturnState::VALID;
 }
