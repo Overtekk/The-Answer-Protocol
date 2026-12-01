@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:44:56 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/24 10:11:18 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:35:33 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,8 +61,14 @@ class RoomManager
 		// variable to false
 		void		changeRoom(const std::string &room_id, Direction direction);
 		
-		// Update items (in the current room) state if the player picked it up
+		// Update Items in room and their state
+		void		updateItems();
+		
+		// Check if a player took an item and sand the TAKE command
         void    	checkItemsPickedUp();
+
+		// Listen for TAKE reply and and calls the pickItem() function of the returned object
+		void		pickItems();
         
 		// Update current room state
 		void		updateRoom();

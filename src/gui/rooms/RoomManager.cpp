@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/27 11:48:23 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 10:35:05 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,8 +18,6 @@
 # include <string>
 # include <nlohmann/json.hpp>
 
-# include "gui/HUD/TextBoxs/TextBoxManager.hpp"
-# include "gui/HUD/TextBoxs/WaitingTextBox.hpp"
 # include "gui/GameCamera.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "gui/Items/VisualItem.hpp"
@@ -74,7 +72,7 @@ void    		RoomManager::addItemsToRoom(const json &data) {
 	for (auto item_data : data.at("items")) {
 		VisualItem	*item;
 		// Set a position for any new item created
-		creation_position = Vector2 {(float)(rand() % 800), (float)(rand() % 450)};
+		creation_position = Vector2 {(float)(rand() % 800), (float)(rand() % (250 - 200 + 1) + 200)};
 
 		if (item_data[1] == "weapon") {
 			std::cout << "weapon item ";
@@ -126,11 +124,23 @@ void    		RoomManager::checkItemsPickedUp() {
 
 		if (IsKeyReleased(KEY_E)) {
 			if (CheckCollisionPointRec(this->_user->getPos(), item->getItemBox())) {
-				item->ItemPicked();
-				TextBoxManager::access().addTextBox<WaitingTextBox>("You found an item !");
+				_link.send_commande("TAKE " + item->getID(), Commande::TAKE);
 			}
 		}
 	}
+}
+
+void		RoomManager::pickItems() {
+	std::string reply = _link.getTakeReply();
+	if (reply == "" or reply.find("ERR 408") == 0) { return ; }
+	
+	_current_room->getItems().at(reply.substr(reply.find("=") + 1))->pickItem();
+}
+
+void			RoomManager::updateItems() {
+	this->checkItemsPickedUp();
+	this->pickItems();
+	this->getCurrentRoom()->updateItemInRoom();
 }
 
 void			RoomManager::updateRoom() {
@@ -139,8 +149,8 @@ void			RoomManager::updateRoom() {
 	if (_changing_room == true) {
 		this->updateRoomState();
 	}
-	
-	this->checkItemsPickedUp();
+
+	this->updateItems();
 }
 
 
