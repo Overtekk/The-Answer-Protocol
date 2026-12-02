@@ -6,11 +6,12 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:39:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/16 13:35:31 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:02:14 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "server/TCPSession.hpp"
+# include "server/logger.hpp"
 #include "server/TCP_EnumsType.hpp"
 
 # define DATA_SIZE 4096
@@ -77,6 +78,9 @@ void	TCPSession::add_msg_to_buffer(const std::string& msg) {
 	if (msg.empty()) {
 		return;
 	}
+
+	// Log everything the server sends to this client
+	print_server_log_response(*this, msg);
 
 	_out_buffer += msg;
 	if (msg.back() != '\n') {

@@ -6,11 +6,12 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 11:28:25 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/10 13:53:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:15:24 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-# include <iostream>
+# include <cstdlib>
+# include <exception>
 # include <yaml-cpp/yaml.h>
 
 # include "server/manager/GasterManager.hpp"
@@ -24,29 +25,43 @@
 
 
 int main() {
+	// Init the log
+	if (!log_init()) {
+		print_error("Cannot create the log file.");
+		return EXIT_FAILURE;
+	}
+
 	// Check if world data file is valid or exist.
 	YAML::Node root = load_file(DATA_PATH);
 	if (root.IsNull()) {
-		print_error(LOAD_FILE_FAILED);
+		print_log_error("", LOAD_FILE_FAILED);
 		return EXIT_FAILURE;
 	}
 	// Parsing of the world data.
 	WorldConfig world_data;
 	if (!parse_file(root, world_data)) {
-		std::cerr << INVALID_DATA;
-		return 1;
-	 }
+		print_log_error("", LOG_INVALID_DATA);
+		return EXIT_FAILURE;
+	}
 
 	// Create the manager.
 	 GasterManager gaster(world_data);
 
 	 CommandHandler	cmd_handler(gaster);
 
-	 // Create the server.
-	 TCPServer server(SERVER_PORT, cmd_handler);
-	 std::cout << SERVER_LISTENING_PORT << SERVER_PORT << "...\n";
-	 std::cout << SERVER_LISTENING_MSG;
-	 server.run();
+	// Create the server (it can throw if the port is already used for example).
+	try {
+		TCPServer server(SERVER_PORT, cmd_handler);
+		std::cout << SERVER_LISTENING_PORT << SERVER_PORT << "...\n";
+		std::cout << SERVER_LISTENING_MSG;
+		print_log("", logServerOpened("0.0.0.0", SERVER_PORT));
+		server.run();
+	}
+	catch (const std::exception& e) {
+		print_log_error("", std::string(LOG_SERVER_START_FAILED) + e.what());
+		return EXIT_FAILURE;
+	}
 
+	print_log("", LOG_SERVER_STOPPED);
 	return 0;
 }

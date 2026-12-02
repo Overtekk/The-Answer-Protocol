@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:04:23 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/20 12:21:27 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:11:25 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,7 @@ void	NPCShop::addItemToShop(const std::string& item_id, int price) { _stock[item
 
 void	NPCShop::removeItemToShop(const std::string& item_id) {
 	if (_stock.find(item_id) == _stock.end()) {
-		print_log(errShopItemRemove(getName(), item_id));
+		print_log_error("NPCShop", errShopItemRemove(getName(), item_id));
 		return;
 	}
 
