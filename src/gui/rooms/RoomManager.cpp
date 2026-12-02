@@ -6,22 +6,25 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 16:07:49 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 15:39:55 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <cstddef>
+# include <cstddef>
 # include <cstdlib>
 # include <csetjmp>
+# include <fcntl.h>
 # include <iostream>
 # include <raylib.h>
 # include <string>
 # include <nlohmann/json.hpp>
+# include <vector>
+# include <unordered_map>
 
 # include "gui/GameCamera.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "gui/Items/VisualItem.hpp"
-#include "gui/Items/VisualItemInRoom.hpp"
+# include "gui/Items/VisualItemInRoom.hpp"
 # include "gui/rooms/VisualRoom.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "gui/connection/ServerLink.hpp"
@@ -66,8 +69,101 @@ Vector2			RoomManager::getOppositCoordinates(Direction direction) {
 	return (opposit_dir);
 }
 
+int				RoomManager::_isInJson(const json &data, std::string obj) {
+	int	count = 0;
+
+	for (auto values : data) {
+		if (values.is_structured() == true) {
+			count += _isInJson(values, obj);
+		}
+		else if (values == obj) {
+			count++;
+		}
+	}
+	return (count);
+}
+
+std::unordered_map<std::string, int>	RoomManager::_countItemByType(const json &data) {
+	std::unordered_map<std::string, int>	result;
+	std::string								key;
+
+	for (auto item_data : data.at("items")) {
+		key = item_data[0];
+
+		if (result.find(key) == result.end()) {
+			result.emplace(key, 0);
+		}
+		result.at(key) += 1;
+	}
+
+	return (result);
+}
+
+VisualItem		*RoomManager::_createVisualItem(std::string &&name, std::string &&type) const{
+		VisualItem	*item;
+
+		if (type == "weapon") {
+			std::cout << "(weapon item) ";
+			item = this->_data.getAddWeapon(name);
+		}
+		else if (type == "key") {
+			std::cout << "(key item) ";	
+			item = this->_data.getAddKey(name);
+		}
+		else if (type == "consumable") {
+			std::cout << "(consumable item) ";
+			item = this->_data.getAddConsumable(name);
+		}
+		else {
+			std::cout << "(untyped item) ";
+			item = this->_data.getAddItem(name);
+		}
+	return (item);
+}
+
+void			RoomManager::syncItems(const json &data) {
+	std::vector<size_t>						to_remove;
+	std::unordered_map<std::string, int>	items_count = this->_countItemByType(data);
+	int										count;
+	VisualItem 								*unique_item;
+	Vector2									creation_position;
+
+	// Select all items in the room that are not in the server reply
+	std::cout << "REMOVING [";
+	for (auto &item : this->getCurrentRoom()->getItems()) {
+		if (items_count.find(item.second.getItemID()) != items_count.end() and items_count.at(item.second.getItemID()) > 0) {
+			items_count.at(item.second.getItemID()) -= 1;
+		}
+		else {
+			to_remove.push_back(item.first);
+			std::cout << item.second.getItemID() << ", ";
+		}
+	}
+	std::cout << "]\n";
+	
+	for (size_t key : to_remove) {_current_room->removeItem(key); } // remove items that are no longer in the room
+
+	// Add missing items from the server reply
+	for (auto item_data : data.at("items")) {
+		count = items_count.at(item_data[0]);
+
+		if (count > 0) {
+			unique_item = this->_createVisualItem(item_data[0], item_data[1]);
+			std::cout << "ADDING [";
+			for (int i = 0; i < count; i++) {
+				std::cout << item_data[0] << ", ";
+				creation_position = Vector2 {(float)(rand() % _current_room->getWidth()), (float)(rand() % (250 - 200 + 1) + 200)};
+				this->_current_room->addItem(VisualItemInRoom(unique_item, 1.0f, creation_position));
+				items_count.at(item_data[0]) -= 1;
+			}
+			std::cout << "]\n";
+		}
+	}
+}
+
 void    		RoomManager::addItemsToRoom(const json &data) {
 	Vector2	creation_position;
+	// this->_roomDifServer(data);
 	this->_current_room->RemoveAllItems(); // remove all items
 
 	for (auto item_data : data.at("items")) {
@@ -94,6 +190,8 @@ void    		RoomManager::addItemsToRoom(const json &data) {
 
 		this->_current_room->addItem(VisualItemInRoom(item, 1.0f, creation_position));
 	}
+
+	std::cout << "TEST : sugar in room = [" << _isInJson(data.at("items"), "sugar") << "]\n";
 }
 
 bool    		RoomManager::updateRoomState() {
@@ -103,7 +201,8 @@ bool    		RoomManager::updateRoomState() {
 	if (line.empty()) {return(false) ;}
 	
 	std::cout << "Data recived, parsing started\n";
-	this->addItemsToRoom(json::parse(line.substr(3)));
+	this->syncItems(json::parse(line.substr(3)));
+	//this->addItemsToRoom(json::parse(line.substr(3)));
 
 	_changing_room = false;
 	return (true);

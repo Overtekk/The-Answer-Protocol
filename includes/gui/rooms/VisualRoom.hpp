@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 10:45:11 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 16:11:46 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 16:29:53 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,8 @@ class VisualRoom
 
 		TmxMap										        *tile_map;
         std::tuple<int, int>                                size;
+
+        size_t                                              _keys = 0;
     public:
         const std::string                                   name;
 

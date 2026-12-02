@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 12:00:27 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 16:11:34 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 16:18:16 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,9 +33,14 @@ VisualRoom::VisualRoom(
 {}
 
 void                                            VisualRoom::addItem(VisualItemInRoom &&item) {
-    size_t  key = this->items.size();
-    this->items.emplace(key, std::move(item)); // we use move to avoid copying the item when emplace create the pair
-    std::cout << "added\n";
+    // Search for a key not already used in case we reached size_t max
+    while (this->items.find(_keys) != this->items.end()) {
+        _keys++;
+    }
+
+    auto result = this->items.emplace(_keys, std::move(item)); // we use move to avoid copying the item when emplace create the pair
+    std::cout << "KEY = [" << _keys << "] " << "CREATION = [" << result.second << "]";
+    _keys++;
 }
 
 VisualItemInRoom                                *VisualRoom::getItem(size_t key) {

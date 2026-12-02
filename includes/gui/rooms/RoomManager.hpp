@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:44:56 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 15:42:48 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 15:03:20 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include <nlohmann/json.hpp>
 # include <string>
 # include <queue>
+#include <unordered_map>
 
 # include "config/Enums.hpp"
 # include "gui/rooms/VisualRoom.hpp"
@@ -41,6 +42,14 @@ class RoomManager
 		Direction								_last_wrong_direction;
 
 		std::queue<size_t>						_itemPickedPanding; // <-- used to know who is the first item picked up
+
+		// Search recursively if an element is in JSON object
+		int										_isInJson(const json &data, std::string key);
+
+		std::unordered_map<std::string, int>	_countItemByType(const json &data);
+
+		VisualItem								*_createVisualItem(std::string &&name, std::string &&type) const;
+
     public:
         RoomManager(
             VisualWorldState &data,
@@ -52,6 +61,9 @@ class RoomManager
 
 		// return opposit coordinate for the new room based on the new room size
 		Vector2		getOppositCoordinates(Direction direction);
+		
+		// Remove all items in the room that are not in the server response
+		void									syncItems(const json &data);
 		
 		// add all VisualItemInRoom object (VisualItem in a room) returned by the look command to the current room
         void    	addItemsToRoom(const json &data);
