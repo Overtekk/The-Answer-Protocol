@@ -10,7 +10,7 @@ world:
         west: "road_traffic"
         east: "carnival"
       spawns: ["dummy", "spamton"]
-      items: ["sugar", "sugar", "bandage"]
+      items: ["sugar"]
 
   # CITY ROAD TRAFFIC
     road_traffic:
