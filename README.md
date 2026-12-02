@@ -33,42 +33,86 @@
 ---
 
 ## 📂 Description
-
-todo
+The goal of this project is to create our own small, persistent-feeling world where multiple players can explore rooms, chat, and cooperate in real time. </br>
+The server will speak simple, line-based TCP protocol, and the two clients (one command-line and graphical) will bring that world to life.
 
 ### 📜 Summary:
-
-todo
+The group must deliver:
+- A **Server** implementing the complete command set required in RFC 42TAP
+- A **CLI Client** for text-based interaction
+- A **GUI Client** for a richer interface
+- Static **world data** (YAML or JSON) for rooms, items, and NPCs
+- A **building tool** appropriate for the chosen language with targets/commands
 
 ### 📝 Rules:
-
-todo
+- Must be written in **C, C++, Rust, Go or Zig**
+- Must strictly adhere to **RFC 42TAP** specifications
+- Server must handle disconnects gracefully and remove the player state before broadcasting leave events.
+- Both clients (CLI and GUI) must remain responsive while receiving asynchronous events
 
 ### 📮 Makefile:
-
-todo
+This project building tool is a Makefile. Here are the rules:
+- **server**:
+- **cli_client**:
+- **gui_client**:
+- **run_server**:
+- **run_cli**:
+- **run_gui**:
+- **devserv**:
+- **devcli**:
+- **devgui**:
+- **git_absolute**:
+- **clean**:
+- **fclean**:
 
 ---
 
-## 💡 Building and Running
+## Instructions
+### 💡 Building and Running
+*section with detailed instructions for your chosen building tool and how to run each component (server, CLI client, GUI client)*
 
 ---
 
 ## ⚙️ Architecture
+*section explaining your server design choices (dispatcher/router vs inline handling, concurrency model, etc.)*
 
 ## 📡 Protocol Implementation
+*section documenting any deviations from RFC 42TAP and justifying your choices*
 
 ## 🗡 Combat System
+*section describing your turn-based combat mechanics, damage formulas, initiative order, and additional combat commands (DEFEND, FLEE, etc.)*
 
 ## 📰 Quest System
+*section explaining your quest progression mechanics, completion validation, and reward systems*
 
 ## 🌍 World Design
+*section describing your world layout, room connections, NPC roles, and item distribution*
 
 ## 🔌 Server Logging
+*section documenting your logging implementation, including log format, event types, output destinations, and how to monitor server behavior and detect abuse patterns*
 
 ## 🫂 Group Contributions
+*section clearly indicating each team member’s responsibilities and contributions to different components (server, CLI client, GUI client, world design, etc.)*
+
+The task realized during this project for each member is listed below:
+- [**roandrie | Overtekk**](https://github.com/Overtekk)
+  - Server
+  - CLI Client
+  -
+
+- [**nbuchy | buchy16**](https://github.com/buchy16)
+  - GUI Client
+  - World Design
+  -
+
+- [**npillet | noemiepi**](https://github.com/noemiepi)
+  - Server
+  - CLI Client
+  - README
+  -
 
 ## 🔨 Testing
+*section explaining how to test the multiplayer functionality, combat system, and quest mechanics*
 
 ---
 
@@ -92,9 +136,9 @@ todo
 ### Assets
 Deltarune assets are created by Toby Fox and Temmie. They were gathered on [The Spriters Resource](https://www.spriters-resource.com/pc_computer/deltarune/asset/110448/).
 
-### AI was use to:
-- **As teacher**: help understand notions that we don't understand, helping with the architecture and parts of the code. Everything is verified by us and understood. AI did not this project. It was only used like a supervisor to see if things works and if things were valids.
-- **To be more efficient**: instead of writting boring code or same code (e.g. `convert enum to str`), AI was asked to write this for us with clear instructions, then inspected. Helping us to speed us the process.
-- **As a code-checker**: check if some part of codes are valids and if it's the best methods. Since we learn c++, we didn't know the best approch.
+### AI was used to:
+- **As a teacher**: help understand notions that we don't understand, helping with the architecture and parts of the code. Everything is verified by us and understood. AI did not do this project. It was only used like a supervisor to see if things worked and if things were valid.
+- **To be more efficient**: instead of writing boring code or the same code (e.g. `convert enum to str`), AI was asked to write this for us with clear instructions, then inspected. Helping us to speed up the process.
+- **As a code-checker**: check if some part of the code is valid and if it's the best methods. Since we are learning C++, we didn't know the best approch.
 
 ---
