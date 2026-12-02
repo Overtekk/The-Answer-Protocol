@@ -46,7 +46,7 @@
 # define SERVER_BYE					"bye"
 # define DISCONNEXION_MSG			"left the game."
 # define CONNEXION_FAREWELL			"OK " SERVER_BYE
-# define SERVER_LISTENING_MSG		"[" BBLU "Server" RESET "]: OK hello proto=1\n"
+# define SERVER_LISTENING_MSG		"OK hello proto=1\n"
 # define SERVER_OK_CONNECTED		"CONNECTED"
 # define LOG_QUIT_REQUEST			"requested graceful disconnect (QUIT)."
 # define SERVER_LISTENING_PORT		"Server listening on port "
