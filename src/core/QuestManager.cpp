@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/15 10:28:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/10/21 15:35:58 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:12:10 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,7 +100,7 @@ void	QuestManager::addDefaultQuests(Player& player) {
 bool	QuestManager::checkQuestExist(const std::string& quest_id) const {
 	auto it = _quests_dict.find(quest_id);
 	if (it == _quests_dict.end()) {
-		print_log(errQuestNotExist(quest_id));
+		 print_log_error("QuestManager",errQuestNotExist(quest_id));
 		return false;
 	}
 

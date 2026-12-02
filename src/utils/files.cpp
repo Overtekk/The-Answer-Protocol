@@ -23,11 +23,11 @@ YAML::Node load_file(const std::string& filepath) {
 	try {
 		root = YAML::LoadFile(filepath);
 		if (root.IsNull()) {
-			print_error(ERR_EMPTY_FILE);
+			print_log_error("Files", ERR_EMPTY_FILE);
 		}
 	}
 	catch (const YAML::Exception& e) {
-		print_error(e.what());
+		print_log_error("Files", e.what());
 		return root;
 	}
 	return root;

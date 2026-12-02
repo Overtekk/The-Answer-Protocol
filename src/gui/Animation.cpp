@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 14:12:37 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/10 15:16:43 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:13:10 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -159,5 +159,5 @@ void        Animation::drawCurentFrame(float x, float y,
 
 // Error
 void Animation::sendObjectError(const std::string &error) {
-   print_log(errObject(error));
+    print_log_error("Animation", errObject(error));
 }

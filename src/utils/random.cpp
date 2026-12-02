@@ -6,20 +6,20 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 14:02:34 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/20 14:20:21 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:12:33 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <random>
 
-# include "utils.h"
 # include "config/config_messages.h"
+# include "utils.h"
 
 
 // Give a random number between int min and int max
 int	generate_value_random_between(int min, int max) {
 	if (min >= max) {
-		print_log(errRandomGenerationBounds(min, max));
+		print_log_error("Random", errRandomGenerationBounds(min, max));
 		return -1;
 	}
 

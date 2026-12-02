@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/27 09:04:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 10:50:20 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:11:52 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,7 +71,7 @@ bool								DialogueManager::hasKey(const std::string& entity_id, const std::str
 std::optional<std::string>			DialogueManager::getLine(const std::string& entity_id, const std::string& dialogue_key) const {
 	const std::string*	line = findLine(entity_id, dialogue_key);
 	if (!line) {
-		print_log(errDialogueNotFound(entity_id, dialogue_key));
+		 print_log_error("DialogueManager", errDialogueNotFound(entity_id, dialogue_key));
 		return std::nullopt;
 	}
 

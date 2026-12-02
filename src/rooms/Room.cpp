@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 11:59:13 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/20 08:54:41 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:10:14 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -324,5 +324,5 @@ bool	Room::isSpecial() const {
 // =======================        ERRORS      =================================
 // ============================================================================
 void	Room::sendObjectError(const std::string& error) const {
-	print_log(errObject(error));
+	 print_log_error("Room", errObject(error));
 }
