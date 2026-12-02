@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 09:26:13 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/01 14:27:34 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/02 09:55:13 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -161,11 +161,15 @@ std::string TCPEvent::getItemType(TCPSession& session, const std::string& item_n
 	std::string	item_type = "";
 
 	// Get the item requested
-	std::string result = _manager.getItemStat(session.getUsername(), item_name);
+	std::string result = _manager.getItemStat(session.getUsername(), item_name, false);
 	if (result.empty())
 		return "";
 
-	std::string	token = result.substr(result.find(start_delim) + 6, result.find("type: "));
+	size_t		pos_start_delim = result.find(start_delim);
+	if (pos_start_delim == std::string::npos)
+		return "";
+
+	std::string	token = result.substr(pos_start_delim + 6, pos_start_delim);
 	if ((pos = token.find(end_delim, start)) != std::string::npos)
 		item_type = token.substr(start, pos - start);
 
