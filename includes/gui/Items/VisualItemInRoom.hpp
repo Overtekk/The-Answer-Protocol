@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 11:02:51 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 14:16:43 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 16:59:48 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,5 +66,6 @@ class VisualItemInRoom {
 	// Return chest box collision
 	const Rectangle 	&getItemBox();
 
+	// Return unique VisualItem ID (name)
 	const std::string	&getItemID() const;
 };

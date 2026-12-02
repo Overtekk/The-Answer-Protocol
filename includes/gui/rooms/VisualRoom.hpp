@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 10:45:11 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 16:29:53 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 16:52:39 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,8 +51,8 @@ class VisualRoom
         // Remove all item picked up from the room, when removed their state is reset
         void                                                updateItemInRoom();
 
-        // Get the dict of all items in the room (should be used only for iteration and calling object's methods)
-		// avoid remove or item with this method
+        // Return the map of all items in the room (should be used only for iteration and calling object's methods)
+		// avoid remove or add item with this method
 		std::unordered_map<size_t, VisualItemInRoom>   		&getItems();
 
         // Clean the items dict of the room

@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 15:39:55 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 16:58:07 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,20 +69,6 @@ Vector2			RoomManager::getOppositCoordinates(Direction direction) {
 	return (opposit_dir);
 }
 
-int				RoomManager::_isInJson(const json &data, std::string obj) {
-	int	count = 0;
-
-	for (auto values : data) {
-		if (values.is_structured() == true) {
-			count += _isInJson(values, obj);
-		}
-		else if (values == obj) {
-			count++;
-		}
-	}
-	return (count);
-}
-
 std::unordered_map<std::string, int>	RoomManager::_countItemByType(const json &data) {
 	std::unordered_map<std::string, int>	result;
 	std::string								key;
@@ -129,19 +115,19 @@ void			RoomManager::syncItems(const json &data) {
 	Vector2									creation_position;
 
 	// Select all items in the room that are not in the server reply
-	std::cout << "REMOVING [";
 	for (auto &item : this->getCurrentRoom()->getItems()) {
+		// if the item is on the reply, lower is count by one 
 		if (items_count.find(item.second.getItemID()) != items_count.end() and items_count.at(item.second.getItemID()) > 0) {
 			items_count.at(item.second.getItemID()) -= 1;
 		}
+		// if the item is not on the reply or if there shouldn't be any more (count = 0), add it to "to_remove" list
 		else {
 			to_remove.push_back(item.first);
-			std::cout << item.second.getItemID() << ", ";
 		}
 	}
-	std::cout << "]\n";
 	
-	for (size_t key : to_remove) {_current_room->removeItem(key); } // remove items that are no longer in the room
+	// remove items that are no longer in the room
+	for (size_t key : to_remove) {_current_room->removeItem(key); }
 
 	// Add missing items from the server reply
 	for (auto item_data : data.at("items")) {
@@ -149,49 +135,13 @@ void			RoomManager::syncItems(const json &data) {
 
 		if (count > 0) {
 			unique_item = this->_createVisualItem(item_data[0], item_data[1]);
-			std::cout << "ADDING [";
 			for (int i = 0; i < count; i++) {
-				std::cout << item_data[0] << ", ";
 				creation_position = Vector2 {(float)(rand() % _current_room->getWidth()), (float)(rand() % (250 - 200 + 1) + 200)};
 				this->_current_room->addItem(VisualItemInRoom(unique_item, 1.0f, creation_position));
 				items_count.at(item_data[0]) -= 1;
 			}
-			std::cout << "]\n";
 		}
 	}
-}
-
-void    		RoomManager::addItemsToRoom(const json &data) {
-	Vector2	creation_position;
-	// this->_roomDifServer(data);
-	this->_current_room->RemoveAllItems(); // remove all items
-
-	for (auto item_data : data.at("items")) {
-		VisualItem	*item;
-		// Set a position for any new item created
-		creation_position = Vector2 {(float)(rand() % 800), (float)(rand() % (250 - 200 + 1) + 200)};
-
-		if (item_data[1] == "weapon") {
-			std::cout << "weapon item ";
-			item = this->_data.getAddWeapon(item_data[0]);
-		}
-		else if (item_data[1] == "key") {
-			std::cout << "key item ";	
-			item = this->_data.getAddKey(item_data[0]);
-		}
-		else if (item_data[1] == "consumable") {
-			std::cout << "consumable item ";
-			item = this->_data.getAddConsumable(item_data[0]);
-		}
-		else {
-			std::cout << "untyped item ";
-			item = this->_data.getAddItem(item_data[0]);
-		}
-
-		this->_current_room->addItem(VisualItemInRoom(item, 1.0f, creation_position));
-	}
-
-	std::cout << "TEST : sugar in room = [" << _isInJson(data.at("items"), "sugar") << "]\n";
 }
 
 bool    		RoomManager::updateRoomState() {
@@ -202,7 +152,6 @@ bool    		RoomManager::updateRoomState() {
 	
 	std::cout << "Data recived, parsing started\n";
 	this->syncItems(json::parse(line.substr(3)));
-	//this->addItemsToRoom(json::parse(line.substr(3)));
 
 	_changing_room = false;
 	return (true);
