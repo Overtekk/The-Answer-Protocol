@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 11:28:25 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 10:14:43 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/02 11:37:14 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ int main() {
 	if (!parse_file(root, world_data)) {
 		std::cerr << INVALID_DATA;
 		return 1;
-	 }
+	}
 
 	// Create the manager.
 	GasterManager gaster(world_data);
