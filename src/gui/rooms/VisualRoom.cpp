@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 12:00:27 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 16:53:30 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 17:06:56 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,8 +38,7 @@ void                                            VisualRoom::addItem(VisualItemIn
         _keys++;
     }
 
-    auto result = this->items.emplace(_keys, std::move(item)); // we use move to avoid copying the item when emplace create the pair
-    std::cout << "KEY = [" << _keys << "] " << "CREATION = [" << result.second << "]";
+    this->items.emplace(_keys, std::move(item)); // we use move to avoid copying the item when emplace create the pair
     _keys++;
 }
 

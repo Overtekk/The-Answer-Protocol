@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 16:58:07 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 17:08:36 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,19 +89,19 @@ VisualItem		*RoomManager::_createVisualItem(std::string &&name, std::string &&ty
 		VisualItem	*item;
 
 		if (type == "weapon") {
-			std::cout << "(weapon item) ";
+			// std::cout << "(weapon item) ";
 			item = this->_data.getAddWeapon(name);
 		}
 		else if (type == "key") {
-			std::cout << "(key item) ";	
+			// std::cout << "(key item) ";	
 			item = this->_data.getAddKey(name);
 		}
 		else if (type == "consumable") {
-			std::cout << "(consumable item) ";
+			// std::cout << "(consumable item) ";
 			item = this->_data.getAddConsumable(name);
 		}
 		else {
-			std::cout << "(untyped item) ";
+			// std::cout << "(untyped item) ";
 			item = this->_data.getAddItem(name);
 		}
 	return (item);
@@ -149,8 +149,7 @@ bool    		RoomManager::updateRoomState() {
 
 	line = _link.getLookReply();
 	if (line.empty()) {return(false) ;}
-	
-	std::cout << "Data recived, parsing started\n";
+
 	this->syncItems(json::parse(line.substr(3)));
 
 	_changing_room = false;
@@ -186,7 +185,6 @@ void		RoomManager::pickItems() {
 	
 	_current_room->getItem(_itemPickedPanding.front())->pickItem();
 	_itemPickedPanding.pop();
-	std::cout << "queue size = [" << _itemPickedPanding.size() << "]\n";
 }
 
 void			RoomManager::updateItems() {
