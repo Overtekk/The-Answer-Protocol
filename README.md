@@ -1,7 +1,7 @@
 *This project has been created as part of the 42 curriculum by npillet, nbuchy, roandrie*
 
 <p align="center">
-  <img src="link" width="260" />
+  <img src="assets/tap.png" width="260" />
 </p>
 <h3 align="center">
   <em>A shared-world retro text adventure</em>
@@ -78,6 +78,7 @@ todo
 | Resource | Description |
 | :------: | :---------: |
 | [w3schools - Learning C++](https://www.w3schools.com/cpp/cpp_strings_access.asp) | Learning the base of C++ language |
+| [learncpp - Learn C++](https://www.learncpp.com/) | Learning the base of C++ language |
 | [trove assistants epita - CMake](https://trove.assistants.epita.fr/docs/cmake/) | How to use and create CMake |
 | [geeksforgeeks - Virtual Base Class](https://www.geeksforgeeks.org/cpp/virtual-base-class-in-c/) | Introduction and explanations about Virtual Base Class |
 
@@ -91,9 +92,9 @@ todo
 ### Assets
 Deltarune assets are created by Toby Fox and Temmie. They were gathered on [The Spriters Resource](https://www.spriters-resource.com/pc_computer/deltarune/asset/110448/).
 
-### IA was use to:
-- **As teacher**: help understand notions that we don't understand, helping with the architecture and parts of the code. Everything is verified by us and understood. IA did not this project. It was only used like a supervisor to see if things works and if things were valids.
-- **To be more efficient**: instead of writting boring code or same code (e.g. `convert enum to str`), IA was asked to write this for us with clear instructions, then inspected. Helping us to speed us the process.
+### AI was use to:
+- **As teacher**: help understand notions that we don't understand, helping with the architecture and parts of the code. Everything is verified by us and understood. AI did not this project. It was only used like a supervisor to see if things works and if things were valids.
+- **To be more efficient**: instead of writting boring code or same code (e.g. `convert enum to str`), AI was asked to write this for us with clear instructions, then inspected. Helping us to speed us the process.
 - **As a code-checker**: check if some part of codes are valids and if it's the best methods. Since we learn c++, we didn't know the best approch.
 
 ---

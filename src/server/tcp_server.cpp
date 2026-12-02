@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   tcp_server.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 15:22:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/18 14:41:46 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/02 12:11:56 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 # include "server/TCPServer.hpp"
 # include "server/CommandHandler.hpp"
+# include "server/TCP_event.hpp"
 # include "server/logger.hpp"
 # include "config/config_messages.h"
 # include "utils.h"
@@ -23,9 +24,10 @@
 // ============================================================================
 // =====================       CONSTRUCTOR      ===============================
 // ============================================================================
-TCPServer::TCPServer(std::uint16_t port, CommandHandler& cmd_handler, bool save_log) :
+TCPServer::TCPServer(std::uint16_t port, CommandHandler& cmd_handler, TCPEvent& evt_handler, bool save_log) :
 	_listen_socket(-1),
 	_cmd_handler(cmd_handler),
+	_evt_handler(evt_handler),
 	_is_running(false),
 	_save_log_in_file(save_log)
 {
@@ -43,6 +45,7 @@ void	TCPServer::run() {
 	while (_is_running) {
 		// make the enemies play (before buildPollFds, so new messages are sent right away)
 		_cmd_handler.updateCombats(_sessions);
+		_evt_handler.updateEvents(_sessions);
 		buildPollFds();
 
 		int return_value = poll(_poll_fds.data(), _poll_fds.size(), 100);
@@ -51,7 +54,7 @@ void	TCPServer::run() {
 			if (errno == EINTR) {
 				continue;
 			}
-			std::cerr << "poll error: " << std::strerror(errno) << '\n';
+			print_log_error("TCPServer", errPoll(std::strerror(errno)));
 		}
 		// timeout
 		else if (return_value == 0) {
@@ -68,6 +71,7 @@ void	TCPServer::run() {
 			// console input (stdin)
 			else if (fd == STDIN_FILENO && (revents & POLLIN)) {
 				handleStdinRead();
+				_evt_handler.updateEvents(_sessions);
 			}
 			// new client
 			else if (fd == _listen_socket.getFD() && revents & POLLIN) {
@@ -77,7 +81,7 @@ void	TCPServer::run() {
 			else if (revents & (POLLERR | POLLHUP | POLLNVAL)) {
 				auto it = _sessions.find(fd);
 				if (it != _sessions.end()) {
-					print_log_message(*(it->second), CONNEXION_DROPPED);
+					print_server_log_message(*(it->second), CONNEXION_DROPPED);
 				}
 				disconnectedClient(fd);
 			}
@@ -107,7 +111,7 @@ void	TCPServer::init(std::uint16_t port) {
 	// 0 = let the system choose which protocol to use by default.
 	int	fd = socket(AF_INET, SOCK_STREAM, 0);
 	if (fd == -1) {
-		std::cout << getTCP_error(TCPErrorCode::SYSTEM_ERROR);
+		print_log_error("TCPServer", errSocketCreate(std::strerror(errno)));
 		throw std::system_error();
 	}
 
@@ -127,15 +131,16 @@ void	TCPServer::init(std::uint16_t port) {
 
 	// attach the socket to the machine IP and port (error if -1).
 	if (bind(fd, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)) == -1) {
+		// log before close(): close() can change errno
+		print_log_error("TCPServer", errSocketBind(std::strerror(errno)));
     	close(fd);
-		std::cout << getTCP_error(TCPErrorCode::SYSTEM_ERROR);
 		throw std::system_error();
 	}
 	// put the socket in passive mode to accept incoming client connections.
 	// SOMAXCONN = (Socket Maximum Connections) use max queue allowed by the OS.
 	if (listen(fd, SOMAXCONN) == -1) {
+		print_log_error("TCPServer", errSocketListen(std::strerror(errno)));
     	close(fd);
-		std::cout << getTCP_error(TCPErrorCode::SYSTEM_ERROR);
 		throw std::system_error();
 	}
 
@@ -184,7 +189,7 @@ void	TCPServer::handleNewConnection() {
 		_listen_socket.getFD(), reinterpret_cast<struct sockaddr*>(&client_addr), &client_len);
 
 	if (client_fd == -1) {
-		std::cout << getTCP_error(TCPErrorCode::CONNECTION_FAILED);
+		print_log_error("TCPServer", errSocketAccept(std::strerror(errno)));
 		return;
 	}
 
@@ -196,7 +201,7 @@ void	TCPServer::handleNewConnection() {
 
 	TCPSocket client_socket(client_fd);
 	_sessions[client_fd] = std::make_unique<TCPSession>(std::move(client_socket), ip_str, client_port);
-	print_log_message(*_sessions[client_fd], logClientConnected(client_fd));
+	print_server_log_message(*_sessions[client_fd], logClientConnected(client_fd));
 	_sessions[client_fd]->add_msg_to_buffer(SERVER_ASK_USERNAME);
 }
 
@@ -207,12 +212,18 @@ void	TCPServer::handleStdinRead() {
 		return;
 	}
 
+	if (command.empty()) {
+		return;
+	}
+
+	// Log every command typed in the server console
+	print_log("Console", logServerCommand(command));
+
 	if (command == "stop" || command == "quit") {
 		stop();
 		return;
 	}
 	else if (command.rfind("kill", 0) == 0) {
-		print_log(logServerCommand(command));
 		_cmd_handler.processAdminCommand(command);
 
 		// Get the killed player name (after "kill ")
@@ -233,6 +244,7 @@ void	TCPServer::handleStdinRead() {
 		return;
 	}
 
+	print_log_warn("Console", logUnknownConsoleCommand(command));
 }
 
 // * Read incoming data from a client. *
@@ -246,7 +258,7 @@ void	TCPServer::handleClientRead(int fd) {
 	// Read the message
 	OperationState state = it->second->readData();
 	if (state == OperationState::DECONNEXION || state == OperationState::NETWORK_ERROR) {
-		print_log_message(*(it->second), CONNEXION_CLOSED_CLIENT);
+		print_server_log_message(*(it->second), CONNEXION_CLOSED_CLIENT);
 		_cmd_handler.clearDisconnectedPlayer(*it->second);
 		disconnectedClient(fd);
 		return;
@@ -258,6 +270,7 @@ void	TCPServer::handleClientRead(int fd) {
 	// Send the line to the command handler
 	for (const auto& line : lines) {
 		_cmd_handler.processCommand(*(it->second), line);
+		_evt_handler.updateEvents(_sessions);
 	}
 }
 
@@ -272,18 +285,23 @@ void	TCPServer::handleClientWrite(int fd) {
 	//
 	OperationState state = it->second->sendPendingData();
 	if (state == OperationState::ERROR) {
-		print_log_message(*(it->second), ERR_DISCONNECTED_MSG);
+		print_server_log_error(*(it->second), ERR_DISCONNECTED_MSG);
 		disconnectedClient(fd);
 		return;
 	}
 
 	// Handle question asking to disconnect
 	if (!it->second->hasDataToSend() and it->second->getSessionState() == SessionState::CLOSING) {
-		print_log_message(*(it->second), DISCONNEXION_MSG);
+		print_server_log_message(*(it->second), DISCONNEXION_MSG);
 		disconnectedClient(fd);
 		return;
 	}
 }
 
 // * Disconnect a client. *
-void	TCPServer::disconnectedClient(int fd) { _sessions.erase(fd); }
+void	TCPServer::disconnectedClient(int fd) {
+	_sessions.erase(fd);
+
+	// Updates the sessions list
+	_evt_handler.updateEvents(_sessions);
+}

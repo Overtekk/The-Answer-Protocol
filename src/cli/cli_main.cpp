@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/10 13:50:15 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:15:27 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,10 +14,12 @@
 # include <csignal>
 # include <iostream>
 # include <string.h>
+# include <unistd.h>
 
 # include "server/TCPSocket.hpp"
 # include "common.h"
 # include "config/config_messages.h"
+# include "utils/colored_text.h"
 
 
 
@@ -36,6 +38,39 @@ static std::string translate(const std::string &input){
 		return "";
 
 	return input.substr(start, end - start + 1);
+}
+
+// Print a line sent by the server: "[Server]" in blue, "OK" in green, "ERR 000 ERR_CODE" in red, the rest in white.
+// An empty line stays an empty line (without the "[Server]" tag).
+static void print_server_line(const std::string &line) {
+	if (line.empty()) {
+		std::cout << std::endl;
+		return;
+	}
+
+	// No color if the output is redirected to a file or a pipe
+	bool use_color = isatty(STDOUT_FILENO);
+	std::string blue = use_color ? BLU : "";
+	std::string green = use_color ? GRN : "";
+	std::string red = use_color ? RED : "";
+	std::string reset = use_color ? RESET : "";
+
+	std::cout << blue << "[Server]" << reset << " ";
+
+	if (line.rfind("OK", 0) == 0 && (line.size() == 2 || line[2] == ' ')) {
+		std::cout << green << "OK" << reset << line.substr(2);
+	}
+	else if (line.rfind("ERR ", 0) == 0) {
+		// "ERR 404 ROOM_NOT_FOUND : description": only the code part is red
+		size_t end = line.find(" : ");
+		if (end == std::string::npos)
+			end = line.size();
+		std::cout << red << line.substr(0, end) << reset << line.substr(end);
+	}
+	else {
+		std::cout << line;
+	}
+	std::cout << std::endl;
 }
 
 static bool send_line(int fd, std::string line){
@@ -85,7 +120,7 @@ int main(int argc, char** argv) {
 			while ((pos = buff.find('\n')) != string::npos){
 				std::string line = buff.substr(0, pos);
 				buff.erase(0, pos + 1);
-				std::cout << NAME_SERVER << line << std::endl;
+				print_server_line(line);
 				if (line == CONNEXION_FAREWELL){
 					connect = false;
 					goto finish;

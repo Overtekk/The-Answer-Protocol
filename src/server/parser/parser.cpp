@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 23:35:41 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/23 11:46:42 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:02:07 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,11 +120,11 @@ bool parse_file(const YAML::Node& root, WorldConfig& world) {
 
 	}
 	catch (const std::exception& e) {
-		print_error(std::string(ERR_PARSING_FAILED) + e.what());
+		print_log_error("Parser", std::string(ERR_PARSING_FAILED) + e.what());
 		return false;
 	}
 
-	print_success(SUCCESS_DATA_LOADED);
+	print_log("", SUCCESS_DATA_LOADED);
 
 	return true;
 }
@@ -226,7 +226,7 @@ EntityConfig parse_entityConfig(
 
 	if (enemy_template) {
 		if (node["dialogue"])
-			print_warning(warnDialogueIgnored(entity_id));
+			print_log_warn("Parser", warnDialogueIgnored(entity_id));
 		config.dialogue = enemy_template->dialogue;
 		config.behavior = enemy_template->behavior;
 		if (!node["attack"]) config.attack = enemy_template->attack;
@@ -235,7 +235,7 @@ EntityConfig parse_entityConfig(
 		for (const auto& entry : node["dialogue"]) {
 			std::string dial_key = entry.first.as<std::string>();
 			if (!entry.second.IsScalar()) {
-				print_warning(warnDialogueNotScalar(entity_id, dial_key));
+				print_log_warn("Parser", warnDialogueNotScalar(entity_id, dial_key));
 				continue;
 			}
 
@@ -284,7 +284,7 @@ EntityConfig parse_entityConfig(
 	bool flag_ok = true;
 	if (node["stock_shop"] && node["stock_shop"].IsMap()) {
 		if (config.type != EnemyType::SHOP) {
-			print_warning(warningStockMapButNotShopType(entity_id));
+			print_log_warn("Parser", warningStockMapButNotShopType(entity_id));
 			flag_ok = false;
 		}
 
