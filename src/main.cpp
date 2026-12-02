@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 11:28:25 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:15:24 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/02 12:09:58 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include "server/manager/GasterManager.hpp"
 # include "server/CommandHandler.hpp"
 # include "server/TCPServer.hpp"
+# include "server/TCP_event.hpp"
 # include "config/config.hpp"
 # include "config/config_messages.h"
 # include "server.h"
@@ -45,13 +46,16 @@ int main() {
 	}
 
 	// Create the manager.
-	 GasterManager gaster(world_data);
+	GasterManager gaster(world_data);
 
-	 CommandHandler	cmd_handler(gaster);
+	TCPEvent	evt_handler(gaster);
+
+	CommandHandler	cmd_handler(gaster, evt_handler);
+
 
 	// Create the server (it can throw if the port is already used for example).
 	try {
-		TCPServer server(SERVER_PORT, cmd_handler);
+		TCPServer server(SERVER_PORT, cmd_handler, evt_handler);
 		std::cout << SERVER_LISTENING_PORT << SERVER_PORT << "...\n";
 		std::cout << SERVER_LISTENING_MSG;
 		print_log("", logServerOpened("0.0.0.0", SERVER_PORT));

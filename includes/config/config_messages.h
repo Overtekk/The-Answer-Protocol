@@ -3,19 +3,24 @@
 /*                                                        :::      ::::::::   */
 /*   config_messages.h                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:17:29 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/02 12:09:04 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #pragma once
 
-# include <string>
+#include <string>
 
-# include "config/config.hpp"
+#include "config/config.hpp"
 
+
+// ==============
+// === SERVER ===
+// ==============
+# define NAME_EVENT	"EVT "
 
 // ==============
 // == ACTIONS ===
@@ -38,7 +43,7 @@
 # define SERVER_BYE					"bye"
 # define DISCONNEXION_MSG			"left the game."
 # define CONNEXION_FAREWELL			"OK " SERVER_BYE
-# define SERVER_LISTENING_MSG		"[Server]: OK hello proto=1\n"
+# define SERVER_LISTENING_MSG		"OK hello proto=1\n"
 # define SERVER_OK_CONNECTED		"CONNECTED"
 # define LOG_QUIT_REQUEST			"requested graceful disconnect (QUIT)."
 # define SERVER_LISTENING_PORT		"Server listening on port "
@@ -51,6 +56,27 @@ inline std::string	userAlreadyExist(const std::string& player_name) {
 		"\"" + player_name + "\" already exist. You can delete it with the \"delete\" command or keep the current progression with the \"keep\". "
 		"You can change the username with the command \"change [NEW_USERNAME]\".");
 }
+
+// ==============
+// === EVENTS ===
+// ==============
+inline std::string	SpawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE ENTER: player " + player_name + " spawned \n" ;}
+inline std::string	EnterRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE ENTER: player " + player_name + " entered " + zone_name + "\n" ;}
+inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: player " + player_name + " left " + zone_name + "\n" ;}
+
+inline std::string	RoomChatEvent(const std::string& player_name, const std::string& message) { return NAME_EVENT "ROOM CHAT: player " + player_name + ": \"" + message + "\"\n" ;}
+inline std::string	GroupChatEvent(const std::string& player_name, const std::string& group_name, const std::string& message) { return NAME_EVENT "GROUP CHAT: player " + player_name + " (" + group_name + "): \"" + message + "\"\n" ;}
+inline std::string	GlobalChatEvent(const std::string& player_name, const std::string& zone_name, const std::string& message) { return NAME_EVENT "GLOBAL CHAT: player " + player_name + " (" + zone_name + "): \"" + message + "\"\n" ;}
+
+inline std::string	GroupInviteEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP INVITE: player " + player_name + " has received an invite to join " + group_name + "\n" ;}
+inline std::string	GroupJoinEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP JOIN: player " + player_name + " has joined " + group_name + "\n" ;}
+inline std::string	GroupLeaveEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP LEAVE: player " + player_name + " has left " + group_name + "\n" ;}
+
+inline std::string	StatsPlayersEvent(const std::string& player_count) { return NAME_EVENT "STATS players=" + player_count + "\n" ;}
+
+inline std::string	TakeItemEvent(const std::string& player_name, const std::string& item_name) { return NAME_EVENT "TAKE ITEM: player " + player_name + " took item " + item_name + "\n" ;}
+inline std::string	DropItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "DROP ITEM: player " + player_name + " dropped item " + item_name + " (" + item_type + ")\n" ;}
+
 
 // ==============
 // ==== MAIN ====

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   command_handler.cpp                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:21:25 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/02 12:14:09 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 # include "core/CombatManager.hpp"
 # include "server/CommandHandler.hpp"
 # include "server/TCPSession.hpp"
+# include "server/TCP_event.hpp"
 # include "server/TCP_EnumsType.hpp"
 # include "server/manager/GasterManager.hpp"
 # include "server/logger.hpp"
@@ -202,7 +203,9 @@ void	captalize_the_string(std::string& text) {
 // =========================       METHODS      ===============================
 // ============================================================================
 // --- CONSTRUCTOR ---
-CommandHandler::CommandHandler(GasterManager& manager): _manager(manager) {}
+CommandHandler::CommandHandler(GasterManager& manager, TCPEvent& evt_handler):
+	_manager(manager),
+	_evt_handler(evt_handler) {}
 
 
 // ============================================================================
@@ -538,8 +541,10 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 
 	session.setUsername(argument);
 	session.setSessionState(SessionState::AUTHENTICATED);
-	_manager.createPlayer(argument);
+	_manager.createPlayer(argument);;
+
 	print_server_log_message(session, LOG_JOINED_GAME);
+	_evt_handler.TCP_spawn_event(session);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }
@@ -598,6 +603,8 @@ void	CommandHandler::commandMove(TCPSession& session, std::string& argument) {
 			return;
 		}
 
+	const std::string prev_room = _manager.getPlayerRoom(session.getUsername());
+
 	// Check if player can move
 	ReturnState command_state = _manager.movePlayer(session.getUsername(), direction_str_to_enum(argument));
 	if (command_state != ReturnState::VALID) {
@@ -607,6 +614,11 @@ void	CommandHandler::commandMove(TCPSession& session, std::string& argument) {
 
 	// Move player
 	session.add_msg_to_buffer(getTCP_OK_operation(okRoom(_manager.getPlayerRoom(session.getUsername()))));
+
+	// Sends message that the player enters or leaves the room
+	_evt_handler.TCP_room_event(session, prev_room, true);
+	_evt_handler.TCP_room_event(session, _manager.getPlayerRoom(session.getUsername()), false);
+
 	return;
 }
 
@@ -631,6 +643,7 @@ void	CommandHandler::commandTake(TCPSession& session, std::string& argument) {
 
 	print_server_log_message(session, logPlayerTook(session.getUsername(), argument));
 	session.add_msg_to_buffer(getTCP_OK_operation(okTaken(argument)));
+	_evt_handler.TCP_item_event(session, argument, "", true);
 	return;
 }
 
@@ -640,6 +653,7 @@ void	CommandHandler::commandDrop(TCPSession& session, std::string& argument) {
 	lower_the_string(argument);
 
 	// Drop item if possible
+	std::string	item_type = _evt_handler.getItemType(session, argument);
 	ReturnState command_state =_manager.dropItem(session.getUsername(), argument);
 	if (command_state != ReturnState::VALID) {
 		sendErrorToUser(session, command_state);
@@ -648,6 +662,7 @@ void	CommandHandler::commandDrop(TCPSession& session, std::string& argument) {
 
 	print_server_log_message(session, logPlayerDropped(session.getUsername(), argument));
 	session.add_msg_to_buffer(getTCP_OK_operation(okDropped(argument)));
+	_evt_handler.TCP_item_event(session, argument, item_type, false);
 	return;
 }
 
