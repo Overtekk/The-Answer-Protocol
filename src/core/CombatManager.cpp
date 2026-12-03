@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 14:40:13 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 10:20:35 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -153,7 +153,7 @@ ActReturn			CombatManager::enemyAct(Entity *entity, CombatContext& context, cons
 
 
 // TURN
-const std::string	CombatManager::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
+EnemyTurnResult		CombatManager::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
 	return getBehavior(entity->getBehavior()).enemyTurn(player, entity, context);
 }
 
@@ -256,7 +256,7 @@ bool				CombatManager::setRandomSparedStatus(Entity *entity) {
 CombatBehavior&		CombatManager::getBehavior(EnemyBehavior behavior) const {
 	auto it = _behaviors.find(behavior);
 	if (it == _behaviors.end())
-		_behaviors.find(EnemyBehavior::BASIC);
+		it = _behaviors.find(EnemyBehavior::BASIC);
 
 	return *it->second;
 }

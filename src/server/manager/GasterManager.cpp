@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 10:11:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 10:19:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -547,7 +547,11 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 		// The queue is empty: the enemy plays and we fill the queue with what happened
 		if (combat.messages.empty()) {
 			int player_hp_before = combat.player->getHealth();
-			combat.messages.push(_combat_manager.enemyBasicAttack(combat.player, combat.entity));
+
+			EnemyTurnResult turn_result = _combat_manager.enemyTurn(combat.player, combat.entity, combat.context);
+			for (const std::string& msg : turn_result.messages)
+				combat.messages.push(msg);
+
 			int enemy_damage = player_hp_before - combat.player->getHealth();
 			if (enemy_damage > 0)
 				print_log("GasterManager", logCombatEnemyHit(combat.entity->getName(), name, enemy_damage, combat.player->getHealth(), combat.player->getMaxHealth()));

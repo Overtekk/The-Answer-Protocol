@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:07:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 14:39:53 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 10:16:51 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ class CombatManager {
 		ActReturn			enemyAct(Entity* entity, CombatContext& context, const std::string& action);
 
 		// TURN
-		const std::string	enemyTurn(Player* player, Entity* entity, CombatContext& context);
+		EnemyTurnResult		enemyTurn(Player* player, Entity* entity, CombatContext& context);
 
 		// SPARE
 		bool				trySpare(Entity* entity);

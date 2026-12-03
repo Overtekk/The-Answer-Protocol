@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:15:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 14:58:08 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 10:16:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,8 +55,10 @@ ActReturn	CombatBehavior::act(Enemy* enemy, CombatContext& context, const std::s
 	return result;
 }
 
-InputResult	CombatBehavior::resolveEnemyTurn(Player *, Entity *entity, CombatContext &context, const std::optional<std::string> &input) {
 
+// Abstract
+InputResult	CombatBehavior::resolveEnemyTurn(Player*, Entity*, CombatContext&, const std::optional<std::string>&) {
+	return InputResult{};
 }
 
 

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:36:35 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 14:55:34 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 10:23:33 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,8 +35,12 @@ DefaultBehavior::DefaultBehavior(DialogueManager& dialogue_manager, CombatManage
 EnemyTurnResult	DefaultBehavior::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
 	std::ignore = context;
 
+	EnemyTurnResult result;
+
 	_combat_manager.setRandomSparedStatus(entity);
-	return _combat_manager.enemyBasicAttack(player, entity);
+	result.messages.push_back(_combat_manager.enemyBasicAttack(player, entity));
+
+	return result;
 }
 
 
