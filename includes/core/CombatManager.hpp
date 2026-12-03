@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:07:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 10:16:51 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:35:34 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include <string>
 # include <random>
 # include <string>
+# include <optional>
 
 # include "base_class/entities/Enemy.hpp"
 # include "base_class/entities/Player.hpp"
@@ -67,6 +68,7 @@ class CombatManager {
 
 		// TURN
 		EnemyTurnResult		enemyTurn(Player* player, Entity* entity, CombatContext& context);
+		InputResult			enemyResolve(Player* player, Entity* entity, CombatContext& context, const std::optional<std::string>& input);
 
 		// SPARE
 		bool				trySpare(Entity* entity);

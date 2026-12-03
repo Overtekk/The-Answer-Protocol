@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 10:19:17 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:58:39 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -519,6 +519,24 @@ const std::string	GasterManager::getItemStat(const std::string &player_name, con
 // ============================================================================
 // ===================      COMMANDS - COMBATS       ==========================
 // ============================================================================
+void						GasterManager::closeEnemyTurn(CombatProgress &combat) {
+	// Only read the result here (no erase). The combat really ends when the queue is empty.
+	combat.end_status = _combat_manager.getCombatStatus(combat.player, combat.entity);
+
+	if (combat.end_status == CombatStatus::NOTHING) {
+		combat.messages.push(_combat_manager.getCombatStats(combat.player, combat.entity));
+		combat.messages.push(_dialogue_manager.getNeutralDialogue(combat.entity->getID()));
+		combat.messages.push("- Your turn -");
+	}
+
+	else if (combat.end_status == CombatStatus::PLAYER_LOSE)
+		combat.messages.push("You lose the combat.");
+
+	else
+		combat.messages.push("You won the combat.");
+}
+
+
 // * Called at each turn of the server loop. Make the enemies play and return the messages to send. *
 std::vector<CombatMessage>	GasterManager::updateCombats() {
 	std::vector<CombatMessage> result;
@@ -558,17 +576,7 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 			else
 				print_log("GasterManager", logCombatEnemyMissed(combat.entity->getName(), name));
 
-			// Only read the result here (no erase). The combat really ends when the queue is empty.
-			combat.end_status = _combat_manager.getCombatStatus(combat.player, combat.entity);
-			if (combat.end_status == CombatStatus::NOTHING) {
-				combat.messages.push(_combat_manager.getCombatStats(combat.player, combat.entity));
-				combat.messages.push(_dialogue_manager.getNeutralDialogue(combat.entity->getID()));
-				combat.messages.push("- Your turn -");
-			}
-			else if (combat.end_status == CombatStatus::PLAYER_LOSE)
-				combat.messages.push("You lose the combat.");
-			else
-				combat.messages.push("You won the combat.");
+			closeEnemyTurn(combat);
 		}
 
 		// Send only ONE message, then wait for the delay before the next one

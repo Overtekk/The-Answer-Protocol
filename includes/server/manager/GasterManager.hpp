@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 11:10:44 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:52:02 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,13 +52,18 @@ struct CombatMessage {
 
 // Progress of a combat between player and enemy
 struct CombatProgress {
-	Player*		player;
-	Entity*		entity;
+	Player*			player;
+	Entity*			entity;
 	CombatTurn		turn = CombatTurn::PLAYER;
-	CombatContext	context;
+	// context and status
+	CombatContext							context;
 	std::chrono::steady_clock::time_point	next_action_time;
 	std::queue<std::string>					messages;			// messages waiting to be sent, one per delay
 	CombatStatus							end_status = CombatStatus::NOTHING;	// result of the enemy action
+	// input waiting
+	bool									waiting_input = false;
+	std::chrono::milliseconds				input_time_limit{0};
+	std::chrono::steady_clock::time_point	deadline;
 };
 
 
@@ -88,7 +93,6 @@ class GasterManager {
 		Item*					createItem(const std::string& item_id);
 		Item*					createStartingWeapon(std::string& player_name);
 
-		// --- DELETE OBJECTS ---
 		void	deleteEntity(Entity* entity);
 
 		void	respawnPlayer(Player* player);
@@ -104,6 +108,9 @@ class GasterManager {
 		// --- DIALOGUES ---
 		bool	isConditionMet(const Player& player, const DialogueStage& stage) const;
 		int		getTalkLimit(const Player& player, const std::vector<DialogueStage>& stages) const;
+
+		// --- COMBATS ----
+		void	closeEnemyTurn(CombatProgress& combat);
 
 	public :
 		// --- CONSTRUCTOR ---

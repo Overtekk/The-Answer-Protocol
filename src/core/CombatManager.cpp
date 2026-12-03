@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 10:20:35 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:39:43 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -156,6 +156,11 @@ ActReturn			CombatManager::enemyAct(Entity *entity, CombatContext& context, cons
 // TURN
 EnemyTurnResult		CombatManager::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
 	return getBehavior(entity->getBehavior()).enemyTurn(player, entity, context);
+}
+
+
+InputResult			CombatManager::enemyResolve(Player *player, Entity *entity, CombatContext &context, const std::optional<std::string> &input) {
+	return getBehavior(entity->getBehavior()).resolveEnemyTurn(player, entity, context, input);
 }
 
 
