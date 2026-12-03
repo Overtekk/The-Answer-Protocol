@@ -122,6 +122,80 @@ All the RFC codes are defined with their original number and name. The RFC does 
 - Added events: `EVT TAKE ITEM` and `EVT DROP ITEM`, so players of a room see the items change.
 
 
+## ⌨️ Commands
+Commands are case-insensitive. The available commands depend on the current state of the player.
+
+### Before joining the game
+| Command | Description |
+| :------ | :---------- |
+| `CONNECT <username>` | Join the game (3 to 20 characters) |
+| `HELP [command]` | List the commands or explain one |
+| `QUIT` | Leave the server |
+
+### Saved username
+Shown when connecting with the username of a saved player.
+
+| Command | Description |
+| :------ | :---------- |
+| `KEEP` | Resume the saved progression |
+| `DELETE` | Erase the saved progression and start again |
+| `CHANGE <username>` | Connect with another username |
+| `HELP [command]` | List the commands or explain one |
+| `QUIT` | Leave the server |
+
+### Exploration
+| Command | Description |
+| :------ | :---------- |
+| `LOOK [--details]` | Describe the current room |
+| `MOVE <north\|south\|east\|west>` | Move to an adjacent room |
+| `WHO` | List the connected players |
+| `TAKE <item id>` | Pick up an item |
+| `DROP <item id>` | Drop an item |
+| `INVENTORY [--details]` | Show your items, equipped weapon and money |
+| `EQUIP <item id>` | Equip a weapon |
+| `ITEM_INFO <item id>` | Describe an item |
+| `TALK <npc id>` | Talk to an NPC, or open its shop |
+| `ATTACK <npc id>` | Start a combat |
+| `QUEST <quest id>` | Describe one of your quests |
+| `QUESTS` | List your quests |
+| `STATUS` | **TODO** (only works during a combat) |
+| `CHAT <scope> <message>` | **TODO** |
+| `GROUP_CREATE` | **TODO** |
+| `GROUP_INVITE <username>` | **TODO** |
+| `GROUP_JOIN` | **TODO** |
+| `GROUP_LEAVE` | **TODO** |
+| `HELP [command]` | List the commands or explain one |
+| `QUIT` | Leave the game |
+
+### Combat
+| Command | Description |
+| :------ | :---------- |
+| `ATTACK` | Attack the enemy |
+| `ACT [action]` | List the actions or perform one |
+| `ITEM [item id]` | List your consumables or use one |
+| `SPARE` | Spare the enemy if possible |
+| `FLEE` | Try to run away |
+| `STATUS` | Show the health of both fighters |
+| `HELP [command]` | List the commands or explain one |
+
+### Shop
+| Command | Description |
+| :------ | :---------- |
+| `ITEMS` | List the items for sale and your money |
+| `BUY <item>` | Buy an item |
+| `ITEM_INFO <item id>` | Describe an item |
+| `INVENTORY [--details]` | Show your inventory |
+| `HELP [command]` | List the commands or explain one |
+| `QUIT` | Leave the shop |
+
+### Server console
+| Command | Description |
+| :------ | :---------- |
+| `kill <username>` | Kill a player |
+| `stop` / `quit` | Stop the server |
+
+---
+
 ## 🗡 Combat System
 *section describing your turn-based combat mechanics, damage formulas, initiative order, and additional combat commands (DEFEND, FLEE, etc.)*
 
@@ -141,18 +215,13 @@ The task realized during this project for each member is listed below:
 - [**roandrie | Overtekk**](https://github.com/Overtekk)
   - Server
   - CLI Client
-  -
 
 - [**nbuchy | buchy16**](https://github.com/buchy16)
   - GUI Client
-  - World Design
-  -
 
 - [**npillet | noemiepi**](https://github.com/noemiepi)
-  - Server
-  - CLI Client
-  - README
-  -
+  - CLI Client (connection throught the CLI)
+  - Events
 
 ## 🔨 Testing
 *section explaining how to test the multiplayer functionality, combat system, and quest mechanics*
