@@ -52,24 +52,71 @@ The group must deliver:
 
 ### 📮 Makefile:
 This project building tool is a Makefile. Here are the rules:
-- **server**:
-- **cli_client**:
-- **gui_client**:
-- **run_server**:
-- **run_cli**:
-- **run_gui**:
-- **devserv**:
-- **devcli**:
-- **devgui**:
-- **git_absolute**:
-- **clean**:
-- **fclean**:
+- Main rules:
+  - **server**: Build the server
+  - **cli_client**: Build the CLI client
+  - **gui_client**: Build the GUI client
+  - **run_server**: Run the server
+  - **run_cli**: Run the CLI client
+  - **run_gui**: Run the GUI client
+
+- Development rules:
+  - **devserv**: Build and run the server 
+  - **devcli**: Build and run the CLI client
+  - **devgui**: Build and run the GUI client
+
+- Clean-up rules:
+  - **clean**: Remove object files and GUI build directory
+  - **fclean**: Also remove generated binaries
+  - **re**: Rebuild from scratch
+
+- Other:
+  - **git_absolute**: Build command
 
 ---
 
 ## Instructions
 ### 💡 Building and Running
-*section with detailed instructions for your chosen building tool and how to run each component (server, CLI client, GUI client)*
+#### Server
+``` bash
+make server
+
+make run_server
+```
+or 
+``` bash
+make devserv
+```
+
+The server loads the world data. If the file isn't valid, the program returns an error message and stops.
+
+#### CLI client
+In a second terminal, type this:
+``` bash
+make cli_client
+
+make run_cli
+```
+or 
+``` bash
+make devcli
+```
+
+Game commands can now be typed, but first, you need to connect:
+``` bash
+CONNECT [player_name]
+```
+
+#### GUI client
+``` bash
+make gui_client
+
+make run_gui
+```
+or 
+``` bash
+make devgui
+```
 
 ---
 
@@ -77,7 +124,38 @@ This project building tool is a Makefile. Here are the rules:
 *section explaining your server design choices (dispatcher/router vs inline handling, concurrency model, etc.)*
 
 ## 📡 Protocol Implementation
-*section documenting any deviations from RFC 42TAP and justifying your choices*
+TAP operates over TCP connections using UTF-8 encoded, line-oriented messages terminated by a single newline character. The protocol defines the server response as follows:
+- `OK` for successful replies
+- `ERR` for warnings, invalid usage
+- `EVT` for game events such as chat, group, room presence, item use
+
+### Implemented Commands
+- **Core**: `CONNECT`, `LOOK`, `MOVE`, `QUIT`, `HELP`
+- **Communication**: `CHAT GLOBAL`, `CHAT ROOM`, `CHAT GROUP`, `WHO`
+- **Group Management**: `GROUP CREATE`, `GROUP INVITE`, `GROUP JOIN`, `GROUP LEAVE`
+- **Resource Interaction**: `TAKE`, `DROP`, `INVENTORY`, `TALK`, `EQUIP`, `ITEM_INFO`
+- **Combat System**: `ATTACK`, `ACT`, `ITEM`, `SPARE`, `STATUS`, `FLEE`
+- **Quest System**: `QUEST`, `QUESTS`
+- **Shop System**: `ITEMS`, `ITEM_INFO`, `INVENTORY`, `BUY`, `QUIT`
+- **Username Logging**: `CHANGE`, `KEEP`, `DELETE`, `QUIT`
+
+### Implemented Events
+- **Room**: `PRESENCE ENTER`, `PRESENCE LEAVE`, `TAKE ITEM`, `DROP ITEM`, `CHAT`
+- **Global**: `CHAT`
+- **Group**: `INVITE`, `JOIN`, `LEAVE`, `CHAT`
+- **Stats**: `PLAYERS`
+
+### Deviations from RFC 42TAP
+#### Extra Commands
+- A `HELP` command can be used by the player at any state of the game to obtain the possible commands
+- The combat system has other commands than `ATTACK` and `STATUS`. There is `ACT`, `ITEM`, `SPARE`, `FLEE`
+- Some items can be equipped using `EQUIP`, and by using the command `ITEM_INFO` the item information will be displayed to the player.
+- There is a functional shop in game and therefore needs a few commands to work properly, such as: `ITEMS`, `ITEM_INFO`, `INVENTORY`, `BUY` and `QUIT`
+
+#### Extra Events
+Two additional room events were implemented:
+- `TAKE ITEM`: Inform players in the same room which item was taken by whom
+- `DROP ITEM`: Inform players in the same room which item was dropped, with the item type, by whom
 
 ## 🗡 Combat System
 *section describing your turn-based combat mechanics, damage formulas, initiative order, and additional combat commands (DEFEND, FLEE, etc.)*
@@ -89,15 +167,26 @@ This project building tool is a Makefile. Here are the rules:
 *section describing your world layout, room connections, NPC roles, and item distribution*
 
 ## 🔌 Server Logging
-*section documenting your logging implementation, including log format, event types, output destinations, and how to monitor server behavior and detect abuse patterns*
+The server's logs are displayed in the standard output and standard error. The logs are also written in a file.
+
+**Log Format**
+``` bash
+ [LOG] [EVENT_TYPE] [dd/mm/YYYY-HH:MM:SS.mmm]: message
+```
+
+**Event Types**:
+- `INFO` (INFO, grey, stdout)
+- `WARN` (WARN, yellow, stderr)
+- `ERROR` (ERROR, red, stderr)
+
+*output destinations, and how to monitor server behavior and detect abuse patterns*
 
 ## 🫂 Group Contributions
-*section clearly indicating each team member’s responsibilities and contributions to different components (server, CLI client, GUI client, world design, etc.)*
-
 The task realized during this project for each member is listed below:
 - [**roandrie | Overtekk**](https://github.com/Overtekk)
   - Server
   - CLI Client
+  - World Design
   -
 
 - [**nbuchy | buchy16**](https://github.com/buchy16)
@@ -112,7 +201,24 @@ The task realized during this project for each member is listed below:
   -
 
 ## 🔨 Testing
-*section explaining how to test the multiplayer functionality, combat system, and quest mechanics*
+There are no automatic tests for the following sections.
+
+### Multiplayer Functionality
+1. After building it, start the server with `./tap_server`
+2. Open at least two terminals and, after building it, start the client with `./tap_cli_client` in each terminal
+3. Connect with unique names using the command `CONNECT`
+4. Test general commands such as, `WHO`, `CHAT GLOBAL` or `CHAT ROOM`.
+5. Test `EVT`, here `ROOM PRESENCE` and `ITEM` events are more interesting. By moving in and out of rooms or either taking or dropping items, one player can see what the other is up to.
+6. Test group commands such as, `GROUP CREATE`, `GROUP INVITE`, `GROUP JOIN`, `CHAT GROUP` and `GROUP LEAVE`
+
+### Combat System
+1. Connect and go to a room with a hostile NPC
+2. Use `LOOK` to have the NPC's name
+3. Start the combat with `ATTACK [NPC_name]`
+*todo*
+
+### Quest Mechanics
+*todo*
 
 ---
 
