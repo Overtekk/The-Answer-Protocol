@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 11:58:39 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 15:15:15 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@
 # include "base_class/items/ItemKey.hpp"
 # include "base_class/items/ItemConsumable.hpp"
 # include "core/CombatManager.hpp"
+# include "core/CombatTypes.hpp"
 # include "core/QuestManager.hpp"
 # include "core/DialogueManager.hpp"
 # include "core/CombatManager.hpp"
@@ -42,6 +43,18 @@
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 # include "utils.h"
+
+
+// ============================================================================
+// =====================         HELPER      ==================================
+// ============================================================================
+static void	logCombatEnemyDamage(int old_player_hp, Player* player, Entity* entity) {
+	int enemy_damage = old_player_hp - player->getHealth();
+	if (enemy_damage > 0)
+		print_log("GasterManager", logCombatEnemyHit(entity->getName(), player->getName(), enemy_damage, player->getHealth(), player->getMaxHealth()));
+	else
+		print_log("GasterManager", logCombatEnemyMissed(entity->getName(), player->getName()));
+}
 
 
 // ============================================================================
@@ -541,21 +554,27 @@ void						GasterManager::closeEnemyTurn(CombatProgress &combat) {
 std::vector<CombatMessage>	GasterManager::updateCombats() {
 	std::vector<CombatMessage> result;
 
+	// no combat
 	if (_combat_lists.empty())
 		return result;
 
 	// Copy the names first: checkCombatStatus() can erase a combat from _combat_lists,
 	// and erasing while looping on the map would invalidate the loop.
 	std::vector<std::string> player_names;
+
+	// go throught each combat
 	for (const auto& it : _combat_lists)
 		player_names.push_back(it.first);
 
+	// start the clock
 	const auto now = std::chrono::steady_clock::now();
 
+	// find the combat with the player name
 	for (const std::string& name : player_names) {
 		auto it = _combat_lists.find(name);
 		if (it == _combat_lists.end())
 			continue;
+		// get the combat stats
 		CombatProgress& combat = it->second;
 
 		// Nothing to do if it's the player turn or if the delay is not over
@@ -566,17 +585,48 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 		if (combat.messages.empty()) {
 			int player_hp_before = combat.player->getHealth();
 
-			EnemyTurnResult turn_result = _combat_manager.enemyTurn(combat.player, combat.entity, combat.context);
-			for (const std::string& msg : turn_result.messages)
-				combat.messages.push(msg);
+			// wait for the player input for an action
+			if (combat.waiting_input) {
+				// player still have time to perform his action
+				if (now < combat.deadline)
+					continue;
 
-			int enemy_damage = player_hp_before - combat.player->getHealth();
-			if (enemy_damage > 0)
-				print_log("GasterManager", logCombatEnemyHit(combat.entity->getName(), name, enemy_damage, combat.player->getHealth(), combat.player->getMaxHealth()));
-			else
-				print_log("GasterManager", logCombatEnemyMissed(combat.entity->getName(), name));
+				// get the input result (std::nullopt mean the player didn´t respond)
+				InputResult input_result = _combat_manager.enemyResolve(combat.player, combat.entity, combat.context, std::nullopt);
+				// put each result in the combat messages queue
+				if (!input_result.messages.empty()) {
+					for (const std::string& msg : input_result.messages)
+						combat.messages.push(msg);
+				}
+				combat.waiting_input = false;
+				// get the damage of enemy
+				logCombatEnemyDamage(player_hp_before, combat.player, combat.entity);
 
-			closeEnemyTurn(combat);
+				closeEnemyTurn(combat);
+			}
+
+			// do the enemy action
+			else {
+				// get the enemy action
+				EnemyTurnResult turn_result = _combat_manager.enemyTurn(combat.player, combat.entity, combat.context);
+
+				// put each results of the action in the queue
+				for (const std::string& msg : turn_result.messages)
+					combat.messages.push(msg);
+
+				// complex turn: enemy wait for player action
+				if (turn_result.waiting_input) {
+					combat.waiting_input = true;
+					combat.input_time_limit = turn_result.time_limit;
+				}
+				// simple turn: enemy deal damage to the player
+				else {
+					// get the damage of enemy
+					logCombatEnemyDamage(player_hp_before, combat.player, combat.entity);
+
+					closeEnemyTurn(combat);
+				}
+			}
 		}
 
 		// Send only ONE message, then wait for the delay before the next one
@@ -588,8 +638,14 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 
 		// Queue empty: it was the last message
 		if (combat.messages.empty()) {
-			if (combat.end_status == CombatStatus::NOTHING)
+			// combat continue
+			if (combat.waiting_input)	// waiting for player input (turn of enemy)
+				combat.deadline = now + combat.input_time_limit;
+
+			else if (combat.end_status == CombatStatus::NOTHING) // turn of player
 				combat.turn = CombatTurn::PLAYER;
+
+			// finish the combat
 			else {
 				message.combat_over = true;
 				result.push_back(message);
