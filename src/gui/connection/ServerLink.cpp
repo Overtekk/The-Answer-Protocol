@@ -99,7 +99,7 @@ const std::string	ServerLink::getConnectReply(const std::string &user_name) {
 	if (this->lines.empty() == true) { return ("");}
 
 	// if the commande is not the success connect response
-	if (this->lines.front().find("OK CONNECTED") != 0) {
+	if (this->lines.front().find("OK connected") != 0) {
 		// and if it's not the keep or delet option
 		if (this->lines.front().find("\"" + user_name + "\" already exist.") != 0){
 			// this is not our msg
@@ -129,7 +129,7 @@ bool				ServerLink::connect(const std::string &user_name, bool keep) {
 	}
 	
 	// return true when connected
-	if (line.find("OK CONNECTED") == 0) {std::cout << "CONNECTED !\n"; return (true); }
+	if (line.find("OK connected") == 0) {std::cout << "CONNECTED !\n"; return (true); }
 
 	// return false otherwise
 	return false;
