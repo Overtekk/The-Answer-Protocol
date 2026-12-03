@@ -63,6 +63,7 @@ const std::string	CombatManager::getCombatStats(Player *player, Entity *entity) 
 	result += std::to_string(entity->getHealth());
 	result += "/";
 	result += std::to_string(entity->getMaxHealth());
+	result += " }";
 
 	return result;
 }
