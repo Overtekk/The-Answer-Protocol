@@ -44,7 +44,7 @@
 # define DISCONNEXION_MSG			"left the game."
 # define CONNEXION_FAREWELL			"OK " SERVER_BYE
 # define SERVER_LISTENING_MSG		"OK hello proto=1\n"
-# define SERVER_OK_CONNECTED		"CONNECTED"
+# define SERVER_OK_CONNECTED		"connected"
 # define LOG_QUIT_REQUEST			"requested graceful disconnect (QUIT)."
 # define SERVER_LISTENING_PORT		"Server listening on port "
 # define CONNEXION_DROPPED			"connection dropped (network error)."
