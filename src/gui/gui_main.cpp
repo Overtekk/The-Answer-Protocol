@@ -6,21 +6,18 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 10:59:45 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/03 16:36:12 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <cstdint>
+
 #include <string>
 # define HOXML_IMPLEMENTATION
 # define RAYTMX_IMPLEMENTATION
-#include "raytmx.h"
-#include <cstddef>
 
 # include <poll.h>
 # include <csignal>
 # include <iostream>
-# include <string.h>
 
 # include "raylib.h"
 # include "gui/rooms/RoomManager.hpp"
@@ -28,21 +25,14 @@
 # include "gui/data/VisualWorldState.hpp"
 # include "gui/entities/User.hpp"
 # include "gui/HUD/TextBoxs/TextBoxManager.hpp"
-# include "gui/HUD/TextBoxs/AutoTextBox.hpp"
-# include "gui/Items/VisualItemWeapon.hpp"
-# include "gui/Items/VisualItemConsumable.hpp"
-# include "base_class/entities/NPC.hpp"
-# include "base_class/items/ItemWeapon.hpp"
-# include "base_class/items/ItemConsumable.hpp"
+# include "gui/HUD/MainHUD.hpp"
 # include "config/LoadedAssets.hpp"
-# include "config/Enums.hpp"
 # include "config/config.hpp"
 # include "config/config_messages.h"
 # include "parser.h"
 # include "gui.h"
 
 # include "gui/connection/ServerLink.hpp"
-# include "common.h"
 
 int 	gui_parser(WorldConfig& world_config);
 void 	graphic(WorldConfig& world_config, int argc, char** argv);
@@ -84,6 +74,7 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
 {
 	InitWindow(800, 450, "raylib example - basic window");
     SetTargetFPS(60);
+	SetExitKey(KEY_DELETE);
 	// const float panSpeed = 150.0f;
 
 	ServerLink			connection(argc, argv);
@@ -92,6 +83,7 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
 	LoadAssets(world_config, assets);
 	VisualWorldState	data("Kris", assets.sprites.at("player"), std::make_tuple(19, 38), 1.0f, assets);
 	RoomManager			room(data, connection, data.user.get());
+	MainHUD				hud(data, connection, assets);
 	// initiat the texture for the singleton TextBoxManager Class
 	TextBoxManager::access().loadAssets(assets);
 
@@ -121,9 +113,10 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
 		camera.update(room.getCurrentRoom());
 		TextBoxManager::access().updatedTextBoxes();
 
+		hud.update();
 		room.updateRoom();
 		data.user->debug_orientation();
-		if (TextBoxManager::access().boxQueuEmpty()){
+		if (TextBoxManager::access().boxQueuEmpty() and hud.isEnable() == false){
 			data.user->update();
 		}
 
@@ -138,6 +131,7 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
 			}
 			EndMode2D();
 
+			hud.drawMainHUD();
 			TextBoxManager::access().drawTextBoxes();
 
         EndDrawing();
