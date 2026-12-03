@@ -77,7 +77,50 @@ This project building tool is a Makefile. Here are the rules:
 *section explaining your server design choices (dispatcher/router vs inline handling, concurrency model, etc.)*
 
 ## 📡 Protocol Implementation
-*section documenting any deviations from RFC 42TAP and justifying your choices*
+This section lists every difference between our server and RFC 42TAP.
+
+### Error codes
+Errors are sent as `ERR <code> <NAME> : <description>`. The RFC defines `ERR <code> <message>`: we keep the code and name, and add a readable description so a CLI player understands the problem without knowing the codes.
+
+All the RFC codes are defined with their original number and name. The RFC does not cover many failure cases of our gameplay, so we added the following codes:
+
+| Code | Name | Meaning |
+| :--: | :--- | :------ |
+| 127 | COMMAND_NOT_FOUND | Unknown command (same meaning as the shell exit status) |
+| 202 | INVALID_USERNAME | Username is not 3 to 20 characters long |
+| 203 | MISSING_USERNAME | `CONNECT` without a username |
+| 204 | MISSING_NPC | Command sent without its NPC argument |
+| 205 | MISSING_ITEM | Command sent without its item argument |
+| 404 | PLAYER_NOT_FOUND | Player not found |
+| 404 | ROOM_NOT_FOUND | Room not found |
+| 404 | QUEST_NOT_FOUND | Quest not found |
+| 405 | ENTITY_SPARED | The enemy was spared and cannot be attacked again |
+| 405 | NPC_NOT_SHOP | NPC is not a shop |
+| 407 | NPC_NO_DIALOGUE | NPC has nothing to say |
+| 408 | NPC_NOT_IN_ROOM | NPC exists but is in another room |
+| 408 | ITEM_NOT_IN_ROOM | Item is not in the player's room |
+| 409 | ITEM_NOT_WEAPON | `EQUIP` on an item which is not a weapon |
+| 500 | NOT_IN_COMBAT | Combat command outside a combat |
+| 501 | NOT_YOURN_TURN | Command sent during the enemy turn |
+| 502 | ALREADY_IN_COMBAT | The enemy is already fighting another player |
+| 600 | NO_MONEY | Not enough money |
+| 900 | CONNEXION ERROR | Disconnected from the server (shares the code of `CONNECTION_FAILED`) |
+| 904 | SYSTEM_ERROR | The server cannot start because of a system error |
+
+
+### Connection
+- On a new connection, the server sends `Use "connect [USERNAME]" to launch the game` to the client.
+- Players are saved when they leave. Connecting with a saved username opens an extra step where the player answers `KEEP`, `DELETE` or `CHANGE <username>`, so a progression is never lost or overwritten by accident.
+
+### Message format
+- Replies end with an empty line (`\n\n`) to separate them visually in the CLI.
+- Some messages are sent without the `OK` / `ERR` prefix (welcome message, saved username question, failed `KEEP` / `DELETE`).
+
+### Events
+- Formats are more descriptive than in the RFC, for example `EVT ROOM PRESENCE ENTER: player <name> entered <room>`.
+- `EVT STATS players=<n>` counts the players of the room, not of the whole server.
+- Added events: `EVT TAKE ITEM` and `EVT DROP ITEM`, so players of a room see the items change.
+
 
 ## 🗡 Combat System
 *section describing your turn-based combat mechanics, damage formulas, initiative order, and additional combat commands (DEFEND, FLEE, etc.)*
