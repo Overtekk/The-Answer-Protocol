@@ -6,11 +6,13 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 15:27:08 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/25 11:41:31 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 09:36:06 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "raylib.h"
+# include "gui/HUD/TextBoxs/TextBoxManager.hpp"
+# include "gui/HUD/TextBoxs/ItemPickTextBox.hpp"
 # include "gui/Items/VisualItem.hpp"
 # include "gui/Animation.hpp"
 
@@ -39,10 +41,20 @@ VisualItem::VisualItem(
         this->_chest_sprits.drawCurentFrame(this->_position.x, this->_position.y, this->_sprite_scale);
     }
     
-const std::string& VisualItem::ItemPicked()
+void    VisualItem::pickItem()
 {
     this->_chest_sprits.setFrame(1);
-    return (this->_id);
+    TextBoxManager::access().addTextBox<ItemPickTextBox>("You found a \"" + _id + " \"", &_picked);
+    return ;
+}
+
+bool	VisualItem::isPicked() const {
+    return (this->_picked);
+}
+
+void	VisualItem::resetItemState() {
+    this->_chest_sprits.setFrame(0);
+    this->_picked = false;
 }
 
 void VisualItem::setPos(const Vector2 &new_pos)
@@ -69,4 +81,8 @@ int VisualItem::getChestHeight() const
 
 const Rectangle 	&VisualItem::getItemBox() {
     return  (this->_item_box);
+}
+
+const std::string	&VisualItem::getID() const {
+    return (this->_id);
 }

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 15:03:04 by roandrie          #+#    #+#             */
-/*   Updated: 2026/10/09 09:28:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:01:58 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ T getValue(const YAML::Node& parent, const std::string& key, const T& defaultVal
 			return parent[key].as<T>();
 		}
 		catch (const YAML::Exception& e) {
-			print_error(e.what());
+			print_log_error("Parser", e.what());
 			return defaultValue;
 		}
 	}

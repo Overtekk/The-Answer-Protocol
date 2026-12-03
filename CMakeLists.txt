@@ -34,18 +34,19 @@ target_include_directories(project_warnings INTERFACE
 
 set(COMMON_SOURCES
 	src/server/protocol/TCP_responses.cpp
-    src/items/Item.cpp
-    src/items/ItemWeapon.cpp
+	src/items/Item.cpp
+	src/items/ItemWeapon.cpp
 	src/items/ItemKey.cpp
 	src/items/ItemConsumable.cpp
-    src/entities/Entity.cpp
-    src/entities/Player.cpp
-    src/entities/NPC.cpp
+	src/entities/Entity.cpp
+	src/entities/Player.cpp
+	src/entities/NPC.cpp
 	src/entities/NPCShop.cpp
 	src/entities/Enemy.cpp
 	src/entities/Boss.cpp
-    src/rooms/Room.cpp
+	src/rooms/Room.cpp
 	src/utils/print.cpp
+	src/utils/logs.cpp
 	src/utils/enum_convert.cpp
 )
 
@@ -56,6 +57,7 @@ set(GUI_MAIN		src/gui/gui_main.cpp)
 set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 	src/server/parser/parser.cpp
 	src/server/manager/GasterManager.cpp
+	src/server/TCP_event.cpp
 	src/server/tcp_socket.cpp
 	src/server/tcp_session.cpp
 	src/server/tcp_server.cpp
@@ -97,9 +99,14 @@ set(GUI_SOURCES	${GUI_MAIN}	${COMMON_SOURCES}
 	src/gui/Items/VisualItemWeapon.cpp
 	src/gui/rooms/RoomManager.cpp
 	src/gui/rooms/VisualRoom.cpp
-    src/gui/Animation.cpp
+	src/gui/Animation.cpp
 	src/gui/GameCamera.cpp
 	src/gui/utils/VisualUtils.cpp
+	src/gui/HUD/TextBoxs/TextBoxManager.cpp
+	src/gui/HUD/TextBoxs/TextBoxInterface.cpp
+	src/gui/HUD/TextBoxs/WaitingTextBox.cpp
+	src/gui/HUD/TextBoxs/AutoTextBox.cpp
+	src/gui/HUD/TextBoxs/ItemPickTextBox.cpp
 	src/utils/files.cpp
 )
 

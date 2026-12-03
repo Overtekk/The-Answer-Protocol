@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   VisualEntity.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/21 14:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/25 10:41:29 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 16:12:55 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -157,7 +157,7 @@ int		VisualEntity::getHeight() const
 
 // Error
 void 	VisualEntity::sendObjectError(const std::string &error) {
-   print_log(errObject(error));
+    print_log_error("VisualEntity", errObject(error));
 }
 
 void	VisualEntity::debug_orientation() {

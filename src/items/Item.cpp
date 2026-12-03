@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/21 14:07:14 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/10 15:17:20 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:10:58 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,5 +51,5 @@ int 				Item::getBonusMax() { return _bonus_max; }
 // =====================         ERROR       ==================================
 // ============================================================================
 void	Item::sendObjectError(const std::string& error) const {
-	print_log(errObject(error));
+	 print_log_error("Item", errObject(error));
 }
