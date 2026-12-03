@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/19 09:35:42 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/24 10:11:34 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 13:44:48 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,13 +58,13 @@ class VisualWorldState
         //===============================================================================
 
         // Create and return untyped item, if the item was already created, simply return its pointer
-        VisualItem*				getAddItem(const std::string &id, const Vector2 &creation_pos = Vector2{0.0, 0.0});
+        VisualItem*				getAddItem(const std::string &id);
         // Create and return weapon item, if the item was already created, simply return its pointer
-        VisualItemWeapon*		getAddWeapon(const std::string &id, const Vector2 &creation_pos = Vector2{0.0, 0.0});
+        VisualItemWeapon*		getAddWeapon(const std::string &id);
         // Create and return key item, if the item was already created, simply return its pointer
-        VisualItemKey*			getAddKey(const std::string &id, const Vector2 &creation_pos = Vector2{0.0, 0.0});
+        VisualItemKey*			getAddKey(const std::string &id);
         // Create and return consumable item, if the item was already created, simply return its pointer
-        VisualItemConsumable*	getAddConsumable(const std::string &id, const Vector2 &creation_pos = Vector2{0.0, 0.0});
+        VisualItemConsumable*	getAddConsumable(const std::string &id);
 
         //===============================================================================
         //=============================== ROOM GETER ====================================

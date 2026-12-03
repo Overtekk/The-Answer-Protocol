@@ -6,14 +6,17 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:44:56 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 10:35:33 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 16:49:27 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma  once
 
+#include <cstddef>
 # include <nlohmann/json.hpp>
 # include <string>
+# include <queue>
+#include <unordered_map>
 
 # include "config/Enums.hpp"
 # include "gui/rooms/VisualRoom.hpp"
@@ -37,6 +40,15 @@ class RoomManager
 
 		bool									_changing_room = false;
 		Direction								_last_wrong_direction;
+
+		std::queue<size_t>						_itemPickedPanding; // <-- used to know who is the first item picked up
+
+		// Return a map that enumerate all the items (and their count) returned by the server (Ex: {"Sugar": 2, "Bandage": 1})
+		std::unordered_map<std::string, int>	_countItemByType(const json &data);
+
+		// Create (if the item doesn't already exist) and return a VisualItem of type "type" named "name"
+		VisualItem								*_createVisualItem(std::string &&name, std::string &&type) const;
+
     public:
         RoomManager(
             VisualWorldState &data,
@@ -49,8 +61,8 @@ class RoomManager
 		// return opposit coordinate for the new room based on the new room size
 		Vector2		getOppositCoordinates(Direction direction);
 		
-		// add all item returned by the look command to the current room
-        void    	addItemsToRoom(const json &data);
+		// Remove all items in the room that are not in the server response and add missing items from the reply
+		void		syncItems(const json &data);
 		
 		// get the look reply, call addItemsToRoom and set changing_room
 		// variable to false when the current room is correctly updated
@@ -67,7 +79,7 @@ class RoomManager
 		// Check if a player took an item and sand the TAKE command
         void    	checkItemsPickedUp();
 
-		// Listen for TAKE reply and and calls the pickItem() function of the returned object
+		// Listen for TAKE reply and and calls the pickItem() function of the first picked item (from _itemPickedPanding)
 		void		pickItems();
         
 		// Update current room state
@@ -84,4 +96,3 @@ class RoomManager
 
         void		shutUp() { std::ignore = this->_user; std::ignore = this->_data; }
 };
-

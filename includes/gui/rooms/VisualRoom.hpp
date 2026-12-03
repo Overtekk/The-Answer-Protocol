@@ -6,28 +6,31 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 10:45:11 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 10:37:47 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 16:52:39 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
 
+#include <cstddef>
 # include <unordered_map>
 # include <string>
 # include <tuple>
 
 # include "raytmx.h"
-# include "gui/Items/VisualItem.hpp"
+# include "gui/Items/VisualItemInRoom.hpp"
 
 class VisualRoom
 {
     private:
-        std::unordered_map<std::string, VisualItem*>	items;
+        std::unordered_map<size_t, VisualItemInRoom>   items;
 
-		TmxMap										    *tile_map;
-        std::tuple<int, int>                            size;
+		TmxMap										        *tile_map;
+        std::tuple<int, int>                                size;
+
+        size_t                                              _keys = 0;
     public:
-        const std::string                               name;
+        const std::string                                   name;
 
         VisualRoom(
 			TmxMap *tile_map,
@@ -36,31 +39,36 @@ class VisualRoom
 
         ~VisualRoom() = default;
 
-        // Add any type of item to the room
-        void    										addItem(VisualItem *item, const std::string &id);
+        // Add a VisualItemInRoom obj to the room, automatically generate a key local to the room
+        void    										    addItem(VisualItemInRoom &&item);
 
-        // Remove a specifique item
-        bool                                            removeItem(const std::string &id);
+        // Get an item by it's key
+        VisualItemInRoom									*getItem(size_t key);
+
+        // Remove a specifique item by it's key
+        bool                                                removeItem(size_t key);
 
         // Remove all item picked up from the room, when removed their state is reset
-        void                                            updateItemInRoom();
+        void                                                updateItemInRoom();
 
-        // Get a dict of all items in the room
-		std::unordered_map<std::string, VisualItem*>	&getItems();
+        // Return the map of all items in the room (should be used only for iteration and calling object's methods)
+		// avoid remove or add item with this method
+		std::unordered_map<size_t, VisualItemInRoom>   		&getItems();
 
         // Clean the items dict of the room
-        void                                            RemoveAllItems();
-        
+        void                                                RemoveAllItems();
+
         // Return room width
-        int                                             getWidth();
+        int                                                 getWidth();
         // Return room height
-        int                                             getHeight();
+        int                                                 getHeight();
         
         // Draw the room and its items
-		void											drawItems();
+		void											    drawItems();
 
-        // Drwe room .... I think ?
-		void											drawRoom();
+        // Drawe room .... I think ?
+		void											    drawRoom();
 
-		TmxMap                                          *getTileMap();
+		// Return the room tile map
+		TmxMap                                              *getTileMap();
 };
