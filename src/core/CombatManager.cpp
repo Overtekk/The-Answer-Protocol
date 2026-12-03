@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 15:39:09 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 15:52:51 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,7 @@
 # include "core/DefaultBehavior.hpp"
 # include "core/DialogueManager.hpp"
 # include "core/CombatTypes.hpp"
+# include "core/custom_combat_behavior/VirovirokunBehavior.hpp"
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 
@@ -34,6 +35,7 @@ CombatManager::CombatManager(DialogueManager& dialogue_manager):
 	_dialogue_manager(dialogue_manager),
 	_rng(std::random_device{}()) {
 		_behaviors[EnemyBehavior::BASIC] = std::make_unique<DefaultBehavior>(_dialogue_manager, *this);
+		_behaviors[EnemyBehavior::VIROVIROKUN] = std::make_unique<VirovirokunBehavior>(_dialogue_manager, *this);
 	}
 
 

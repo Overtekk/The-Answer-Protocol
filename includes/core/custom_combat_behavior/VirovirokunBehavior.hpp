@@ -1,0 +1,40 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   VirovirokunBehavior.hpp                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/03 15:41:03 by roandrie          #+#    #+#             */
+/*   Updated: 2026/12/03 15:43:40 by roandrie         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#pragma once
+
+# include <optional>
+# include <vector>
+
+# include "core/CombatBehavior.hpp"
+# include "core/CombatTypes.hpp"
+
+class Enemy;
+class Player;
+class Entity;
+class DialogueManager;
+class CombatManager;
+
+
+class VirovirokunBehavior : public CombatBehavior {
+	public :
+		VirovirokunBehavior(DialogueManager& dialogue_manager, CombatManager& combat_manager);
+		~VirovirokunBehavior() override = default;
+
+		EnemyTurnResult	enemyTurn(Player* player, Entity* entity, CombatContext& context) override;
+
+		InputResult		resolveEnemyTurn(Player*, Entity* entity, CombatContext& context, const std::optional<std::string>& input) override;
+
+	protected :
+		std::vector<std::string>	getActionNames() const override;
+		std::optional<ActReturn>	actSpecific(Enemy* enemy, CombatContext& context, const std::string& action) override;
+};

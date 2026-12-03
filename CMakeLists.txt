@@ -69,6 +69,7 @@ set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 	src/core/ShopManager.cpp
 	src/core/CombatBehavior.cpp
 	src/core/DefaultBehavior.cpp
+	src/core/custom_combat_behavior/VirovirokunBehavior.cpp
 	src/config/enemy_template.cpp
 	src/utils/files.cpp
 	src/utils/random.cpp
