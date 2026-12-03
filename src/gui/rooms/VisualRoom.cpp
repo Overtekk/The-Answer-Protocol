@@ -6,10 +6,11 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 12:00:27 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 09:33:47 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 17:06:56 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include <cstddef>
 # include <unordered_map>
 # include <string>
 # include <tuple>
@@ -18,7 +19,7 @@
 # include "raytmx.h"
 
 # include "gui/rooms/VisualRoom.hpp"
-# include "gui/Items/VisualItem.hpp"
+# include "gui/Items/VisualItemInRoom.hpp"
 #include "utils.h"
 
 
@@ -31,24 +32,28 @@ VisualRoom::VisualRoom(
 	name(name)
 {}
 
-void    VisualRoom::addItem(VisualItem *item, const std::string &id) {
-    auto result = this->items.emplace(id, item);
-    if (result.second == false) {
-        std::cout << "not added\n";
+void                                            VisualRoom::addItem(VisualItemInRoom &&item) {
+    // Search for a key not already used in case we reached size_t max
+    while (this->items.find(_keys) != this->items.end()) {
+        _keys++;
     }
-    else {
-        std::cout << "added\n";
-    }
+
+    this->items.emplace(_keys, std::move(item)); // we use move to avoid copying the item when emplace create the pair
+    _keys++;
 }
 
-bool                                            VisualRoom::removeItem(const std::string &id) {
-    return (this->items.erase(id));
+VisualItemInRoom                                *VisualRoom::getItem(size_t key) {
+    if (this->items.find(key) == this->items.end()) {return (nullptr);}
+    return (&(this->items.at(key)));
+}
+
+bool                                            VisualRoom::removeItem(size_t key) {
+    return (this->items.erase(key));
 }
 
 void                                            VisualRoom::updateItemInRoom() {
     for (auto it = items.begin(); it != items.end(); ) {
-        if (it->second->isPicked() == true) {
-            it->second->resetItemState();
+        if (it->second.isPicked() == true) {
             it = items.erase(it); // --> il renvoit l'iterateur suivant, pratique pour eviter les effets de bord
         }
         else {
@@ -57,7 +62,7 @@ void                                            VisualRoom::updateItemInRoom() {
     }
 }
 
-std::unordered_map<std::string, VisualItem*>	&VisualRoom::getItems() {
+std::unordered_map<size_t, VisualItemInRoom>   &VisualRoom::getItems() {
     return (this->items);
 }
 
@@ -78,8 +83,8 @@ TmxMap                                          *VisualRoom::getTileMap() {
 }
 
 void	VisualRoom::drawItems() {
-    for (auto item : this->items) {
-        item.second->DrawInRoom();
+    for (auto &item : this->items) {
+        item.second.DrawInRoom();
     }
 }
 

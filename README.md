@@ -191,14 +191,10 @@ The task realized during this project for each member is listed below:
 
 - [**nbuchy | buchy16**](https://github.com/buchy16)
   - GUI Client
-  - World Design
-  -
 
 - [**npillet | noemiepi**](https://github.com/noemiepi)
-  - Server
-  - CLI Client
-  - README
-  -
+  - CLI Client (connection throught the CLI)
+  - Events
 
 ## 🔨 Testing
 There are no automatic tests for the following sections.
