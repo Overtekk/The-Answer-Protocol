@@ -77,46 +77,23 @@ This project building tool is a Makefile. Here are the rules:
 
 ## Instructions
 ### 💡 Building and Running
-#### Server
-``` bash
-make server
+The project is built with a **Makefile**, which calls CMake. See [Makefile](#-makefile) for all the rules.
 
-make run_server
-```
-or 
-``` bash
-make devserv
-```
+**You need:** Linux, a C++17 compiler, `make`, `cmake` 3.16+, `git`, the [raylib dependencies](https://github.com/raysan5/raylib/wiki/Working-on-GNU-Linux), and a GitHub SSH key (used to download `hoxml`).
 
-The server loads the world data. If the file isn't valid, the program returns an error message and stops.
+Run all the commands **from the root of the repository**. The libraries are downloaded on the first build.
 
-#### CLI client
-In a second terminal, type this:
-``` bash
-make cli_client
+| Component | Build | Run |
+| :-------- | :---- | :-- |
+| Server | `make server` | `./tap_server` |
+| CLI client | `make cli_client` | `./tap_cli_client [ip]` |
+| GUI client | `make gui_client` | `./tap_gui_client [ip]` |
 
-make run_cli
-```
-or 
-``` bash
-make devcli
-```
-
-Game commands can now be typed, but first, you need to connect:
-``` bash
-CONNECT [player_name]
-```
-
-#### GUI client
-``` bash
-make gui_client
-
-make run_gui
-```
-or 
-``` bash
-make devgui
-```
+**How to play:**
+1. Start the server. It loads `data/world_data.yaml` and listens on port `8080`.
+2. In another terminal, start a client. Without an IP, it connects to your own machine (`127.0.0.1`).
+3. In the CLI client, type `connect <username>`, then `help` to list the [commands](#️-commands). The GUI client connects by itself, as `Nomi`.
+4. To stop the server, type `stop` in its console.
 
 ---
 
@@ -124,38 +101,121 @@ make devgui
 *section explaining your server design choices (dispatcher/router vs inline handling, concurrency model, etc.)*
 
 ## 📡 Protocol Implementation
-TAP operates over TCP connections using UTF-8 encoded, line-oriented messages terminated by a single newline character. The protocol defines the server response as follows:
-- `OK` for successful replies
-- `ERR` for warnings, invalid usage
-- `EVT` for game events such as chat, group, room presence, item use
+This section lists every difference between our server and RFC 42TAP.
 
-### Implemented Commands
-- **Core**: `CONNECT`, `LOOK`, `MOVE`, `QUIT`, `HELP`
-- **Communication**: `CHAT GLOBAL`, `CHAT ROOM`, `CHAT GROUP`, `WHO`
-- **Group Management**: `GROUP CREATE`, `GROUP INVITE`, `GROUP JOIN`, `GROUP LEAVE`
-- **Resource Interaction**: `TAKE`, `DROP`, `INVENTORY`, `TALK`, `EQUIP`, `ITEM_INFO`
-- **Combat System**: `ATTACK`, `ACT`, `ITEM`, `SPARE`, `STATUS`, `FLEE`
-- **Quest System**: `QUEST`, `QUESTS`
-- **Shop System**: `ITEMS`, `ITEM_INFO`, `INVENTORY`, `BUY`, `QUIT`
-- **Username Logging**: `CHANGE`, `KEEP`, `DELETE`, `QUIT`
+### Error codes
+Errors are sent as `ERR <code> <NAME> : <description>`. The RFC defines `ERR <code> <message>`: we keep the code and name, and add a readable description so a CLI player understands the problem without knowing the code.
 
-### Implemented Events
-- **Room**: `PRESENCE ENTER`, `PRESENCE LEAVE`, `TAKE ITEM`, `DROP ITEM`, `CHAT`
-- **Global**: `CHAT`
-- **Group**: `INVITE`, `JOIN`, `LEAVE`, `CHAT`
-- **Stats**: `PLAYERS`
+All the RFC codes are defined with their original number and name. The RFC does not cover many failure cases of our gameplay, so we added the following codes:
 
-### Deviations from RFC 42TAP
-#### Extra Commands
-- A `HELP` command can be used by the player at any state of the game to obtain the possible commands
-- The combat system has other commands than `ATTACK` and `STATUS`. There is `ACT`, `ITEM`, `SPARE`, `FLEE`
-- Some items can be equipped using `EQUIP`, and by using the command `ITEM_INFO` the item information will be displayed to the player.
-- There is a functional shop in game and therefore needs a few commands to work properly, such as: `ITEMS`, `ITEM_INFO`, `INVENTORY`, `BUY` and `QUIT`
+| Code | Name | Meaning |
+| :--: | :--- | :------ |
+| 127 | COMMAND_NOT_FOUND | Unknown command (same meaning as the shell exit status) |
+| 202 | INVALID_USERNAME | Username is not 3 to 20 characters long |
+| 203 | MISSING_USERNAME | `CONNECT` without a username |
+| 204 | MISSING_NPC | Command sent without its NPC argument |
+| 205 | MISSING_ITEM | Command sent without its item argument |
+| 404 | PLAYER_NOT_FOUND | Player not found |
+| 404 | ROOM_NOT_FOUND | Room not found |
+| 404 | QUEST_NOT_FOUND | Quest not found |
+| 405 | ENTITY_SPARED | The enemy was spared and cannot be attacked again |
+| 405 | NPC_NOT_SHOP | NPC is not a shop |
+| 407 | NPC_NO_DIALOGUE | NPC has nothing to say |
+| 408 | NPC_NOT_IN_ROOM | NPC exists but is in another room |
+| 408 | ITEM_NOT_IN_ROOM | Item is not in the player's room |
+| 409 | ITEM_NOT_WEAPON | `EQUIP` on an item which is not a weapon |
+| 500 | NOT_IN_COMBAT | Combat command outside a combat |
+| 501 | NOT_YOURN_TURN | Command sent during the enemy turn |
+| 502 | ALREADY_IN_COMBAT | The enemy is already fighting another player |
+| 600 | NO_MONEY | Not enough money |
+| 900 | CONNEXION ERROR | Disconnected from the server (shares the code of `CONNECTION_FAILED`) |
+| 904 | SYSTEM_ERROR | The server cannot start because of a system error |
 
-#### Extra Events
-Two additional room events were implemented:
-- `TAKE ITEM`: Inform players in the same room which item was taken by whom
-- `DROP ITEM`: Inform players in the same room which item was dropped, with the item type, by whom
+### Connection
+- On a new connection, the server sends `Use "connect [USERNAME]" to launch the game` to the client.
+- Players are saved when they leave. Connecting with a saved username opens an extra step where the player answers `KEEP`, `DELETE` or `CHANGE <username>`, so a progression is never lost or overwritten by accident.
+
+### Message format
+- Replies end with an empty line (`\n\n`) to separate them visually in the CLI.
+- Some messages are sent without the `OK` / `ERR` prefix (welcome message, saved username question, failed `KEEP` / `DELETE`).
+
+### Events
+- Formats are more descriptive than in the RFC, for example `EVT ROOM PRESENCE ENTER: player <name> entered <room>`.
+- `EVT STATS players=<n>` counts the players of the room, not of the whole server.
+- Added events: `EVT TAKE ITEM` and `EVT DROP ITEM`, so players of a room see the items change.
+
+
+## ⌨️ Commands
+Commands are case-insensitive. The available commands depend on the current state of the player.
+
+### Before joining the game
+| Command | Description |
+| :------ | :---------- |
+| `CONNECT <username>` | Join the game (3 to 20 characters) |
+| `HELP [command]` | List the commands or explain one |
+| `QUIT` | Leave the server |
+
+### Saved username
+Shown when connecting with the username of a saved player.
+
+| Command | Description |
+| :------ | :---------- |
+| `KEEP` | Resume the saved progression |
+| `DELETE` | Erase the saved progression and start again |
+| `CHANGE <username>` | Connect with another username |
+| `HELP [command]` | List the commands or explain one |
+| `QUIT` | Leave the server |
+
+### Exploration
+| Command | Description |
+| :------ | :---------- |
+| `LOOK [--details]` | Describe the current room (`--details` used by GUI client) |
+| `MOVE <north\|south\|east\|west>` | Move to an adjacent room |
+| `WHO` | List the connected players |
+| `TAKE <item id>` | Pick up an item |
+| `DROP <item id>` | Drop an item |
+| `INVENTORY [--details]` | Show your items, equipped weapon and money |
+| `EQUIP <item id>` | Equip a weapon |
+| `ITEM_INFO <item id>` | Describe an item |
+| `TALK <npc id>` | Talk to an NPC, or open its shop |
+| `ATTACK <npc id>` | Start a combat |
+| `QUEST <quest id>` | Describe one of your quests |
+| `QUESTS` | List your quests |
+| `STATUS` | **TODO** (only works during a combat) |
+| `CHAT <scope> <message>` | **TODO** |
+| `GROUP_CREATE` | **TODO** |
+| `GROUP_INVITE <username>` | **TODO** |
+| `GROUP_JOIN` | **TODO** |
+| `GROUP_LEAVE` | **TODO** |
+| `HELP [command]` | List the commands or explain one |
+| `QUIT` | Leave the game |
+
+### Combat
+| Command | Description |
+| :------ | :---------- |
+| `ATTACK` | Attack the enemy |
+| `ACT [action]` | List the actions or perform one |
+| `ITEM [item id]` | List your consumables or use one |
+| `SPARE` | Spare the enemy if possible |
+| `FLEE` | Try to run away |
+| `STATUS` | Show the health of both fighters |
+| `HELP [command]` | List the commands or explain one |
+
+### Shop
+| Command | Description |
+| :------ | :---------- |
+| `ITEMS` | List the items for sale and your money |
+| `BUY <item>` | Buy an item |
+| `ITEM_INFO <item id>` | Describe an item |
+| `INVENTORY [--details]` | Show your inventory |
+| `HELP [command]` | List the commands or explain one |
+| `QUIT` | Leave the shop |
+
+### Server console
+| Command | Description |
+| :------ | :---------- |
+| `kill <username>` | Kill a player |
+| `stop` / `quit` | Stop the server |
 
 ## 🗡 Combat System
 *section describing your turn-based combat mechanics, damage formulas, initiative order, and additional combat commands (DEFEND, FLEE, etc.)*
@@ -186,19 +246,13 @@ The task realized during this project for each member is listed below:
 - [**roandrie | Overtekk**](https://github.com/Overtekk)
   - Server
   - CLI Client
-  - World Design
-  -
 
 - [**nbuchy | buchy16**](https://github.com/buchy16)
   - GUI Client
-  - World Design
-  -
 
 - [**npillet | noemiepi**](https://github.com/noemiepi)
-  - Server
-  - CLI Client
-  - README
-  -
+  - CLI Client (Connection through the CLI)
+  - Events
 
 ## 🔨 Testing
 There are no automatic tests for the following sections.
@@ -215,6 +269,7 @@ There are no automatic tests for the following sections.
 1. Connect and go to a room with a hostile NPC
 2. Use `LOOK` to have the NPC's name
 3. Start the combat with `ATTACK [NPC_name]`
+
 *todo*
 
 ### Quest Mechanics
