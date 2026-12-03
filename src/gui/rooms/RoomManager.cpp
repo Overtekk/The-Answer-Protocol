@@ -6,21 +6,25 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 10:35:05 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 17:08:36 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <cstddef>
+# include <cstddef>
 # include <cstdlib>
 # include <csetjmp>
+# include <fcntl.h>
 # include <iostream>
 # include <raylib.h>
 # include <string>
 # include <nlohmann/json.hpp>
+# include <vector>
+# include <unordered_map>
 
 # include "gui/GameCamera.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "gui/Items/VisualItem.hpp"
+# include "gui/Items/VisualItemInRoom.hpp"
 # include "gui/rooms/VisualRoom.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "gui/connection/ServerLink.hpp"
@@ -65,33 +69,78 @@ Vector2			RoomManager::getOppositCoordinates(Direction direction) {
 	return (opposit_dir);
 }
 
-void    		RoomManager::addItemsToRoom(const json &data) {
-	Vector2	creation_position;
-	this->_current_room->RemoveAllItems(); // remove all items
+std::unordered_map<std::string, int>	RoomManager::_countItemByType(const json &data) {
+	std::unordered_map<std::string, int>	result;
+	std::string								key;
 
 	for (auto item_data : data.at("items")) {
-		VisualItem	*item;
-		// Set a position for any new item created
-		creation_position = Vector2 {(float)(rand() % 800), (float)(rand() % (250 - 200 + 1) + 200)};
+		key = item_data[0];
 
-		if (item_data[1] == "weapon") {
-			std::cout << "weapon item ";
-			item = this->_data.getAddWeapon(item_data[0], creation_position);
+		if (result.find(key) == result.end()) {
+			result.emplace(key, 0);
 		}
-		else if (item_data[1] == "key") {
-			std::cout << "key item ";	
-			item = this->_data.getAddKey(item_data[0], creation_position);
+		result.at(key) += 1;
+	}
+
+	return (result);
+}
+
+VisualItem		*RoomManager::_createVisualItem(std::string &&name, std::string &&type) const{
+		VisualItem	*item;
+
+		if (type == "weapon") {
+			// std::cout << "(weapon item) ";
+			item = this->_data.getAddWeapon(name);
 		}
-		else if (item_data[1] == "consumable") {
-			std::cout << "consumable item ";
-			item = this->_data.getAddConsumable(item_data[0], creation_position);
+		else if (type == "key") {
+			// std::cout << "(key item) ";	
+			item = this->_data.getAddKey(name);
+		}
+		else if (type == "consumable") {
+			// std::cout << "(consumable item) ";
+			item = this->_data.getAddConsumable(name);
 		}
 		else {
-			std::cout << "untyped item ";
-			item = this->_data.getAddItem(item_data[0], creation_position);
+			// std::cout << "(untyped item) ";
+			item = this->_data.getAddItem(name);
 		}
+	return (item);
+}
 
-		this->_current_room->addItem(item, item_data[0]);
+void			RoomManager::syncItems(const json &data) {
+	std::vector<size_t>						to_remove;
+	std::unordered_map<std::string, int>	items_count = this->_countItemByType(data);
+	int										count;
+	VisualItem 								*unique_item;
+	Vector2									creation_position;
+
+	// Select all items in the room that are not in the server reply
+	for (auto &item : this->getCurrentRoom()->getItems()) {
+		// if the item is on the reply, lower is count by one 
+		if (items_count.find(item.second.getItemID()) != items_count.end() and items_count.at(item.second.getItemID()) > 0) {
+			items_count.at(item.second.getItemID()) -= 1;
+		}
+		// if the item is not on the reply or if there shouldn't be any more (count = 0), add it to "to_remove" list
+		else {
+			to_remove.push_back(item.first);
+		}
+	}
+	
+	// remove items that are no longer in the room
+	for (size_t key : to_remove) {_current_room->removeItem(key); }
+
+	// Add missing items from the server reply
+	for (auto item_data : data.at("items")) {
+		count = items_count.at(item_data[0]);
+
+		if (count > 0) {
+			unique_item = this->_createVisualItem(item_data[0], item_data[1]);
+			for (int i = 0; i < count; i++) {
+				creation_position = Vector2 {(float)(rand() % _current_room->getWidth()), (float)(rand() % (250 - 200 + 1) + 200)};
+				this->_current_room->addItem(VisualItemInRoom(unique_item, 1.0f, creation_position));
+				items_count.at(item_data[0]) -= 1;
+			}
+		}
 	}
 }
 
@@ -100,9 +149,8 @@ bool    		RoomManager::updateRoomState() {
 
 	line = _link.getLookReply();
 	if (line.empty()) {return(false) ;}
-	
-	std::cout << "Data recived, parsing started\n";
-	this->addItemsToRoom(json::parse(line.substr(3)));
+
+	this->syncItems(json::parse(line.substr(3)));
 
 	_changing_room = false;
 	return (true);
@@ -119,12 +167,13 @@ void			RoomManager::changeRoom(const std::string &room_id, Direction direction) 
 }
 
 void    		RoomManager::checkItemsPickedUp() {
-	for (auto item_pair : this->_current_room->getItems()) {
-		VisualItem	*item = item_pair.second;
+	for (auto &item_pair : this->_current_room->getItems()) {
+		VisualItemInRoom	item = item_pair.second;
 
 		if (IsKeyReleased(KEY_E)) {
-			if (CheckCollisionPointRec(this->_user->getPos(), item->getItemBox())) {
-				_link.send_commande("TAKE " + item->getID(), Commande::TAKE);
+			if (CheckCollisionPointRec(this->_user->getPos(), item.getItemBox())) {
+				_link.send_commande("TAKE " + item.getItemID(), Commande::TAKE);
+				_itemPickedPanding.push(item_pair.first);
 			}
 		}
 	}
@@ -134,7 +183,8 @@ void		RoomManager::pickItems() {
 	std::string reply = _link.getTakeReply();
 	if (reply == "" or reply.find("ERR 408") == 0) { return ; }
 	
-	_current_room->getItems().at(reply.substr(reply.find("=") + 1))->pickItem();
+	_current_room->getItem(_itemPickedPanding.front())->pickItem();
+	_itemPickedPanding.pop();
 }
 
 void			RoomManager::updateItems() {

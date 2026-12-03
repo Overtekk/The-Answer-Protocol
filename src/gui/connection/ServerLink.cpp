@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/30 15:28:10 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/03 10:51:53 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,8 +69,8 @@ void	ServerLink::recive() {
 		const std::string &sub_str = _buffer.substr(0, pos);
 
 		if (sub_str.length() > 0) {
-			// skip this usless line send automaticaly by the server
-			if (sub_str != "Use \"connect [USERNAME]\" to launch the game") {
+			// skip this usless line send automaticaly by the server and EVT
+			if (sub_str != "Use \"connect [USERNAME]\" to launch the game" and sub_str.find("EVT") != 0) {
 				// std::cout << "DEBUG = [" << sub_str << "]\n";
 				this->lines.push(sub_str);
 			}
@@ -99,7 +99,7 @@ const std::string	ServerLink::getConnectReply(const std::string &user_name) {
 	if (this->lines.empty() == true) { return ("");}
 
 	// if the commande is not the success connect response
-	if (this->lines.front().find("OK CONNECTED") != 0) {
+	if (this->lines.front().find("OK connected") != 0) {
 		// and if it's not the keep or delet option
 		if (this->lines.front().find("\"" + user_name + "\" already exist.") != 0){
 			// this is not our msg
@@ -129,7 +129,7 @@ bool				ServerLink::connect(const std::string &user_name, bool keep) {
 	}
 	
 	// return true when connected
-	if (line.find("OK CONNECTED") == 0) {std::cout << "CONNECTED !\n"; return (true); }
+	if (line.find("OK connected") == 0) {std::cout << "CONNECTED !\n"; return (true); }
 
 	// return false otherwise
 	return false;

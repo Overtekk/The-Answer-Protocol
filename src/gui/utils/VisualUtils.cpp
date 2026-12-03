@@ -6,13 +6,16 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/22 11:03:26 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/20 17:17:55 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/02 16:43:21 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "raylib.h"
 
+# include <nlohmann/json.hpp>
 # include <algorithm>
+
+using json = nlohmann::json;
 
 // check for collision between any type of object if they have at least coordinates
 // and size
@@ -34,4 +37,18 @@ Vector2 clamp(const Vector2 &original, float max_x, float min_x, float max_y, fl
 			std::clamp(original.y, min_y, max_y)
 		}
 	);
+}
+
+int	countInJSON(const json &data, std::string obj) {
+	int	count = 0;
+
+	for (auto values : data) {
+		if (values.is_structured() == true) {
+			count += countInJSON(values, obj);
+		}
+		else if (values == obj) {
+			count++;
+		}
+	}
+	return (count);
 }

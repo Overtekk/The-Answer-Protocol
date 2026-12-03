@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/25 11:07:51 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 09:07:56 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 14:35:43 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -135,8 +135,8 @@ bool		User::checkOutOfMap(float x, float y) {
 }
 
 bool		User::checkItemCollision(Rectangle &user_foot) {
-    for (auto item: this->_room->getCurrentRoom()->getItems()) {
-        if (CheckCollisionRecs(user_foot, item.second->getItemBox())) {
+    for (auto &item: this->_room->getCurrentRoom()->getItems()) {
+        if (CheckCollisionRecs(user_foot, item.second.getItemBox())) {
             return (true);
         };
     }

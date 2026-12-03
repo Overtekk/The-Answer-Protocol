@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:36:16 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/10/19 10:54:03 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 11:27:49 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,11 +22,12 @@ class VisualItemWeapon: public VisualItem
         Texture2D				    _obj_texture;
 		const int					_OBJ_WIDTH = 13.0f;
 		const int					_OBJ_HEIGHT = 18.0f;
+        float                       _obj_scale;
     public:
         VisualItemWeapon(
             const std::string &id,
 			const LoadedAssets &assets,
-			float sprite_scale);
+            float obj_scale = 2.0f);
 
         ~VisualItemWeapon() = default;
 
