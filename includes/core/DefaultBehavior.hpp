@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:32:28 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 14:38:31 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 14:55:30 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ class DefaultBehavior : public CombatBehavior {
 		DefaultBehavior(DialogueManager& dialogue_manager, CombatManager& combat_manager);
 		~DefaultBehavior() override = default;
 
-		std::string	enemyTurn(Player* player, Entity* entity, CombatContext& context) override;
+		EnemyTurnResult	enemyTurn(Player* player, Entity* entity, CombatContext& context) override;
 
 	protected :
 		std::vector<std::string>	getActionNames() const override;
