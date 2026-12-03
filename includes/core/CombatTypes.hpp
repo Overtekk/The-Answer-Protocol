@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 10:31:04 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 14:49:04 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 15:31:56 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 # include <string>
 # include <vector>
 # include <chrono>
+# include <optional>
 
 
 // Return of an action
@@ -24,8 +25,20 @@ struct ActReturn {
 };
 
 
+// Personal "mini-games" of a custom battle
+struct Question {
+	std::string					text;
+	std::vector<std::string>	choices;
+	int							correct = 1;
+};
+
+
 // State of a combat
 struct CombatContext {
+	std::optional<Question>	pending_question;
+	std::vector<int>		asked_questions;
+	std::string				expected_dodge;
+	int						cure_count = 0;
 };
 
 

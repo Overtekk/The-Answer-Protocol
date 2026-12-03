@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 11:39:43 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 15:39:09 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,12 +113,15 @@ const std::string	CombatManager::playerBasicAttack(Player *player, Entity *entit
 
 
 const std::string	CombatManager::enemyBasicAttack(Player *player, Entity *entity) {
+	return enemyDealDamage(player, entity, entity->getAttackValue());
+}
+
+
+const std::string	CombatManager::enemyDealDamage(Player *player, Entity *entity, int raw_damage) {
 	// player chance
 	float bonus_chance = std::clamp((player->getLuck() * BONUS_CHANCE_MULTIPLIER), 0.0f, 100.0f);
 
-	int	entity_damage = entity->getAttackValue();
-
-	if (entity_damage <= 0)
+	if (raw_damage <= 0)
 		return actEnemyNoDamage(entity->getName());
 
 	// get random value from player defense
@@ -131,7 +134,9 @@ const std::string	CombatManager::enemyBasicAttack(Player *player, Entity *entity
 		}
 	}
 
-	int total_damage = entity_damage - player_defense;
+	raw_damage = std::min(raw_damage, player->getMaxHealth() / 3);
+
+	int total_damage = raw_damage - player_defense;
 
 	if (total_damage > 0) {
 		player->setHealth(player->getHealth() - total_damage);
@@ -233,6 +238,13 @@ const std::string	CombatManager::rewardsPlayer(Player *player, Enemy *enemy) {
 	player->setMoney(player->getMoney() + money_earn);
 
 	return "You earn " + std::to_string(money_earn) + "$";
+}
+
+
+// HELPER
+int					CombatManager::getRandomInt(int min, int max) {
+	std::uniform_int_distribution<int> r(min, max);
+	return r(_rng);
 }
 
 

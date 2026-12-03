@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:07:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 11:35:34 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 15:35:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,6 +62,7 @@ class CombatManager {
 		// ATTACK
 		const std::string	playerBasicAttack(Player* player, Entity* entity);
 		const std::string	enemyBasicAttack(Player* player, Entity* entity);
+		const std::string	enemyDealDamage(Player* player, Entity* entity, int raw_damage);
 
 		// ACT
 		ActReturn			enemyAct(Entity* entity, CombatContext& context, const std::string& action);
@@ -78,5 +79,8 @@ class CombatManager {
 
 		// REWARDS
 		const std::string	rewardsPlayer(Player* player, Enemy* enemy);
+
+		// HELPER
+		int					getRandomInt(int min, int max);
 
 };
