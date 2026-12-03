@@ -131,11 +131,14 @@ void TCPEvent::TCP_item_event(TCPSession& session, const std::string& item_name,
 }
 
 // * Handles Spawn Event. *
-void TCPEvent::TCP_spawn_event(TCPSession& session) {
-	std::string	player_name = session.getUsername();
-	std::string	player_zone = _manager.getPlayerRoom(player_name);
-	std::string	event = SpawnEvent(player_name);
-	std::string	stats = TCP_stats_event(player_zone, true);
+void TCPEvent::TCP_spawn_event(const std::string& player_name, const std::string& player_zone, bool spawn) {
+	std::string	stats = TCP_stats_event(player_zone, spawn);
+	std::string	event;
+
+	if (spawn == true)
+		event = SpawnEvent(player_name);
+	else
+		event = DespawnEvent(player_name);
 
 	// Sends event to every players in the room
 	for (const SessionDetails& other : _sessions_list) {
@@ -144,7 +147,7 @@ void TCPEvent::TCP_spawn_event(TCPSession& session) {
 			continue;
 
 		// To avoid notifying session spawning
-		if (other.player_session != &session)
+		if (other.player_name != player_name)
 			other.player_session->add_msg_to_buffer(event);
 
 		other.player_session->add_msg_to_buffer(stats);
