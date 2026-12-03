@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 11:52:02 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 15:18:34 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -155,20 +155,22 @@ class GasterManager {
 		// --- COMBAT MANAGEMENT ---
 		std::vector<CombatMessage>	updateCombats();
 
-		ReturnState			isEnemyType(const std::string& player_name, const std::string& entity_id);
-		const std::string	initCombat(const std::string& player_name);
-		const std::string	getCombatStatus(const std::string& player_name);
-		const std::string	getConsumableItemsList(const std::string& player_name);
-		const std::string	useConsumableItem(const std::string& player_name, const std::string& item_name);
-		const std::string	combatPlayerAttack(const std::string& player_name);
-		const std::string	combatEnemyAttack(const std::string& player_name);
-		CombatStatus		checkCombatStatus(const std::string& player_name, std::string& rewards_msg);
-		bool				tryFlee(const std::string& player_name);
-		bool				trySpare(const std::string& player_name, std::string& rewards_msg);
-		void				finishCombat(const std::string& player_name);
-		ActReturn			combatAct(const std::string &player_name, const std::string& action);
-		CombatTurn			getCombatWhoTurn(const std::string& player_name);
-		const std::string	changeCombatWhoTurn(const std::string& player_name, CombatTurn turn);
+		ReturnState					isEnemyType(const std::string& player_name, const std::string& entity_id);
+		const std::string			initCombat(const std::string& player_name);
+		const std::string			getCombatStatus(const std::string& player_name);
+		const std::string			getConsumableItemsList(const std::string& player_name);
+		const std::string			useConsumableItem(const std::string& player_name, const std::string& item_name);
+		const std::string			combatPlayerAttack(const std::string& player_name);
+		const std::string			combatEnemyAttack(const std::string& player_name);
+		CombatStatus				checkCombatStatus(const std::string& player_name, std::string& rewards_msg);
+		bool						tryFlee(const std::string& player_name);
+		bool						trySpare(const std::string& player_name, std::string& rewards_msg);
+		void						finishCombat(const std::string& player_name);
+		ActReturn					combatAct(const std::string &player_name, const std::string& action);
+		bool						isWaitingInput(const std::string& player_name) const;
+		std::vector<std::string>	combatEnemyInput(const std::string& player_name, const std::string& input);
+		CombatTurn					getCombatWhoTurn(const std::string& player_name);
+		const std::string			changeCombatWhoTurn(const std::string& player_name, CombatTurn turn);
 
 		// --- QUESTS ---
 		const std::string	getPlayerQuests(const std::string& player_name) const;

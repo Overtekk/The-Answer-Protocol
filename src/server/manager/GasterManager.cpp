@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 15:15:15 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/03 15:25:05 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -921,6 +921,20 @@ ActReturn					GasterManager::combatAct(const std::string &player_name, const std
 }
 
 
+bool						GasterManager::isWaitingInput(const std::string &player_name) const {
+	const auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return false;
+	}
+
+	if (it->second.waiting_input && it->second.messages.empty())
+		return true;
+
+	return false;
+}
+
+
 CombatTurn					GasterManager::getCombatWhoTurn(const std::string &player_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
@@ -929,6 +943,38 @@ CombatTurn					GasterManager::getCombatWhoTurn(const std::string &player_name) {
 	}
 
 	return it->second.turn;
+}
+
+
+std::vector<std::string>	GasterManager::combatEnemyInput(const std::string &player_name, const std::string &input) {
+	std::vector<std::string> result;
+
+	auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return result;
+	}
+
+	CombatProgress& combat = it->second;
+	int old_player_hp = combat.player->getHealth();
+
+	// Get the input result of the player
+	InputResult input_result = _combat_manager.enemyResolve(combat.player, combat.entity, combat.context, input);
+
+	// bad input
+	if (!input_result.finished)
+		return input_result.messages;
+
+	// get the inputs and end the turn
+	for (const std::string& msg : input_result.messages)
+		combat.messages.push(msg);
+
+	combat.waiting_input = false;
+
+	logCombatEnemyDamage(old_player_hp, combat.player, combat.entity);
+	closeEnemyTurn(combat);
+
+	return result;
 }
 
 
