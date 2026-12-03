@@ -69,7 +69,24 @@ This project building tool is a Makefile. Here are the rules:
 
 ## Instructions
 ### 💡 Building and Running
-*section with detailed instructions for your chosen building tool and how to run each component (server, CLI client, GUI client)*
+
+The project is built with a **Makefile**, which calls CMake. See [Makefile](#-makefile) for all the rules.
+
+**You need:** Linux, a C++17 compiler, `make`, `cmake` 3.16+, `git`, the [raylib dependencies](https://github.com/raysan5/raylib/wiki/Working-on-GNU-Linux), and a GitHub SSH key (used to download `hoxml`).
+
+Run all the commands **from the root of the repository**. The libraries are downloaded on the first build.
+
+| Component | Build | Run |
+| :-------- | :---- | :-- |
+| Server | `make server` | `./tap_server` |
+| CLI client | `make cli_client` | `./tap_cli_client [ip]` |
+| GUI client | `make gui_client` | `./tap_gui_client [ip]` |
+
+**How to play:**
+1. Start the server. It loads `data/world_data.yaml` and listens on port `8080`.
+2. In another terminal, start a client. Without an IP, it connects to your own machine (`127.0.0.1`).
+3. In the CLI client, type `connect <username>`, then `help` to list the [commands](#-commands). The GUI client connects by itself, as `Nomi`.
+4. To stop the server, type `stop` in its console.
 
 ---
 
@@ -146,7 +163,7 @@ Shown when connecting with the username of a saved player.
 ### Exploration
 | Command | Description |
 | :------ | :---------- |
-| `LOOK [--details]` | Describe the current room |
+| `LOOK [--details]` | Describe the current room (`--details` used by gui client) |
 | `MOVE <north\|south\|east\|west>` | Move to an adjacent room |
 | `WHO` | List the connected players |
 | `TAKE <item id>` | Pick up an item |
