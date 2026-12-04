@@ -6,15 +6,17 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 12:16:45 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 14:07:32 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <cctype>
 # include <poll.h>
 # include <csignal>
 # include <iostream>
 # include <string.h>
 # include <unistd.h>
+# include <vector>
 
 # include "server/TCPSocket.hpp"
 # include "common.h"
@@ -22,25 +24,37 @@
 # include "utils/colored_text.h"
 
 
-
 # define MAX_BUFFER_SIZE 1024
-using namespace std;
+
+
+static const std::vector<std::string>	CLEAR_COMMANDS = {
+	"connect ",
+	"move ",
+	"attack ",
+	"talk ",
+	"flee",
+	"spare",
+	"attack",
+	"act "
+};
 
 
 static volatile sig_atomic_t cli_quit = 0;
 void on_sigint(int) { cli_quit = 1; }
 
+
 static std::string translate(const std::string &input){
 	size_t start = input.find_first_not_of(" \t\r");
 	size_t end = input.find_last_not_of(" \t\r");
 
-	if (start == string::npos)
+	if (start == std::string::npos)
 		return "";
 
 	return input.substr(start, end - start + 1);
 }
 
 
+// highligt only the choosen word
 static void	highlight(std::string& text, const std::string& word, const std::string& color) {
 	size_t pos = text.find(word);
 
@@ -51,6 +65,7 @@ static void	highlight(std::string& text, const std::string& word, const std::str
 }
 
 
+// color a text that end and start with ~
 static void	color_marked(std::string& text, bool use_color) {
 	size_t start = text.find('~');
 
@@ -64,6 +79,28 @@ static void	color_marked(std::string& text, bool use_color) {
 
 		start = text.find('~', start);
 	}
+}
+
+
+// clear the screen
+static void	clear_screen() {
+	if (isatty(STDOUT_FILENO))
+		std::cout << "\033[2J\033[H" << std::flush;
+}
+
+
+// clear the screen when this word are encounted
+static bool should_clear(const std::string& line) {
+	std::string line_c = line;
+
+	for (char& c : line_c)
+		c = std::tolower(static_cast<unsigned char>(c));
+
+	for (const std::string& command : CLEAR_COMMANDS) {
+		if (line_c.rfind(command, 0) == 0)
+			return true;
+		}
+	return false;
 }
 
 
@@ -110,6 +147,7 @@ static void print_server_line(const std::string &line) {
 	std::cout << std::endl;
 }
 
+
 static bool send_line(int fd, std::string line){
 	line += '\n';
 	size_t off = 0;
@@ -124,6 +162,7 @@ static bool send_line(int fd, std::string line){
 	return true;
 }
 
+
 int main(int argc, char** argv) {
 	// Connect the client to the server
 	int	client_fd = connect_client_to_tcp(argc, argv);
@@ -133,7 +172,9 @@ int main(int argc, char** argv) {
 	// Handles the signal
 	signal(SIGINT, on_sigint);
 
-	bool connect = true, quit = false;
+	bool connect = true;
+	bool quit = false;
+	bool clean_on_ok = false;
 
 	TCPSocket client_socket(client_fd);
 	std::string buff;
@@ -154,9 +195,15 @@ int main(int argc, char** argv) {
 
 			buff.append(tmp, n);
 			size_t pos;
-			while ((pos = buff.find('\n')) != string::npos){
+			while ((pos = buff.find('\n')) != std::string::npos){
 				std::string line = buff.substr(0, pos);
 				buff.erase(0, pos + 1);
+
+				if (clean_on_ok && !line.empty()) {
+					if (line.rfind("OK", 0) == 0)
+						clear_screen();
+				}
+
 				print_server_line(line);
 				if (line == CONNEXION_FAREWELL){
 					connect = false;
@@ -174,6 +221,8 @@ int main(int argc, char** argv) {
 			std::string line = translate(cmd);
 			if (line == QUIT_CMD)
 				quit = true;
+
+			clean_on_ok = should_clear(line);
 
 			if (!send_line(client_fd, line)){
 				connect = false;
