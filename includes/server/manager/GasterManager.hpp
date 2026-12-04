@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 14:11:25 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 11:12:05 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -167,6 +167,9 @@ class GasterManager {
 		// --- CHECKER ---
 		bool	checkIfUserExist(const std::string& username) const;
 		bool	checkIfPlayerExist(const std::string& player_name) const;
+
+		// --- GUI ---
+		const std::string	getPlayerMoneyForGUI(const std::string& player_name) const;
 
 		// --- ADMIN ---
 		ReturnState	adminKill(const std::string& player_name);
