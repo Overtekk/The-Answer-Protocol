@@ -180,6 +180,9 @@ class GasterManager {
 		bool	checkIfUserExist(const std::string& username) const;
 		bool	checkIfPlayerExist(const std::string& player_name) const;
 
+		// --- GUI ---
+		const std::string	getPlayerMoneyForGUI(const std::string& player_name) const;
+
 		// --- ADMIN ---
 		ReturnState	adminKill(const std::string& player_name);
 };

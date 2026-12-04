@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 14:12:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/10/13 10:25:35 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 12:06:47 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,9 +43,9 @@ class Animation
         // destructor
         ~Animation();
 
-        // Protection against copying texture
-		Animation(const Animation&) = delete;
-		Animation& operator=(const Animation&) = delete;
+        // // Protection against copying texture
+		// Animation(const Animation&) = delete;
+		// Animation& operator=(const Animation&) = delete;
 
     // ============================================================================
     // ===========================    ANIMATION   =================================

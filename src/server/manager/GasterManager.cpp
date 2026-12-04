@@ -1270,6 +1270,19 @@ int				GasterManager::getTalkLimit(const Player& player, const std::vector<Dialo
 	return limit;
 }
 
+
+// ============================================================================
+// ==================     COMMANDS - FOR GUI         ==========================
+// ============================================================================
+const std::string	GasterManager::getPlayerMoneyForGUI(const std::string &player_name) const {
+	const Player* player = getPlayer(player_name);
+	if (!player)
+		return "";
+
+	return std::to_string(player->getMoney());
+}
+
+
 // ============================================================================
 // ==================       OBJECTS MANAGEMENTS      ==========================
 // ============================================================================

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 10:23:14 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 11:06:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,7 @@ enum class GameCommand {
 	QUEST,
 	QUESTS,
 	EQUIP,
+	SHOWMYMONEYPLS,
 	ITEM_INFO,
 	HELP,
 };

@@ -112,6 +112,7 @@ bool	parseGameCommand(const std::string& cmd_str, GameCommand& cmd) {
 		{"QUEST",			GameCommand::QUEST},
 		{"QUESTS",			GameCommand::QUESTS},
 		{"EQUIP",			GameCommand::EQUIP},
+		{"SHOWMYMONEYPLS", GameCommand::SHOWMYMONEYPLS},
 		{"ITEM_INFO",		GameCommand::ITEM_INFO},
 		{"HELP",			GameCommand::HELP}
 	};
@@ -365,6 +366,8 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 		case GameCommand::GROUP_INVITE:	commandGroupInvite(session, argument);	break;
 		case GameCommand::GROUP_JOIN:	commandGroupJoin(session, argument);	break;
 		case GameCommand::GROUP_LEAVE:	commandGroupLeave(session, argument);	break;
+		// for the GUI
+		case GameCommand::SHOWMYMONEYPLS: commandGUIShowMoney(session, argument);	break;
 		default:						commandUnknown(session, command);
 	}
 
@@ -861,6 +864,8 @@ void	CommandHandler::commandHelpGame(TCPSession &session, std::string &argument)
 		case GameCommand::ITEM_INFO:	session.add_msg_to_buffer(getTCP_OK_operation(helpInfoItemCommand));	break;
 		case GameCommand::HELP:			session.add_msg_to_buffer(getTCP_OK_operation(helpHelpCommand));		break;
 		case GameCommand::QUIT:			session.add_msg_to_buffer(getTCP_OK_operation(helpQuitCommand));		break;
+		// gui commands
+		case GameCommand::SHOWMYMONEYPLS:	break;
 	}
 	return;
 }
@@ -972,6 +977,13 @@ void	CommandHandler::commandHelpCombat(TCPSession &session, std::string &argumen
 		case CombatCommand::HELP:	session.add_msg_to_buffer(getTCP_OK_operation(helpHelpCommand));			break;
 	}
 	return;
+}
+
+
+void	CommandHandler::commandGUIShowMoney(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+
+	session.add_msg_to_buffer(_manager.getPlayerMoneyForGUI(session.getUsername()));
 }
 
 

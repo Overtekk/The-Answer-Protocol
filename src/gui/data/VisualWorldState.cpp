@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/19 09:34:47 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/24 10:13:00 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/01 13:45:24 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,45 +40,41 @@ VisualWorldState::VisualWorldState(
     }
 }
 
-VisualItem*			VisualWorldState::getAddItem(const std::string &id, const Vector2 &creation_pos) {
+VisualItem*			VisualWorldState::getAddItem(const std::string &id) {
     try { return (this->items.at(id).get()); }
     catch(...)
     {
-        this->items.emplace(id, std::make_unique<VisualItem>(id, this->assets, 1.0f));
-        this->items.at(id).get()->setPos(creation_pos);
+        this->items.emplace(id, std::make_unique<VisualItem>(id, this->assets));
 		return (this->items.at(id).get());
     }
 }
 
-VisualItemWeapon*	VisualWorldState::getAddWeapon(const std::string &id, const Vector2 &creation_pos)
+VisualItemWeapon*	VisualWorldState::getAddWeapon(const std::string &id)
 {
 	try { return ((VisualItemWeapon *)this->items.at(id).get()); }
     catch(...)
     {
         this->items.emplace(id, std::make_unique<VisualItemWeapon>(id, this->assets, 1.0f));
-        this->items.at(id).get()->setPos(creation_pos);
 		return ((VisualItemWeapon *)this->items.at(id).get());
     }
 }
 
-VisualItemKey*		VisualWorldState::getAddKey(const std::string &id, const Vector2 &creation_pos)
+VisualItemKey*		VisualWorldState::getAddKey(const std::string &id)
 {
 	try { return ((VisualItemKey *)this->items.at(id).get()); }
     catch(...)
     {
-        this->items.emplace(id, std::make_unique<VisualItemKey>(id, this->assets, 1.0f));
-        this->items.at(id).get()->setPos(creation_pos);
+        this->items.emplace(id, std::make_unique<VisualItemKey>(id, this->assets));
 		return ((VisualItemKey *)this->items.at(id).get());
     }
 }
 
-VisualItemConsumable*	VisualWorldState::getAddConsumable(const std::string &id, const Vector2 &creation_pos)
+VisualItemConsumable*	VisualWorldState::getAddConsumable(const std::string &id)
 {
 	try { return ((VisualItemConsumable *)this->items.at(id).get()); }
     catch(...)
     {
-        this->items.emplace(id, std::make_unique<VisualItemConsumable>(id, this->assets, 1.0f));
-        this->items.at(id).get()->setPos(creation_pos);
+        this->items.emplace(id, std::make_unique<VisualItemConsumable>(id, this->assets));
 		return ((VisualItemConsumable *)this->items.at(id).get());
     }
 }
