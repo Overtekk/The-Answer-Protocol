@@ -6,11 +6,12 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 09:57:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 10:27:36 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <algorithm>
+# include <chrono>
 # include <cstddef>
 # include <optional>
 # include <tuple>
@@ -25,7 +26,8 @@
 # include "core/DialogueManager.hpp"
 
 
-# define CURE_NEEDED 3
+# define CURE_NEEDED 			3
+# define QUESTION_TIME_IN_SEC	15
 
 
 namespace {
@@ -135,6 +137,8 @@ std::optional<ActReturn>	VirovirokunBehavior::actSpecific(Enemy* enemy, CombatCo
 				}
 
 				context.pending_question.reset();
+				context.answer_deadline.reset();
+				return result;
 			}
 		}
 	}
@@ -164,9 +168,11 @@ std::optional<ActReturn>	VirovirokunBehavior::actSpecific(Enemy* enemy, CombatCo
 
 		context.asked_questions.push_back(index);
 		context.pending_question = QUESTIONS[index];
+		context.answer_deadline = std::chrono::steady_clock::now() + + std::chrono::seconds(QUESTION_TIME_IN_SEC);;
 	}
 
 	result.message = format_question(*context.pending_question);
+	result.message += " | Answer with \"act 1/2/3\". You have " + std::to_string(QUESTION_TIME_IN_SEC) + " seconds to answer.";
 	result.next_turn = false;
 	return result;
 }

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 10:31:04 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 15:31:56 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 10:10:22 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,8 @@ struct CombatContext {
 	std::vector<int>		asked_questions;
 	std::string				expected_dodge;
 	int						cure_count = 0;
+
+	std::optional<std::chrono::steady_clock::time_point>	answer_deadline;
 };
 
 

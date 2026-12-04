@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 15:25:05 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 10:25:49 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -577,6 +577,19 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 		// get the combat stats
 		CombatProgress& combat = it->second;
 
+		if (combat.turn == CombatTurn::PLAYER && combat.context.answer_deadline && now >= *combat.context.answer_deadline) {
+			CombatMessage message1;
+			message1.player_name = name;
+			message1.text = "Time is over";
+			result.push_back(message1);
+
+			CombatMessage message2;
+			message2.player_name = name;
+			message2.text = changeCombatWhoTurn(name, CombatTurn::ENTITY);
+			result.push_back(message2);
+			continue;
+		}
+
 		// Nothing to do if it's the player turn or if the delay is not over
 		if (combat.turn != CombatTurn::ENTITY || now < combat.next_action_time)
 			continue;
@@ -988,6 +1001,8 @@ const std::string			GasterManager::changeCombatWhoTurn(const std::string &player
 	if (turn == CombatTurn::ENTITY || turn == CombatTurn::NONE) {
 		it->second.turn = CombatTurn::ENTITY;
 		it->second.next_action_time = std::chrono::steady_clock::now() + COMBAT_CLOCK_DELAY;
+		it->second.context.pending_question.reset();
+		it->second.context.answer_deadline.reset();
 		return "- Turn of " + it->second.entity->getName() + " -";
 	}
 
