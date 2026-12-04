@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 11:30:03 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 11:43:54 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,7 +132,7 @@ InputResult	VirovirokunBehavior::resolveEnemyTurn(Player* player, Entity *entity
 	}
 
 	// dodge failed
-	result.messages.push_back("The syringe pricks you in the chest.");
+	result.messages.push_back("FAILED. The syringe pricks you in the chest.");
 
 	int damage = entity->getAttackValue() * (CURE_NEEDED - context.cure_count) / CURE_NEEDED;
 	damage = std::max(1, damage);

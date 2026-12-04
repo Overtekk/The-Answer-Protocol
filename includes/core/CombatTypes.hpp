@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 10:31:04 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 10:43:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 11:53:16 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,8 @@
 struct ActReturn {
 	std::string	message;
 	bool	next_turn = true;
+
+	std::chrono::milliseconds	extra_delay{0};
 };
 
 

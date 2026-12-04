@@ -6,11 +6,12 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:15:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 10:16:17 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 11:57:41 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <cctype>
+# include <chrono>
 # include <optional>
 # include <vector>
 # include <string>
@@ -20,6 +21,9 @@
 # include "core/CombatTypes.hpp"
 # include "core/DialogueManager.hpp"
 # include "base_class/entities/Enemy.hpp"
+
+
+# define TIME_AFTER_CHECK_IN_SEC	3
 
 
 // ============================================================================
@@ -39,6 +43,7 @@ ActReturn	CombatBehavior::act(Enemy* enemy, CombatContext& context, const std::s
 
 	if (action == "check") {
 		result.message = getCheckStatus(enemy);
+		result.extra_delay = std::chrono::seconds(TIME_AFTER_CHECK_IN_SEC);
 		return result;
 	}
 
@@ -67,13 +72,20 @@ InputResult	CombatBehavior::resolveEnemyTurn(Player*, Entity*, CombatContext&, c
 // ============================================================================
 
 const std::string	CombatBehavior::getCheckStatus(Enemy* enemy) const {
+	std::string result;
+
+	result = enemy->getName() + ": HP: " + std::to_string(enemy->getHealth()) + " | Attack: " + std::to_string(enemy->getAttackValue()) + " | ";
+
 	if (enemy->getCanBeSparedState())
-		return _dialogue_manager.getCanSpareText(enemy->getID());
+		result += _dialogue_manager.getCanSpareText(enemy->getID());
 
 	else if (enemy->getMaxHealth() / 3 > enemy->getHealth())
-		return _dialogue_manager.getLowHPText(enemy->getID());
+		result += _dialogue_manager.getLowHPText(enemy->getID());
 
-	return _dialogue_manager.getCheckDialogue(enemy->getID());
+	else
+		result += _dialogue_manager.getCheckDialogue(enemy->getID());
+
+	return result;
 }
 
 

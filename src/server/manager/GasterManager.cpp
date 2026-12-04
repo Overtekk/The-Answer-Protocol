@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 10:25:49 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:01:38 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -991,7 +991,7 @@ std::vector<std::string>	GasterManager::combatEnemyInput(const std::string &play
 }
 
 
-const std::string			GasterManager::changeCombatWhoTurn(const std::string &player_name, CombatTurn turn) {
+const std::string			GasterManager::changeCombatWhoTurn(const std::string &player_name, CombatTurn turn, std::chrono::milliseconds extra_delay) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
 		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
@@ -1000,7 +1000,7 @@ const std::string			GasterManager::changeCombatWhoTurn(const std::string &player
 
 	if (turn == CombatTurn::ENTITY || turn == CombatTurn::NONE) {
 		it->second.turn = CombatTurn::ENTITY;
-		it->second.next_action_time = std::chrono::steady_clock::now() + COMBAT_CLOCK_DELAY;
+		it->second.next_action_time = std::chrono::steady_clock::now() + COMBAT_CLOCK_DELAY + extra_delay;
 		it->second.context.pending_question.reset();
 		it->second.context.answer_deadline.reset();
 		return "- Turn of " + it->second.entity->getName() + " -";

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 15:18:34 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:01:51 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -170,7 +170,7 @@ class GasterManager {
 		bool						isWaitingInput(const std::string& player_name) const;
 		std::vector<std::string>	combatEnemyInput(const std::string& player_name, const std::string& input);
 		CombatTurn					getCombatWhoTurn(const std::string& player_name);
-		const std::string			changeCombatWhoTurn(const std::string& player_name, CombatTurn turn);
+		const std::string			changeCombatWhoTurn(const std::string& player_name, CombatTurn turn, std::chrono::milliseconds extra_delay = std::chrono::milliseconds(0));
 
 		// --- QUESTS ---
 		const std::string	getPlayerQuests(const std::string& player_name) const;

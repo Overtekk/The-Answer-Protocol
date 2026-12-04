@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:15:27 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:08:10 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,6 +40,33 @@ static std::string translate(const std::string &input){
 	return input.substr(start, end - start + 1);
 }
 
+
+static void	highlight(std::string& text, const std::string& word, const std::string& color) {
+	size_t pos = text.find(word);
+
+	while (pos != std::string::npos) {
+		text.replace(pos, word.size(), color + word + RESET);
+		pos = text.find(word, pos + color.size() + word.size());
+	}
+}
+
+
+static void	color_marked(std::string& text, bool use_color) {
+	size_t start = text.find('~');
+
+	while (start != std::string::npos) {
+		size_t end = text.find('~', start + 1);
+		if (end == std::string::npos)
+			break;
+
+		text.replace(end, 1, use_color ? RESET : "");
+		text.replace(start, 1, use_color ? YEL : "");
+
+		start = text.find('~', start);
+	}
+}
+
+
 // Print a line sent by the server: "[Server]" in blue, "OK" in green, "ERR 000 ERR_CODE" in red, the rest in white.
 // An empty line stays an empty line (without the "[Server]" tag).
 static void print_server_line(const std::string &line) {
@@ -55,10 +82,18 @@ static void print_server_line(const std::string &line) {
 	std::string red = use_color ? RED : "";
 	std::string reset = use_color ? RESET : "";
 
+	// Show server
 	std::cout << blue << "[Server]" << reset << " ";
 
+	std::string text = line;
+	if (use_color) {
+		highlight(text, "LEFT", BRED);
+		highlight(text, "RIGHT", BRED);
+	}
+	color_marked(text, use_color);
+
 	if (line.rfind("OK", 0) == 0 && (line.size() == 2 || line[2] == ' ')) {
-		std::cout << green << "OK" << reset << line.substr(2);
+		std::cout << green << "OK" << reset << text.substr(2);
 	}
 	else if (line.rfind("ERR ", 0) == 0) {
 		// "ERR 404 ROOM_NOT_FOUND : description": only the code part is red
@@ -68,7 +103,7 @@ static void print_server_line(const std::string &line) {
 		std::cout << red << line.substr(0, end) << reset << line.substr(end);
 	}
 	else {
-		std::cout << line;
+		std::cout << text;
 	}
 	std::cout << std::endl;
 }

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 15:52:51 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:03:38 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,10 +58,16 @@ void				CombatManager::finishCombat(Player *player) { player->setCombat(false); 
 const std::string	CombatManager::getCombatStats(Player *player, Entity *entity) const {
 	std::string result = "{ YOU: HP: ";
 
+	std::string name = entity->getName();
+
+	Enemy* enemy = dynamic_cast<Enemy*>(entity);
+	if (enemy && enemy->getCanBeSparedState())
+		name = "~" + name + "~";
+
 	result += std::to_string(player->getHealth());
 	result += "/";
 	result += std::to_string(player->getMaxHealth());
-	result += " | " + entity->getName() + ": HP: ";
+	result += " | " + name + ": HP: ";
 	result += std::to_string(entity->getHealth());
 	result += "/";
 	result += std::to_string(entity->getMaxHealth());

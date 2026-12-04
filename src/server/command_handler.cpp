@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 15:27:59 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:01:59 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -902,7 +902,7 @@ void	CommandHandler::commandCombatAct(TCPSession &session, std::string& argument
 	session.add_msg_to_buffer(getTCP_OK_operation(result.message));
 
 	if (result.next_turn)
-		session.add_msg_to_buffer(getTCP_OK_operation(_manager.changeCombatWhoTurn(session.getUsername(), CombatTurn::ENTITY)));
+		session.add_msg_to_buffer(getTCP_OK_operation(_manager.changeCombatWhoTurn(session.getUsername(), CombatTurn::ENTITY, result.extra_delay)));
 
 	return;
 }
