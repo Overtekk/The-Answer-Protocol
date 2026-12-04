@@ -6,11 +6,13 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/03 15:54:32 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 09:35:55 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <optional>
+# include <algorithm>
+# include <cstddef>
+# include <optional>
 # include <tuple>
 # include <string>
 # include <vector>
@@ -22,6 +24,41 @@
 # include "core/CombatTypes.hpp"
 # include "core/DialogueManager.hpp"
 
+
+namespace {
+	const std::vector<Question> QUESTIONS = {
+		{ "Your computer sneezed. What do you do?", { "Say bless you and run the antivirus", "Pour soup in the USB port", "Sneeze back to assert dominance" }, 1 },
+		{ "Queen offers you free battery acid. You:", { "Chug it", "Politely decline and drink water", "Ask for a bigger straw" }, 2 },
+		{ "A popup says you won 1000000 KROMER. What is it?", { "Your lucky day", "A [[BIG SHOT]] investment", "Definitely a virus" }, 3 },
+		{ "How do you cure a slow Internet?", { "Yell at the router", "Restart the router", "Feed the router some cheese" }, 2 },
+		{ "What is the safest password?", { "A long and unique one", "password123", "QueenIsCool, written on your forehead" }, 1 },
+		{ "A Werewire has cables in its head. First aid?", { "Pull really hard", "Plug in a toaster", "Unplug it gently" }, 3 },
+		{ "Berdly says he has a fever of 9000 IQ. You prescribe:", { "Applause", "Rest, and less talking", "A trophy" }, 2 },
+		{ "An email from a stranger has a file named cure.exe. You:", { "Delete it", "Open it twice to be sure", "Forward it to Noelle" }, 1 },
+		{"You want to open gaster_files.exe. How do you open it?", { "Right know. You want the truth", "In a secure environment", "You disable your antivirus because it won't run with it on" }, 2},
+		{"Your screen turns black. What do you do?", {"Punch the screen", "Ask your screen to turn back", "Make sure the HDMI is still plugged in"}, 3},
+		{"Someone hacked into your account. What do you do?", {"Change the account password, just in case", "Nothing, it's hacked so rip", "Find the hacker and beg it to give back your account"}, 1},
+		{ "Spamton offers you a [[FREE]] kidney. You:", { "Ask for two", "Hang up on that salesman", "Pay with your credit card number" }, 2 },
+		{ "Your mouse stopped moving. What is your first move?", { "Give it some cheese", "Call a veterinarian", "Check its battery or cable" }, 3 },
+		{ "A website asks to accept ALL the cookies. You:", { "Only accept the necessary ones", "Eat your keyboard", "Bring milk" }, 1 },
+		{ "Swatchling serves you a USB stick found on the floor. You:", { "Plug it in immediately", "Do not plug it in", "Lick it to check for viruses" }, 2 },
+		{ "How do you stop a virus from spreading?", { "Send it to all your friends", "Hide it in a folder named NOT_A_VIRUS", "Keep your software up to date" }, 3 },
+		{ "Noelle's laptop is overheating. What do you suggest?", { "Free the air vents", "Put it in the freezer", "Tell it to calm down" }, 1 },
+		{ "Queen wants your search history. You:", { "Print it as a poster", "Say it is private", "Sing it dramatically" }, 2 },
+		{ "A stranger online asks for your password to help you. You:", { "Give it, so polite", "Give only the first half", "Refuse and report them" }, 3 },
+		{ "What does a healthy computer need before a big update?", { "A backup", "A motivational speech", "A nap on the keyboard" }, 1 },
+	};
+
+	// format a question in this style: "Question? 1) ... 2) ... 3) ..."
+	std::string	format_question(const Question& question) {
+		std::string line = question.text;
+
+		for (size_t i = 0; i < question.choices.size(); i++)
+			line += "  " + std::to_string(i + 1) + ") " + question.choices[i];
+
+		return line;
+	}
+}
 
 
 // ============================================================================
@@ -64,9 +101,29 @@ std::vector<std::string>	VirovirokunBehavior::getActionNames() const {
 
 std::optional<ActReturn>	VirovirokunBehavior::actSpecific(Enemy* enemy, CombatContext& context, const std::string& action) {
 	ActReturn result;
-	std::ignore = context;
 	std::ignore = enemy;
-	std::ignore = action;
 
-	return std::nullopt;
+	// not the good action
+	if (action != "cure")
+		return std::nullopt;
+
+	// choose a question only if no questions are choosen
+	if (!context.pending_question.has_value()) {
+		// everything i've been asked
+		if (context.asked_questions.size() >= QUESTIONS.size())
+			context.asked_questions.clear();
+
+		// get a random new index for a new question
+		int index;
+		do {
+			index = _combat_manager.getRandomInt(0, static_cast<int>(QUESTIONS.size()) - 1);
+		} while (std::find(context.asked_questions.begin(), context.asked_questions.end(), index) != context.asked_questions.end());
+
+		context.asked_questions.push_back(index);
+		context.pending_question = QUESTIONS[index];
+	}
+
+	result.message = format_question(*context.pending_question);
+	result.next_turn = false;
+	return result;
 }
