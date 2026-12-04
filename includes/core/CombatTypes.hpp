@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 10:31:04 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 10:10:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 10:43:22 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,8 @@ struct CombatContext {
 	int						cure_count = 0;
 
 	std::optional<std::chrono::steady_clock::time_point>	answer_deadline;
+
+	bool	first_turn = true;
 };
 
 

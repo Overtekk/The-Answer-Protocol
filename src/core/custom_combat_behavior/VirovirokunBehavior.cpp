@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 10:27:36 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 10:50:33 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@
 # include <vector>
 
 # include "core/custom_combat_behavior/VirovirokunBehavior.hpp"
+# include "base_class/entities/Entity.hpp"
 # include "base_class/entities/Enemy.hpp"
 # include "base_class/entities/Player.hpp"
 # include "core/CombatManager.hpp"
@@ -26,8 +27,13 @@
 # include "core/DialogueManager.hpp"
 
 
-# define CURE_NEEDED 			3
-# define QUESTION_TIME_IN_SEC	15
+# define CURE_NEEDED 					3
+# define QUESTION_TIME_IN_SEC			15
+# define FIRST_TIME_DODGE_TIME_IN_SEC	7
+# define DODGE_TIME_IN_SEC				5
+
+# define DODGE_RIGHT	"dodge right"
+# define DODGE_LEFT		"dodge left"
 
 
 namespace {
@@ -86,22 +92,53 @@ VirovirokunBehavior::VirovirokunBehavior(DialogueManager& dialogue_manager, Comb
 // =====================         PUBLIC      ==================================
 // ============================================================================
 EnemyTurnResult	VirovirokunBehavior::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
-	std::ignore = context;
+	std::ignore = player;
+	std::ignore = entity;
 
 	EnemyTurnResult result;
 
-	result.messages.push_back(_combat_manager.enemyBasicAttack(player, entity));
+	int r_index;
+	r_index = _combat_manager.getRandomInt(0, 1);
+
+	if (r_index == 0) {
+		context.expected_dodge = DODGE_LEFT;
+		result.messages.push_back("A syringe is coming from the LEFT! Type \"dodge left\" or \"dodge right\"!");
+	}
+	else {
+		context.expected_dodge = DODGE_RIGHT;
+		result.messages.push_back("A syringe is coming from the RIGHT! Type \"dodge left\" or \"dodge right\"!");
+	}
+
+	result.waiting_input = true;
+
+	if (context.first_turn) {
+		result.time_limit = std::chrono::seconds(FIRST_TIME_DODGE_TIME_IN_SEC);
+		context.first_turn = false;
+	}
+	result.time_limit = std::chrono::seconds(DODGE_TIME_IN_SEC);
 
 	return result;
 }
 
 
-InputResult	VirovirokunBehavior::resolveEnemyTurn(Player *, Entity *entity, CombatContext &context, const std::optional<std::string> &input) {
-	std::ignore = entity;
-	std::ignore = context;
-	std::ignore = input;
+InputResult	VirovirokunBehavior::resolveEnemyTurn(Player* player, Entity *entity, CombatContext &context, const std::optional<std::string> &input) {
+	InputResult result;
 
-	return InputResult{};
+	// dodge success
+	if (input && *input == context.expected_dodge) {
+		result.messages.push_back("Dodged!");
+		return result;
+	}
+
+	result.messages.push_back("The syringe pricks you in the chest.");
+
+	// dodge failed
+	int damage = entity->getAttackValue() * (CURE_NEEDED - context.cure_count) / CURE_NEEDED;
+	damage = std::max(1, damage);
+
+	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage));
+
+	return result;
 }
 
 
