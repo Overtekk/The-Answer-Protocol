@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 14:22:53 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 14:31:07 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -131,6 +131,7 @@ static void print_server_line(const std::string &line) {
 		highlight(text, "RIGHT", MRED);
 		highlight(text, "dodge right", BRED);
 		highlight(text, "dodge left", BRED);
+		highlight(text, "Answer with \"act 1/2/3\"", RED);
 	}
 	color_marked(text, use_color);
 
