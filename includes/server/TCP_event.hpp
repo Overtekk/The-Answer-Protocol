@@ -45,7 +45,7 @@ class TCPEvent {
 		void		TCP_global_event(TCPSession& session);
 		void		TCP_group_event(TCPSession& session, std::string& group_name);
 
-		std::string	TCP_stats_event(const std::string& zone_name, bool spawn);
+		std::string	TCP_stats_event(const std::string& player_name, const std::string& zone_name, bool spawn);
 
 		void		TCP_spawn_event(const std::string& player_name, const std::string& player_zone, bool spawn);
 		void		TCP_combat_event(TCPSession& session, bool start);

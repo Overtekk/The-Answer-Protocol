@@ -262,12 +262,12 @@ void	CommandHandler::processAdminCommand(const std::string& raw_line) {
 // If a player is disconnected other than with the "QUIT" command, the player need to be properly disconnected (finish the combat, clear the ptr...)
 void	CommandHandler::clearDisconnectedPlayer(TCPSession &session) {
 	const std::string player_name = session.getUsername();
-	const std::string zone = _manager.getPlayerRoom(player_name);
 
 	// If the player already left with "QUIT" (ex: ctrl + c right after), he is already saved: nothing to do.
-	if (!_manager.checkIfUserExist(session.getUsername()))
+	if (player_name.empty() || !_manager.checkIfUserExist(session.getUsername()))
 		return;
 
+	const std::string zone = _manager.getPlayerRoom(player_name);
 	_manager.disconnectPlayer(session.getUsername());
 	_evt_handler.TCP_spawn_event(player_name, zone, false);
 }
@@ -504,11 +504,14 @@ void	CommandHandler::commandQuit(TCPSession& session, std::string& argument) {
 	print_server_log_message(session, LOG_QUIT_REQUEST);
 
 	const std::string player_name = session.getUsername();
-	const std::string zone = _manager.getPlayerRoom(player_name);
 
-	// disconnect the player from the world
-	_manager.disconnectPlayer(player_name);
-	_evt_handler.TCP_spawn_event(player_name, zone, false);
+	if (_manager.checkIfUserExist(player_name)) {
+		const std::string zone = _manager.getPlayerRoom(player_name);
+
+		// disconnect the player from the world
+		_manager.disconnectPlayer(player_name);
+		_evt_handler.TCP_spawn_event(player_name, zone, false);
+	}
 
 	session.setSessionState(SessionState::CLOSING);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_BYE));
@@ -1072,13 +1075,12 @@ void	CommandHandler::commandLoggingUsernameKeep(TCPSession& session, std::string
 		return;
 	 }
 
-	const std::string player_name = session.getUsername();
-	const std::string zone = _manager.getPlayerRoom(player_name);
-
 	session.setUsername(wanted_name);
 	session.setSessionState(SessionState::AUTHENTICATED);
+	
+	const std::string zone = _manager.getPlayerRoom(wanted_name);
 	print_server_log_message(session, LOG_JOINED_GAME);
-	_evt_handler.TCP_spawn_event(player_name, zone, true);
+	_evt_handler.TCP_spawn_event(wanted_name, zone, true);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }

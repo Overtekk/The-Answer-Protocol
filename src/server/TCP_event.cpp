@@ -56,7 +56,7 @@ void TCPEvent::TCP_room_event(TCPSession& session, const std::string& zone_name,
 	else
 		event = EnterRoomEvent(session.getUsername(), zone_name);
 
-	std::string	stats = TCP_stats_event(zone_name, false);
+	std::string	stats = TCP_stats_event(session.getUsername(), zone_name, false);
 
 	// Sends event to every players in the room
 	for (const SessionDetails& other : _sessions_list) {
@@ -91,11 +91,14 @@ void TCPEvent::TCP_room_event(TCPSession& session, const std::string& zone_name,
 // }
 
 // * Handles Stats Event. *
-std::string TCPEvent::TCP_stats_event(const std::string& zone_name, bool spawn) {
+std::string TCPEvent::TCP_stats_event(const std::string& player_name, const std::string& zone_name, bool spawn) {
 	int	count = 0;
 
 	// Counts the players in the same room
 	for (const SessionDetails& other : _sessions_list) {
+		if (other.player_name == player_name)
+			continue;
+
 		if (_manager.getPlayerRoom(other.player_name) == zone_name)
 			count += 1;
 	}
@@ -131,7 +134,7 @@ void TCPEvent::TCP_item_event(TCPSession& session, const std::string& item_name,
 
 // * Handles Spawn Event. *
 void TCPEvent::TCP_spawn_event(const std::string& player_name, const std::string& player_zone, bool spawn) {
-	std::string	stats = TCP_stats_event(player_zone, spawn);
+	std::string	stats = TCP_stats_event(player_name, player_zone, spawn);
 	std::string	event;
 
 	if (spawn == true)
@@ -141,6 +144,9 @@ void TCPEvent::TCP_spawn_event(const std::string& player_name, const std::string
 
 	// Sends event to every players in the room
 	for (const SessionDetails& other : _sessions_list) {
+		if (other.player_name == player_name)
+			continue;
+
 		// Players are not in the same room
 		if (_manager.getPlayerRoom(other.player_name) != player_zone)
 			continue;
