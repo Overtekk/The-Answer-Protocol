@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   GasterManager.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/02 12:02:43 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/04 11:13:43 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -1139,6 +1139,19 @@ int				GasterManager::getTalkLimit(const Player& player, const std::vector<Dialo
 
 	return limit;
 }
+
+
+// ============================================================================
+// ==================     COMMANDS - FOR GUI         ==========================
+// ============================================================================
+const std::string	GasterManager::getPlayerMoneyForGUI(const std::string &player_name) const {
+	const Player* player = getPlayer(player_name);
+	if (!player)
+		return "";
+
+	return std::to_string(player->getMoney());
+}
+
 
 // ============================================================================
 // ==================       OBJECTS MANAGEMENTS      ==========================
