@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   config_messages.h                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/02 12:09:04 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/04 13:50:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -264,11 +264,13 @@ inline std::string	errCantKillPlayer(const std::string& player_name) { return "c
 // === ERRORS - TCP LOGS (same info as the TCP_responses.cpp errors) ===
 # define ERR_LOG_MISSING_USERNAME	"missing username."
 # define ERR_LOG_INVALID_USERNAME	"invalid username (3 to 20 characters)."
-# define ERR_LOG_NAME_IN_USE	"username already used by a connected player."
-# define ERR_LOG_BAD_DIRECTION	"invalid movement direction (not north/south/east/west)."
-# define ERR_LOG_NPC_NOT_FOUND	"requested NPC is not in the room."
+# define ERR_LOG_NAME_IN_USE		"username already used by a connected player."
+# define ERR_LOG_NAME_INVALID_GASTER	"user can't use the name \"gaster\"."
+# define ERR_LOG_NAME_INVALID_SANS		"user can't use the name \"sans\"."
+# define ERR_LOG_BAD_DIRECTION		"invalid movement direction (not north/south/east/west)."
+# define ERR_LOG_NPC_NOT_FOUND		"requested NPC is not in the room."
 # define ERR_LOG_NPC_NO_DIALOGUE	"requested NPC has no dialogue."
-# define ERR_LOG_MISSING_NPC	"missing NPC argument."
+# define ERR_LOG_MISSING_NPC		"missing NPC argument."
 
 // === ERRORS - CLIENT CONNECTION ===
 # define ERR_CONNECTION_FAILED		"Connection have failed. Try to reconnect using the \"connect\" command."

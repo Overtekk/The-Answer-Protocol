@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 12:01:59 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 13:50:15 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -534,16 +534,32 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_USERNAME));
 		return;
 	}
+
 	if (argument.length() < 3 || argument.length() > 20) {
 		print_server_log_warning(session, ERR_LOG_INVALID_USERNAME);
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::INVALID_USERNAME));
 		return;
 	}
+
+	std::string copy_username = argument;
+	lower_the_string(copy_username);
+	if (copy_username == "gaster") {
+		print_server_log_warning(session, ERR_LOG_NAME_INVALID_GASTER);
+		session.add_msg_to_buffer("No. You Can'T");
+		return;
+	}
+	if (copy_username == "sans") {
+		print_server_log_warning(session, ERR_LOG_NAME_INVALID_SANS);
+		session.add_msg_to_buffer("Well... Someone already took that name.");
+		return;
+	}
+
 	if (_manager.checkIfUserExist(argument)) {
 		print_server_log_warning(session, ERR_LOG_NAME_IN_USE);
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NAME_IN_USE));
 		return;
 	}
+
 	if (_manager.checkIfPlayerExist(argument)) {
 		print_server_log_message(session, logUsernameAlreadyExist(argument));
 		session.add_msg_to_buffer(userAlreadyExist(argument));
