@@ -261,10 +261,15 @@ void	CommandHandler::processAdminCommand(const std::string& raw_line) {
 
 // If a player is disconnected other than with the "QUIT" command, the player need to be properly disconnected (finish the combat, clear the ptr...)
 void	CommandHandler::clearDisconnectedPlayer(TCPSession &session) {
+	const std::string player_name = session.getUsername();
+
 	// If the player already left with "QUIT" (ex: ctrl + c right after), he is already saved: nothing to do.
-	if (!_manager.checkIfUserExist(session.getUsername()))
+	if (player_name.empty() || !_manager.checkIfUserExist(session.getUsername()))
 		return;
+
+	const std::string zone = _manager.getPlayerRoom(player_name);
 	_manager.disconnectPlayer(session.getUsername());
+	_evt_handler.TCP_spawn_event(player_name, zone, false);
 }
 
 
@@ -511,8 +516,15 @@ void	CommandHandler::commandQuit(TCPSession& session, std::string& argument) {
 	std::ignore = argument;
 	print_server_log_message(session, LOG_QUIT_REQUEST);
 
-	// disconnect the player from the world
-	_manager.disconnectPlayer(session.getUsername());
+	const std::string player_name = session.getUsername();
+
+	if (_manager.checkIfUserExist(player_name)) {
+		const std::string zone = _manager.getPlayerRoom(player_name);
+
+		// disconnect the player from the world
+		_manager.disconnectPlayer(player_name);
+		_evt_handler.TCP_spawn_event(player_name, zone, false);
+	}
 
 	session.setSessionState(SessionState::CLOSING);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_BYE));
@@ -556,8 +568,11 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 	session.setSessionState(SessionState::AUTHENTICATED);
 	_manager.createPlayer(argument);;
 
+	const std::string player_name = session.getUsername();
+	const std::string zone = _manager.getPlayerRoom(player_name);
+
 	print_server_log_message(session, LOG_JOINED_GAME);
-	_evt_handler.TCP_spawn_event(session);
+	_evt_handler.TCP_spawn_event(player_name, zone, true);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }
@@ -783,6 +798,7 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 	ReturnState command_state = _manager.isEnemyType(session.getUsername(), argument);
 	if (command_state == ReturnState::VALID) {
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.initCombat(session.getUsername())));
+		_evt_handler.TCP_combat_event(session, true);
 		commandCombatStatus(session, argument);
 		session.setSubSessionState(SubSessionState::IN_COMBAT);
 	}
@@ -1083,7 +1099,10 @@ void	CommandHandler::commandLoggingUsernameKeep(TCPSession& session, std::string
 
 	session.setUsername(wanted_name);
 	session.setSessionState(SessionState::AUTHENTICATED);
+	
+	const std::string zone = _manager.getPlayerRoom(wanted_name);
 	print_server_log_message(session, LOG_JOINED_GAME);
+	_evt_handler.TCP_spawn_event(wanted_name, zone, true);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }
@@ -1152,11 +1171,13 @@ bool	CommandHandler::manageCombatTurn(TCPSession& session) {
 void	CommandHandler::manageCombatResult(TCPSession &session, CombatStatus& result, std::string& argument, const std::string& rewards) {
 	if (result == CombatStatus::PLAYER_LOSE) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_COMBAT_LOSE));
+		_evt_handler.TCP_death_event(session);
 		session.setSubSessionState(SubSessionState::MOVING);
 		return;
 	}
 	else if (result == CombatStatus::ENTITY_LOSE) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_COMBAT_WON));
+		_evt_handler.TCP_combat_event(session, false);
 
 		if (!rewards.empty())
 			session.add_msg_to_buffer(getTCP_OK_operation(rewards));
@@ -1172,6 +1193,7 @@ void	CommandHandler::manageCombatResult(TCPSession &session, CombatStatus& resul
 
 void	CommandHandler::manageCombatFinish(TCPSession &session) {
 	_manager.finishCombat(session.getUsername());
+	_evt_handler.TCP_combat_event(session, false);
 	session.setSubSessionState(SubSessionState::MOVING);
 }
 
