@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 11:12:05 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:01:51 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,10 +22,11 @@
 # include "config/Enums.hpp"
 # include "config/WorldConfig.hpp"
 # include "config/WorldState.hpp"
+# include "core/CombatTypes.hpp"
 # include "core/QuestManager.hpp"
 # include "core/DialogueManager.hpp"
-# include "core/CombatManager.hpp"
 # include "core/ShopManager.hpp"
+# include "core/CombatManager.hpp"
 
 
 // Dialogue
@@ -38,7 +39,7 @@ struct TalkResult {
 	bool		has_more = false;
 };
 
-// Combat
+// Combat logic
 enum class CombatTurn {PLAYER, ENTITY, NONE};
 inline constexpr std::chrono::milliseconds	COMBAT_CLOCK_DELAY{1000};
 
@@ -49,13 +50,20 @@ struct CombatMessage {
 	bool		combat_over = false;
 };
 
+// Progress of a combat between player and enemy
 struct CombatProgress {
-	Player*		player;
-	Entity*		entity;
-	CombatTurn	turn = CombatTurn::PLAYER;
+	Player*			player;
+	Entity*			entity;
+	CombatTurn		turn = CombatTurn::PLAYER;
+	// context and status
+	CombatContext							context;
 	std::chrono::steady_clock::time_point	next_action_time;
 	std::queue<std::string>					messages;			// messages waiting to be sent, one per delay
 	CombatStatus							end_status = CombatStatus::NOTHING;	// result of the enemy action
+	// input waiting
+	bool									waiting_input = false;
+	std::chrono::milliseconds				input_time_limit{0};
+	std::chrono::steady_clock::time_point	deadline;
 };
 
 
@@ -85,7 +93,6 @@ class GasterManager {
 		Item*					createItem(const std::string& item_id);
 		Item*					createStartingWeapon(std::string& player_name);
 
-		// --- DELETE OBJECTS ---
 		void	deleteEntity(Entity* entity);
 
 		void	respawnPlayer(Player* player);
@@ -101,6 +108,9 @@ class GasterManager {
 		// --- DIALOGUES ---
 		bool	isConditionMet(const Player& player, const DialogueStage& stage) const;
 		int		getTalkLimit(const Player& player, const std::vector<DialogueStage>& stages) const;
+
+		// --- COMBATS ----
+		void	closeEnemyTurn(CombatProgress& combat);
 
 	public :
 		// --- CONSTRUCTOR ---
@@ -145,20 +155,22 @@ class GasterManager {
 		// --- COMBAT MANAGEMENT ---
 		std::vector<CombatMessage>	updateCombats();
 
-		ReturnState			isEnemyType(const std::string& player_name, const std::string& entity_id);
-		const std::string	initCombat(const std::string& player_name);
-		const std::string	getCombatStatus(const std::string& player_name);
-		const std::string	getConsumableItemsList(const std::string& player_name);
-		const std::string	useConsumableItem(const std::string& player_name, const std::string& item_name);
-		const std::string	combatPlayerAttack(const std::string& player_name);
-		const std::string	combatEnemyAttack(const std::string& player_name);
-		CombatStatus		checkCombatStatus(const std::string& player_name, std::string& rewards_msg);
-		bool				tryFlee(const std::string& player_name);
-		bool				trySpare(const std::string& player_name, std::string& rewards_msg);
-		void				finishCombat(const std::string& player_name);
-		ActReturn			combatAct(const std::string &player_name, const std::string& action);
-		CombatTurn			getCombatWhoTurn(const std::string& player_name);
-		const std::string	changeCombatWhoTurn(const std::string& player_name, CombatTurn turn);
+		ReturnState					isEnemyType(const std::string& player_name, const std::string& entity_id);
+		const std::string			initCombat(const std::string& player_name);
+		const std::string			getCombatStatus(const std::string& player_name);
+		const std::string			getConsumableItemsList(const std::string& player_name);
+		const std::string			useConsumableItem(const std::string& player_name, const std::string& item_name);
+		const std::string			combatPlayerAttack(const std::string& player_name);
+		const std::string			combatEnemyAttack(const std::string& player_name);
+		CombatStatus				checkCombatStatus(const std::string& player_name, std::string& rewards_msg);
+		bool						tryFlee(const std::string& player_name);
+		bool						trySpare(const std::string& player_name, std::string& rewards_msg);
+		void						finishCombat(const std::string& player_name);
+		ActReturn					combatAct(const std::string &player_name, const std::string& action);
+		bool						isWaitingInput(const std::string& player_name) const;
+		std::vector<std::string>	combatEnemyInput(const std::string& player_name, const std::string& input);
+		CombatTurn					getCombatWhoTurn(const std::string& player_name);
+		const std::string			changeCombatWhoTurn(const std::string& player_name, CombatTurn turn, std::chrono::milliseconds extra_delay = std::chrono::milliseconds(0));
 
 		// --- QUESTS ---
 		const std::string	getPlayerQuests(const std::string& player_name) const;

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 11:16:46 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:01:59 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 # include <cctype>
 # include <tuple>
 
-# include "core/CombatManager.hpp"
 # include "server/CommandHandler.hpp"
 # include "server/TCPSession.hpp"
 # include "server/TCP_event.hpp"
@@ -381,6 +380,17 @@ void	CommandHandler::handleCombatCommand(TCPSession &session, const std::string 
 	// Clear the line received
 	std::string raw_command = clean_line(raw_line);
 	print_server_log_message(session, logCommandEntered(raw_command));
+
+	// if the player need to input something during a battle
+	if (_manager.isWaitingInput(session.getUsername())) {
+		lower_the_string(raw_command);
+
+		// send his input
+		for (const std::string& msg : _manager.combatEnemyInput(session.getUsername(), raw_command))
+			session.add_msg_to_buffer(getTCP_OK_operation(msg));
+
+		return;
+	}
 
 	// Get the command and the arguments
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -897,7 +907,7 @@ void	CommandHandler::commandCombatAct(TCPSession &session, std::string& argument
 	session.add_msg_to_buffer(getTCP_OK_operation(result.message));
 
 	if (result.next_turn)
-		session.add_msg_to_buffer(getTCP_OK_operation(_manager.changeCombatWhoTurn(session.getUsername(), CombatTurn::ENTITY)));
+		session.add_msg_to_buffer(getTCP_OK_operation(_manager.changeCombatWhoTurn(session.getUsername(), CombatTurn::ENTITY, result.extra_delay)));
 
 	return;
 }
