@@ -79,8 +79,8 @@ inline std::string	StatsPlayersEvent(const std::string& player_count) { return N
 inline std::string	TakeItemEvent(const std::string& player_name, const std::string& item_name) { return NAME_EVENT "TAKE ITEM: player " + player_name + " took item " + item_name + "\n" ;}
 inline std::string	DropItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "DROP ITEM: player " + player_name + " dropped item " + item_name + " (" + item_type + ")\n" ;}
 
-inline std::string	StartFightEvent(const std::string& player_name, const std::string& npc_name) { return NAME_EVENT "START COMBAT: player " + player_name + " started a fight with " + npc_name + "\n" ;}
-inline std::string	EndFightEvent(const std::string& player_name, const std::string& npc_name) { return NAME_EVENT "FINISH COMBAT: player " + player_name + " finished fighting " + npc_name + "\n" ;}
+inline std::string	StartFightEvent(const std::string& player_name) { return NAME_EVENT "START COMBAT: player " + player_name + " started a fight\n" ;}
+inline std::string	EndFightEvent(const std::string& player_name) { return NAME_EVENT "FINISH COMBAT: player " + player_name + " finished fighting\n" ;}
 inline std::string	DeathEvent(const std::string& player_name) { return NAME_EVENT "DEATH: player " + player_name + " died in combat\n" ;}
 
 

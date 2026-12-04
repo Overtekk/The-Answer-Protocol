@@ -47,9 +47,10 @@ class TCPEvent {
 
 		std::string	TCP_stats_event(const std::string& zone_name, bool spawn);
 
-		// Bonus Events
 		void		TCP_spawn_event(const std::string& player_name, const std::string& player_zone, bool spawn);
+		void		TCP_combat_event(TCPSession& session, bool start);
+		void		TCP_death_event(TCPSession& session);
+		
 		void		TCP_item_event(TCPSession& session, const std::string& item_name, std::string item_type, bool take);
-
 		std::string	getItemType(TCPSession& session, const std::string& item_name);
 };

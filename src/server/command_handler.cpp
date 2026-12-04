@@ -782,6 +782,7 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 	ReturnState command_state = _manager.isEnemyType(session.getUsername(), argument);
 	if (command_state == ReturnState::VALID) {
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.initCombat(session.getUsername())));
+		_evt_handler.TCP_combat_event(session, true);
 		commandCombatStatus(session, argument);
 		session.setSubSessionState(SubSessionState::IN_COMBAT);
 	}
@@ -1146,11 +1147,13 @@ bool	CommandHandler::manageCombatTurn(TCPSession& session) {
 void	CommandHandler::manageCombatResult(TCPSession &session, CombatStatus& result, std::string& argument, const std::string& rewards) {
 	if (result == CombatStatus::PLAYER_LOSE) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_COMBAT_LOSE));
+		_evt_handler.TCP_death_event(session);
 		session.setSubSessionState(SubSessionState::MOVING);
 		return;
 	}
 	else if (result == CombatStatus::ENTITY_LOSE) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_COMBAT_WON));
+		_evt_handler.TCP_combat_event(session, false);
 
 		if (!rewards.empty())
 			session.add_msg_to_buffer(getTCP_OK_operation(rewards));
@@ -1166,6 +1169,7 @@ void	CommandHandler::manageCombatResult(TCPSession &session, CombatStatus& resul
 
 void	CommandHandler::manageCombatFinish(TCPSession &session) {
 	_manager.finishCombat(session.getUsername());
+	_evt_handler.TCP_combat_event(session, false);
 	session.setSubSessionState(SubSessionState::MOVING);
 }
 

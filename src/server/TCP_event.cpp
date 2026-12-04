@@ -106,7 +106,6 @@ std::string TCPEvent::TCP_stats_event(const std::string& zone_name, bool spawn) 
 	return StatsPlayersEvent(std::to_string(count));
 }
 
-// === BONUS EVENTS ===
 // * Handles Item Events *
 void TCPEvent::TCP_item_event(TCPSession& session, const std::string& item_name, std::string item_type, bool take) {
 	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
@@ -151,6 +150,46 @@ void TCPEvent::TCP_spawn_event(const std::string& player_name, const std::string
 			other.player_session->add_msg_to_buffer(event);
 
 		other.player_session->add_msg_to_buffer(stats);
+	}
+}
+
+// * Handles Combat Events. *
+void TCPEvent::TCP_combat_event(TCPSession& session, bool start) {
+	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
+	std::string	event;
+
+	// Retrieve the event
+	if (start == true)
+		event = StartFightEvent(session.getUsername());
+	else
+		event = EndFightEvent(session.getUsername());
+
+	// Sends event to every players in the room
+	for (const SessionDetails& other : _sessions_list) {
+		// Players are not in the same room
+		if (_manager.getPlayerRoom(other.player_name) != zone_name)
+			continue;
+
+		// To avoid notifying session moving
+		if (other.player_session != &session)
+			other.player_session->add_msg_to_buffer(event);
+	}
+}
+
+// * Handles Death Event. *
+void TCPEvent::TCP_death_event(TCPSession& session) {
+	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
+	std::string	event = DeathEvent(session.getUsername());
+
+	// Sends event to every players in the room
+	for (const SessionDetails& other : _sessions_list) {
+		// Players are not in the same room
+		if (_manager.getPlayerRoom(other.player_name) != zone_name)
+			continue;
+
+		// To avoid notifying session moving
+		if (other.player_session != &session)
+			other.player_session->add_msg_to_buffer(event);
 	}
 }
 
