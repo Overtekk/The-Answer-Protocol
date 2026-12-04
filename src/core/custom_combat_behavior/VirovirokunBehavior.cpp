@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 09:35:55 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 09:57:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,9 @@
 # include "core/CombatManager.hpp"
 # include "core/CombatTypes.hpp"
 # include "core/DialogueManager.hpp"
+
+
+# define CURE_NEEDED 3
 
 
 namespace {
@@ -47,6 +50,15 @@ namespace {
 		{ "Queen wants your search history. You:", { "Print it as a poster", "Say it is private", "Sing it dramatically" }, 2 },
 		{ "A stranger online asks for your password to help you. You:", { "Give it, so polite", "Give only the first half", "Refuse and report them" }, 3 },
 		{ "What does a healthy computer need before a big update?", { "A backup", "A motivational speech", "A nap on the keyboard" }, 1 },
+	};
+
+	const std::vector<std::string> FAILED_MSG = {
+		{"Virovirokun sneezes on your keyboard"},
+		{"Virovirokun didn't seems fine"},
+		{"Virovirokun put a interrogation mark in his eyes"},
+		{"Virovirokun wants to call a better antivirus"},
+		{"Virovirokun feels wrong"},
+		{"Virovirokun dit not make it"}
 	};
 
 	// format a question in this style: "Question? 1) ... 2) ... 3) ..."
@@ -101,11 +113,42 @@ std::vector<std::string>	VirovirokunBehavior::getActionNames() const {
 
 std::optional<ActReturn>	VirovirokunBehavior::actSpecific(Enemy* enemy, CombatContext& context, const std::string& action) {
 	ActReturn result;
-	std::ignore = enemy;
+
+	// player have choosen a answer to a question (act 1 ... act 2 ... act 3)
+	if (context.pending_question.has_value()) {
+		for (size_t i = 0; i < context.pending_question->choices.size(); i++) {
+			if (action == std::to_string(i + 1)) {
+
+				// good answer
+				if (static_cast<int>(i + 1) == context.pending_question->correct) {
+					context.cure_count++;
+					result.message = _dialogue_manager.getLine(enemy->getID(), "act_" + std::to_string(context.cure_count)).value_or("Virovirokun looks better.");
+
+					if (context.cure_count >= CURE_NEEDED)
+						enemy->setCanBeSparedState(true);
+				}
+				// wrong answer
+				else {
+					int index;
+					index = _combat_manager.getRandomInt(0, static_cast<int>(FAILED_MSG.size() - 1));
+					result.message = FAILED_MSG[index];
+				}
+
+				context.pending_question.reset();
+			}
+		}
+	}
 
 	// not the good action
 	if (action != "cure")
 		return std::nullopt;
+
+	// enemy can be spared so no need to have a new question
+	if (enemy->getCanBeSparedState()) {
+		result.message = "Virovirokun is already healthy!";
+		result.next_turn = false;
+		return result;
+	}
 
 	// choose a question only if no questions are choosen
 	if (!context.pending_question.has_value()) {
