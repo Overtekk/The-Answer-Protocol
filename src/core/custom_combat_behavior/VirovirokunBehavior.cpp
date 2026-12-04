@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 10:50:33 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 11:30:03 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,9 +28,9 @@
 
 
 # define CURE_NEEDED 					3
-# define QUESTION_TIME_IN_SEC			15
-# define FIRST_TIME_DODGE_TIME_IN_SEC	7
-# define DODGE_TIME_IN_SEC				5
+# define QUESTION_TIME_IN_SEC			25
+# define FIRST_TIME_DODGE_TIME_IN_SEC	15
+# define DODGE_TIME_IN_SEC				10
 
 # define DODGE_RIGHT	"dodge right"
 # define DODGE_LEFT		"dodge left"
@@ -115,7 +115,8 @@ EnemyTurnResult	VirovirokunBehavior::enemyTurn(Player* player, Entity* entity, C
 		result.time_limit = std::chrono::seconds(FIRST_TIME_DODGE_TIME_IN_SEC);
 		context.first_turn = false;
 	}
-	result.time_limit = std::chrono::seconds(DODGE_TIME_IN_SEC);
+	else
+		result.time_limit = std::chrono::seconds(DODGE_TIME_IN_SEC);
 
 	return result;
 }
@@ -130,9 +131,9 @@ InputResult	VirovirokunBehavior::resolveEnemyTurn(Player* player, Entity *entity
 		return result;
 	}
 
+	// dodge failed
 	result.messages.push_back("The syringe pricks you in the chest.");
 
-	// dodge failed
 	int damage = entity->getAttackValue() * (CURE_NEEDED - context.cure_count) / CURE_NEEDED;
 	damage = std::max(1, damage);
 
