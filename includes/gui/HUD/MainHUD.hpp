@@ -6,26 +6,27 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 11:36:29 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/03 16:16:37 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/04 11:58:00 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
 
 # include "raylib.h"
-// # include "gui/HUD/submenu/SubmenuInterface.hpp"
+# include "gui/HUD/submenu/SubmenuInterface.hpp"
 # include "gui/connection/ServerLink.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "gui/entities/User.hpp"
 # include "config/LoadedAssets.hpp"
+# include <memory>
 # include <vector>
 
 struct Submenu_struct {
-	Rectangle			src_text;
-	// SubmenuInterface	*submenu;
-	Rectangle			_icon;
-	Rectangle			_highlight_icon;
-	Rectangle			_selected_icon;
+	Rectangle							src_text;
+	std::unique_ptr<SubmenuInterface>	submenu;
+	Rectangle							_icon;
+	Rectangle							_highlight_icon;
+	Rectangle							_selected_icon;
 };
 
 class MainHUD {
@@ -44,20 +45,23 @@ class MainHUD {
 
 		// Icons constant
 		float						_scale;
-		Rectangle					_dest_text;
+		Rectangle					_dest_text; // Text displayed when choosing the submenu (ITEM, EQUIP...)
 		Rectangle					_dest_icon;
-		float   					_icons_width;
-		float   					_icons_offset;
-		float						_text_offset = 10;
+		float   					_icons_width; // width of all icons
+		float   					_icons_offset; // offset betwen each icons
+		float						_text_offset = 10; // offset betwen the start of the text and the edge of the window
 
 		// Submenu
 		std::vector<Submenu_struct>	_SUBMENU;
 		int							_index = 0;
+		bool						_selected = false;
 
 		// Methods
 
+		// Draw top menu with its icons and draw user money
 		void	_drawSubmenuList();
 
+		// Increase or decrease the _SUBEMNU index according to user inputs
 		void	_updateIndex();
     public:
 
@@ -70,10 +74,13 @@ class MainHUD {
 
 		~MainHUD() = default;
 
+		// Return if the menu system is enable
 		bool	isEnable() const;
 
+		// Update the menu, its state (enable or not)
 		void	update();
 
+		// Draw menu and submenu 
 		void	drawMainHUD();
 
 		void	shutUp() { std::ignore = _data; std::ignore = _link; std::ignore = _assets; std::ignore = _user; }

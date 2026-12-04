@@ -6,15 +6,18 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 11:37:33 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/03 16:49:27 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/04 13:52:35 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <cstddef>
+# include <memory>
 # include "raylib.h"
 # include "gui/connection/ServerLink.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "config/LoadedAssets.hpp"
 # include "gui/HUD/MainHUD.hpp"
+# include "gui/HUD/submenu/ItemSubmenu.hpp"
 
 MainHUD::MainHUD(
     VisualWorldState &data,
@@ -29,32 +32,67 @@ MainHUD::MainHUD(
     _scale(scale)
     
 {
-    _SUBMENU = {
-        Submenu_struct{
+    // _SUBMENU = {
+    //     Submenu_struct{
+    //         Rectangle{117, 22, 35, 18}, 
+    //         std::make_unique<ItemSubmenu>(_data, _link, _assets),
+    //         Rectangle{80, 19, 33, 24},
+    //         Rectangle{43, 19, 33, 24},
+    //         Rectangle{6, 19, 33, 24}
+    //     },
+    //     Submenu_struct{
+    //         Rectangle{117, 47, 35, 18},
+    //         std::make_unique<ItemSubmenu>(_data, _link, _assets),
+    //         Rectangle{80, 44, 33, 24},
+    //         Rectangle{43, 44, 33, 24},
+    //         Rectangle{6, 44, 33, 24}
+    //     },
+    //     Submenu_struct{
+    //         Rectangle{117, 72, 35, 18},
+    //         std::make_unique<ItemSubmenu>(_data, _link, _assets),
+    //         Rectangle{80, 69, 33, 24},
+    //         Rectangle{43, 69, 33, 24},
+    //         Rectangle{6, 69, 33, 24}
+    //     },
+    //     Submenu_struct{
+    //         Rectangle{117, 97, 35, 18},
+    //         std::make_unique<ItemSubmenu>(_data, _link, _assets),
+    //         Rectangle{80, 94, 33, 24},
+    //         Rectangle{43, 94, 33, 24},
+    //         Rectangle{6, 94, 33, 24}
+    //     }
+    // };
+
+    _SUBMENU.clear();
+
+    _SUBMENU.emplace_back(Submenu_struct{
             Rectangle{117, 22, 35, 18}, 
+            std::make_unique<ItemSubmenu>(_data, _link, _assets),
             Rectangle{80, 19, 33, 24},
-            Rectangle{43, 19, 33, 24},
-            Rectangle{6, 19, 33, 24}
-        },
-        Submenu_struct{
-            Rectangle{117, 47, 35, 18}, 
+            Rectangle{6, 19, 33, 24},
+            Rectangle{43, 19, 33, 24}
+        });
+    _SUBMENU.emplace_back(Submenu_struct{
+            Rectangle{117, 47, 35, 18},
+            std::make_unique<ItemSubmenu>(_data, _link, _assets),
             Rectangle{80, 44, 33, 24},
-            Rectangle{43, 44, 33, 24},
-            Rectangle{6, 44, 33, 24}
-        },
-        Submenu_struct{
-            Rectangle{117, 72, 35, 18}, 
+            Rectangle{6, 44, 33, 24},
+            Rectangle{43, 44, 33, 24}
+        });
+    _SUBMENU.emplace_back(Submenu_struct{
+            Rectangle{117, 72, 35, 18},
+            std::make_unique<ItemSubmenu>(_data, _link, _assets),
             Rectangle{80, 69, 33, 24},
-            Rectangle{43, 69, 33, 24},
-            Rectangle{6, 69, 33, 24}
-        },
-        Submenu_struct{
-            Rectangle{117, 97, 35, 18}, 
+            Rectangle{6, 69, 33, 24},
+            Rectangle{43, 69, 33, 24}
+        });
+    _SUBMENU.emplace_back(Submenu_struct{
+            Rectangle{117, 97, 35, 18},
+            std::make_unique<ItemSubmenu>(_data, _link, _assets),
             Rectangle{80, 94, 33, 24},
-            Rectangle{43, 94, 33, 24},
-            Rectangle{6, 94, 33, 24}
-        }
-    };
+            Rectangle{6, 94, 33, 24},
+            Rectangle{43, 94, 33, 24}
+        });
 
     _dest_text = {
         10.0f, 
@@ -88,18 +126,26 @@ void	MainHUD::_updateIndex() {
 }
 
 void	MainHUD::update() {
-    if (IsKeyReleased(_ENABLE_KEY) == true) {
+    if (IsKeyReleased(_ENABLE_KEY) == true and _selected == false) {
         _enable = not _enable;
         if (_enable == false) { _index = 0; } // reset the index when menu is closed
     }
     
     if (_enable == true) {
-        _updateIndex();
+        if (IsKeyReleased(KEY_ENTER) == true) { _selected = true; }
+        else if (IsKeyReleased(_ENABLE_KEY) == true) { _selected = false; }
+
+        // if selected is true, update the submenu insted of the top menu
+        if (_selected == true) {
+            _SUBMENU[_index].submenu->updateSubmodul(); 
+        }
+        else {
+            _updateIndex();
+        }
     }
 }
 
 void    MainHUD::_drawSubmenuList() {
-    int         i = 0;
     Rectangle   *icon_src;
     DrawRectangleRec(_background, BLACK);
 
@@ -110,18 +156,20 @@ void    MainHUD::_drawSubmenuList() {
         18.0f * _scale
     };
 
-    DrawTexturePro(_assets.sprites.at("HUD"), {117.0f, 22.0f, 35.0f, 18.0f}, _dest_text, {0.0f, 0.0f}, 0.0f, WHITE);
+    DrawTexturePro(_assets.sprites.at("HUD"), _SUBMENU.at(_index).src_text, _dest_text, {0.0f, 0.0f}, 0.0f, WHITE);
     DrawTexturePro(_assets.sprites.at("HUD"), {117.0f, 22.0f, 35.0f, 18.0f}, tmp, {0.0f, 0.0f}, 0.0f, WHITE);
 
     _dest_icon.x = (_icons_offset / 2) + _dest_text.width + 10;
-    for (auto &submenu : _SUBMENU) {
-        if (i == _index) { icon_src = &submenu._highlight_icon; }
-        else {icon_src = &submenu._icon; }
 
-        DrawTexturePro(_assets.sprites.at("HUD"), *icon_src, _dest_icon, {0.0f, 0.0f}, 0.0f, WHITE);
+    for (size_t i = 0; i < _SUBMENU.size(); i++) {
+        if (i == size_t(_index)) {
+            if (_selected == true) { icon_src = &_SUBMENU[i]._selected_icon; }
+            else { icon_src = &_SUBMENU[i]._highlight_icon; }
+        }
+        else { icon_src = &_SUBMENU[i]._icon; }
 
+        DrawTexturePro(_assets.sprites.at("HUD") , *icon_src, _dest_icon, {0.0f, 0.0f}, 0.0f, WHITE);
         _dest_icon.x += _icons_offset + _dest_icon.width;
-        i++;
     }
 }
 
@@ -129,5 +177,9 @@ void    MainHUD::_drawSubmenuList() {
 void	MainHUD::drawMainHUD() {
     if (_enable == true) {
         _drawSubmenuList();
+
+        if (_selected == true) {
+            _SUBMENU[_index].submenu->drawSubmenu();
+        }
     }
 }

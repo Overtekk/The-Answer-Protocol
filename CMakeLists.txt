@@ -107,6 +107,8 @@ set(GUI_SOURCES	${GUI_MAIN}	${COMMON_SOURCES}
 	src/gui/HUD/TextBoxs/AutoTextBox.cpp
 	src/gui/HUD/TextBoxs/ItemPickTextBox.cpp
 	src/gui/HUD/MainHUD.cpp
+	src/gui/HUD/submenu/SubmenuInterface.cpp
+	src/gui/HUD/submenu/ItemSubmenu.cpp
 	src/utils/files.cpp
 )
 
