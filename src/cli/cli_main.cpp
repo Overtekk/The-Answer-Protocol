@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 12:08:10 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:16:45 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,7 +60,7 @@ static void	color_marked(std::string& text, bool use_color) {
 			break;
 
 		text.replace(end, 1, use_color ? RESET : "");
-		text.replace(start, 1, use_color ? YEL : "");
+		text.replace(start, 1, use_color ? BYEL : "");
 
 		start = text.find('~', start);
 	}
@@ -87,8 +87,10 @@ static void print_server_line(const std::string &line) {
 
 	std::string text = line;
 	if (use_color) {
-		highlight(text, "LEFT", BRED);
-		highlight(text, "RIGHT", BRED);
+		highlight(text, "LEFT", MRED);
+		highlight(text, "RIGHT", MRED);
+		highlight(text, "dodge right", BRED);
+		highlight(text, "dodge left", BRED);
 	}
 	color_marked(text, use_color);
 
