@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 14:07:32 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 14:22:53 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,9 @@
 
 static const std::vector<std::string>	CLEAR_COMMANDS = {
 	"connect ",
+	"keep",
+	"delete",
+	"change ",
 	"move ",
 	"attack ",
 	"talk ",
@@ -202,6 +205,7 @@ int main(int argc, char** argv) {
 				if (clean_on_ok && !line.empty()) {
 					if (line.rfind("OK", 0) == 0)
 						clear_screen();
+					clean_on_ok = false;
 				}
 
 				print_server_line(line);
