@@ -1,0 +1,29 @@
+{
+    "activeFile": "tiles/spaw_tile.tmx",
+    "expandedProjectPaths": [
+        "."
+    ],
+    "fileStates": {
+        "tiles/Cyber_city.tsx": {
+            "scaleInDock": 1
+        },
+        "tiles/Sidewalk_full.tsx": {
+            "scaleInDock": 1
+        },
+        "tiles/spaw_tile.tmx": {
+            "scale": 1.1547777777777777,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 453.76695852977974,
+                "y": 272.77975560473396
+            }
+        }
+    },
+    "openFiles": [
+        "tiles/spaw_tile.tmx"
+    ],
+    "project": "New_tiles.tiled-project",
+    "recentFiles": [
+        "tiles/spaw_tile.tmx"
+    ]
+}

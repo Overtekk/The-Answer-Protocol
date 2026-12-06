@@ -1,0 +1,82 @@
+{
+    "activeFile": "tiles/spawn.tmx",
+    "expandedProjectPaths": [
+        ".",
+        "tiles",
+        "tsx"
+    ],
+    "fileStates": {
+        "//wsl.localhost/Ubuntu/home/nomin/C++/The-Answer-Protocol/assets/old/old_tiles/Cyber_city.tsx": {
+            "scaleInDock": 1
+        },
+        "//wsl.localhost/Ubuntu/home/nomin/C++/The-Answer-Protocol/assets/old/old_tiles/Sidewalk_full.tsx": {
+            "scaleInDock": 1
+        },
+        "//wsl.localhost/Ubuntu/home/nomin/C++/The-Answer-Protocol/assets/old/old_tiles/spaw_tile.tmx": {
+            "scale": 3,
+            "selectedLayer": 3,
+            "viewCenter": {
+                "x": 357,
+                "y": 116.49999999999999
+            }
+        },
+        "//wsl.localhost/Ubuntu/home/nomin/C++/The-Answer-Protocol/assets/old_tiles/Cyber_city.tsx": {
+            "scaleInDock": 1
+        },
+        "//wsl.localhost/Ubuntu/home/nomin/C++/The-Answer-Protocol/assets/old_tiles/Sidewalk_full.tsx": {
+            "scaleInDock": 1
+        },
+        "//wsl.localhost/Ubuntu/home/nomin/C++/The-Answer-Protocol/assets/old_tiles/spaw_tile.tmx": {
+            "scale": 0.75,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 301.3333333333333,
+                "y": 171.99999999999997
+            }
+        },
+        "tiles/spawn.tmx": {
+            "expandedGroupLayers": [
+                6
+            ],
+            "expandedObjectLayers": [
+                9,
+                7,
+                8
+            ],
+            "scale": 1.5,
+            "selectedLayer": 4,
+            "viewCenter": {
+                "x": 392.6666666666667,
+                "y": 246.99999999999997
+            }
+        },
+        "tsx/cyber_city.tsx": {
+            "scaleInDock": 4,
+            "scaleInEditor": 2
+        }
+    },
+    "last.imagePath": "//wsl.localhost/Ubuntu/home/nomin/C++/The-Answer-Protocol/assets/tiles/raw",
+    "map.height": 25,
+    "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 20,
+    "map.tileWidth": 20,
+    "map.width": 45,
+    "openFiles": [
+        "tiles/spawn.tmx",
+        "tsx/cyber_city.tsx"
+    ],
+    "project": "tiles.tiled-project",
+    "recentFiles": [
+        "tsx/cyber_city.tsx",
+        "tiles/spawn.tmx",
+        "//wsl.localhost/Ubuntu/home/nomin/C++/The-Answer-Protocol/assets/old/old_tiles/spaw_tile.tmx",
+        "//wsl.localhost/Ubuntu/home/nomin/C++/The-Answer-Protocol/assets/old_tiles/spaw_tile.tmx"
+    ],
+    "tileset.lastUsedFormat": "tsx",
+    "tileset.margin": 1,
+    "tileset.spacing": 1,
+    "tileset.tileSize": {
+        "height": 20,
+        "width": 20
+    }
+}
