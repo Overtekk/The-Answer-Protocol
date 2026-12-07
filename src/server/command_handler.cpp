@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:53:20 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 11:13:28 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -355,6 +355,7 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 		case GameCommand::MOVE:			commandMove(session, argument);			break;
 		case GameCommand::TAKE:			commandTake(session, argument);			break;
 		case GameCommand::DROP:			commandDrop(session, argument);			break;
+		case GameCommand::STATUS:		commandStatus(session, argument);		break;
 		case GameCommand::INVENTORY:	commandInventory(session, argument);	break;
 		case GameCommand::QUESTS:		commandQuests(session, argument);		break;
 		case GameCommand::QUEST:		commandQuestInfo(session, argument);	break;
@@ -809,6 +810,13 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 	else
 		sendErrorToUser(session, command_state);
 	return;
+}
+
+
+void	CommandHandler::commandStatus(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+
+	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getPlayerStatus(session.getUsername())));
 }
 
 
