@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 13:50:15 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 10:48:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,27 +94,29 @@ bool	parseHandshakeCommand(const std::string& cmd_str, HandshakeCommand& cmd) {
 
 bool	parseGameCommand(const std::string& cmd_str, GameCommand& cmd) {
 	static const std::unordered_map<std::string, GameCommand> game_map = {
-		{"LOOK",			GameCommand::LOOK},
-		{"MOVE",			GameCommand::MOVE},
-		{"QUIT",			GameCommand::QUIT},
-		{"CHAT",			GameCommand::CHAT},
-		{"WHO",				GameCommand::WHO},
-		{"GROUP_CREATE",	GameCommand::GROUP_CREATE},
-		{"GROUP_INVITE",	GameCommand::GROUP_INVITE},
-		{"GROUP_JOIN",		GameCommand::GROUP_JOIN},
-		{"GROUP_LEAVE",		GameCommand::GROUP_LEAVE},
-		{"TAKE",			GameCommand::TAKE},
-		{"DROP",			GameCommand::DROP},
-		{"INVENTORY",		GameCommand::INVENTORY},
-		{"TALK",			GameCommand::TALK},
-		{"ATTACK",			GameCommand::ATTACK},
-		{"STATUS",			GameCommand::STATUS},
-		{"QUEST",			GameCommand::QUEST},
-		{"QUESTS",			GameCommand::QUESTS},
-		{"EQUIP",			GameCommand::EQUIP},
-		{"SHOWMYMONEYPLS", GameCommand::SHOWMYMONEYPLS},
-		{"ITEM_INFO",		GameCommand::ITEM_INFO},
-		{"HELP",			GameCommand::HELP}
+		{"LOOK",				GameCommand::LOOK},
+		{"MOVE",				GameCommand::MOVE},
+		{"QUIT",				GameCommand::QUIT},
+		{"CHAT GLOBAL",			GameCommand::CHAT_GLOBAL},
+		{"CHAT LOCAL",			GameCommand::CHAT_LOCAL},
+		{"CHAT GROUP",			GameCommand::CHAT_GROUP},
+		{"WHO",					GameCommand::WHO},
+		{"GROUP CREATE",		GameCommand::GROUP_CREATE},
+		{"GROUP INVITE",		GameCommand::GROUP_INVITE},
+		{"GROUP JOIN",			GameCommand::GROUP_JOIN},
+		{"GROUP LEAVE",		GameCommand::GROUP_LEAVE},
+		{"TAKE",				GameCommand::TAKE},
+		{"DROP",				GameCommand::DROP},
+		{"INVENTORY",			GameCommand::INVENTORY},
+		{"TALK",				GameCommand::TALK},
+		{"ATTACK",				GameCommand::ATTACK},
+		{"STATUS",				GameCommand::STATUS},
+		{"QUEST",				GameCommand::QUEST},
+		{"QUESTS",				GameCommand::QUESTS},
+		{"EQUIP",				GameCommand::EQUIP},
+		{"SHOWMYMONEYPLS",		GameCommand::SHOWMYMONEYPLS},
+		{"ITEM_INFO",			GameCommand::ITEM_INFO},
+		{"HELP",				GameCommand::HELP}
 	};
 
 	auto it = game_map.find(cmd_str);
@@ -361,7 +363,9 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 		case GameCommand::ITEM_INFO:	commandItemStat(session, argument);		break;
 		case GameCommand::EQUIP:		commandEquip(session, argument);		break;
 		case GameCommand::HELP:			commandHelpGame(session, argument);		break;
-		case GameCommand::CHAT:			commandChat(session, argument);			break;
+		case GameCommand::CHAT_GLOBAL:	commandChat(session, argument, CHAT_SCOPE::GLOBAL);	break;
+		case GameCommand::CHAT_LOCAL:	commandChat(session, argument, CHAT_SCOPE::LOCAL);	break;
+		case GameCommand::CHAT_GROUP:	commandChat(session, argument, CHAT_SCOPE::GROUP);	break;
 		case GameCommand::GROUP_CREATE:	commandGroupCreate(session, argument);	break;
 		case GameCommand::GROUP_INVITE:	commandGroupInvite(session, argument);	break;
 		case GameCommand::GROUP_JOIN:	commandGroupJoin(session, argument);	break;
@@ -808,8 +812,9 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 }
 
 
-void	CommandHandler::commandChat(TCPSession &session, std::string &argument) {
+void	CommandHandler::commandChat(TCPSession &session, std::string &argument, CHAT_SCOPE scope) {
 	std::ignore = argument;
+	std::ignore = scope;
 	session.add_msg_to_buffer("Not implemented yet.");
 	return;
 }
@@ -862,7 +867,9 @@ void	CommandHandler::commandHelpGame(TCPSession &session, std::string &argument)
 	switch (help_cmd) {
 		case GameCommand::LOOK:			session.add_msg_to_buffer(getTCP_OK_operation(helpLookCommand));		break;
 		case GameCommand::MOVE:			session.add_msg_to_buffer(getTCP_OK_operation(helpMoveCommand));		break;
-		case GameCommand::CHAT:			session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::CHAT_GLOBAL:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::CHAT_GROUP:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::CHAT_LOCAL:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
 		case GameCommand::WHO:			session.add_msg_to_buffer(getTCP_OK_operation(helpWhoCommand));			break;
 		case GameCommand::GROUP_CREATE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupCreateCommand));	break;
 		case GameCommand::GROUP_INVITE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupInviteCommand));	break;
