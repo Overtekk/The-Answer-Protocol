@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:53:37 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 11:43:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,7 @@
 # define SERVER_LISTENING_PORT		"Server listening on port "
 # define CONNEXION_DROPPED			"connection dropped (network error)."
 # define ERR_DISCONNECTED_MSG		"disconnected because of a network error."
+# define SERVER_HELLO				"hello proto=1"
 # define SERVER_ASK_USERNAME		"Use \"connect [USERNAME]\" to launch the game"
 
 inline std::string	userAlreadyExist(const std::string& player_name) {

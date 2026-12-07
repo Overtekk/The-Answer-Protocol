@@ -214,7 +214,7 @@ All the RFC codes are defined with their original number and name. The RFC does 
 | 904 | SYSTEM_ERROR | The server cannot start because of a system error |
 
 ### Connection
-- On a new connection, the server sends `Use "connect [USERNAME]" to launch the game` to the client.
+- On a new connection, the server sends the greeting of the RFC (`OK hello proto=1`), then `Use "connect [USERNAME]" to launch the game` to help a CLI player.
 - Players are saved when they leave. Connecting with a saved username opens an extra step where the player answers `KEEP`, `DELETE` or `CHANGE <username>`, so a progression is never lost or overwritten by accident.
 
 ### Message format
