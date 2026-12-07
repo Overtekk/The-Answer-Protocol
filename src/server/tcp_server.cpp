@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   tcp_server.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 15:22:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/02 12:11:56 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/07 11:43:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -202,6 +202,7 @@ void	TCPServer::handleNewConnection() {
 	TCPSocket client_socket(client_fd);
 	_sessions[client_fd] = std::make_unique<TCPSession>(std::move(client_socket), ip_str, client_port);
 	print_server_log_message(*_sessions[client_fd], logClientConnected(client_fd));
+	_sessions[client_fd]->add_msg_to_buffer(getTCP_OK_operation(SERVER_HELLO));
 	_sessions[client_fd]->add_msg_to_buffer(SERVER_ASK_USERNAME);
 }
 

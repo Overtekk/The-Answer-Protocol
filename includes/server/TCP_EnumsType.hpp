@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 11:06:04 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 10:52:50 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,9 +16,11 @@
 // CONNECTED: connected to the server.
 // AUTHENTICATED: connected to the game (have username).
 // CLOSING: asking to quit.
-enum class SessionState {CONNECTED, LOGGING, AUTHENTICATED, CLOSING};
-enum class SubSessionState {MOVING, IN_COMBAT, IN_SHOP};
-enum class OperationState {SUCCESS, WAITING, DECONNEXION, ERROR, NETWORK_ERROR};
+enum class SessionState { CONNECTED, LOGGING, AUTHENTICATED, CLOSING };
+enum class SubSessionState { MOVING, IN_COMBAT, IN_SHOP };
+enum class OperationState { SUCCESS, WAITING, DECONNEXION, ERROR, NETWORK_ERROR };
+
+enum class CHAT_SCOPE { GLOBAL, LOCAL, GROUP };
 
 // === COMMANDHANDLER ===
 enum class HandshakeCommand {
@@ -31,7 +33,9 @@ enum class GameCommand {
 	LOOK,
 	MOVE,
 	QUIT,
-	CHAT, //todo
+	CHAT_GLOBAL, //todo
+	CHAT_ROOM, // todo
+	CHAT_GROUP, // todo
 	WHO,
 	GROUP_CREATE, //todo
 	GROUP_INVITE, //todo

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 12:01:38 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 11:14:40 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -239,6 +239,18 @@ const std::string	GasterManager::getPlayerRoom(const std::string& player_name) c
 		return "";
 	}
 	return zone_player;
+}
+
+
+const std::string	GasterManager::getPlayerStatus(const std::string &player_name) const {
+	const Player* player = getPlayer(player_name);
+	if (!player)
+		return "";
+
+	std::string result = std::to_string(player->getHealth()) + "/" + std::to_string(player->getMaxHealth()) + " HP | ";
+	result += std::to_string(player->getDefense()) + " defense";
+
+	return result;
 }
 
 
@@ -1009,6 +1021,7 @@ const std::string			GasterManager::changeCombatWhoTurn(const std::string &player
 	it->second.turn = CombatTurn::PLAYER;
 	return "Your turn";
 }
+
 
 // ============================================================================
 // ===================      COMMANDS - SHOP       =============================

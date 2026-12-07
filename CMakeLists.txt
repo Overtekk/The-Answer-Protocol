@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
-project(The_Answer_Protocol VERSION 1.0 LANGUAGES CXX)
+project(The_Answer_Protocol VERSION 1.0 LANGUAGES C CXX)
 
 # Version
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_C_STANDARD 11)
 # Norm
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Binaries on root
@@ -80,6 +81,7 @@ set(CLI_SOURCES	${CLI_MAIN}
 	src/server/tcp_socket.cpp
 	src/server/protocol/TCP_responses.cpp
 	src/utils/print.cpp
+	libraries/linenoise/linenoise.c
 )
 
 set(GUI_SOURCES	${GUI_MAIN}	${COMMON_SOURCES}
@@ -127,6 +129,7 @@ target_link_libraries(tap_server PRIVATE
 
 # 2. Client CLI
 add_executable(tap_cli_client ${CLI_SOURCES})
+target_include_directories(tap_cli_client PRIVATE libraries/linenoise)
 target_link_libraries(tap_cli_client PRIVATE
     project_warnings
 )
