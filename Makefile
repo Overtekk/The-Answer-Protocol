@@ -6,7 +6,7 @@
 #    By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/09/14 10:15:36 by roandrie          #+#    #+#              #
-#    Updated: 2026/12/04 09:39:53 by roandrie         ###   ########.fr        #
+#    Updated: 2026/12/07 09:26:07 by roandrie         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -20,7 +20,7 @@ GUI_CLIENT	=	tap_gui_client
 
 BUILD_DIR = build
 
-SUBMODULE_DIRS	= libraries/raylib libraries/raytmx libraries/hoxml libraries/yaml-cpp libraries/json
+SUBMODULE_DIRS	= libraries/raylib libraries/raytmx libraries/hoxml libraries/yaml-cpp libraries/json libraries/linenoise
 
 # --------------- #
 #      RULES      #
