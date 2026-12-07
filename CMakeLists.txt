@@ -129,6 +129,7 @@ target_link_libraries(tap_server PRIVATE
 
 # 2. Client CLI
 add_executable(tap_cli_client ${CLI_SOURCES})
+target_include_directories(tap_cli_client PRIVATE libraries/linenoise)
 target_link_libraries(tap_cli_client PRIVATE
     project_warnings
 )
