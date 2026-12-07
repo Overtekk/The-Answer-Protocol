@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:48:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 10:53:20 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,7 +98,7 @@ bool	parseGameCommand(const std::string& cmd_str, GameCommand& cmd) {
 		{"MOVE",				GameCommand::MOVE},
 		{"QUIT",				GameCommand::QUIT},
 		{"CHAT GLOBAL",			GameCommand::CHAT_GLOBAL},
-		{"CHAT LOCAL",			GameCommand::CHAT_LOCAL},
+		{"CHAT ROOM",			GameCommand::CHAT_ROOM},
 		{"CHAT GROUP",			GameCommand::CHAT_GROUP},
 		{"WHO",					GameCommand::WHO},
 		{"GROUP CREATE",		GameCommand::GROUP_CREATE},
@@ -364,7 +364,7 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 		case GameCommand::EQUIP:		commandEquip(session, argument);		break;
 		case GameCommand::HELP:			commandHelpGame(session, argument);		break;
 		case GameCommand::CHAT_GLOBAL:	commandChat(session, argument, CHAT_SCOPE::GLOBAL);	break;
-		case GameCommand::CHAT_LOCAL:	commandChat(session, argument, CHAT_SCOPE::LOCAL);	break;
+		case GameCommand::CHAT_ROOM:	commandChat(session, argument, CHAT_SCOPE::LOCAL);	break;
 		case GameCommand::CHAT_GROUP:	commandChat(session, argument, CHAT_SCOPE::GROUP);	break;
 		case GameCommand::GROUP_CREATE:	commandGroupCreate(session, argument);	break;
 		case GameCommand::GROUP_INVITE:	commandGroupInvite(session, argument);	break;
@@ -869,7 +869,7 @@ void	CommandHandler::commandHelpGame(TCPSession &session, std::string &argument)
 		case GameCommand::MOVE:			session.add_msg_to_buffer(getTCP_OK_operation(helpMoveCommand));		break;
 		case GameCommand::CHAT_GLOBAL:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
 		case GameCommand::CHAT_GROUP:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
-		case GameCommand::CHAT_LOCAL:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::CHAT_ROOM:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
 		case GameCommand::WHO:			session.add_msg_to_buffer(getTCP_OK_operation(helpWhoCommand));			break;
 		case GameCommand::GROUP_CREATE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupCreateCommand));	break;
 		case GameCommand::GROUP_INVITE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupInviteCommand));	break;

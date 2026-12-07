@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:46:24 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 10:52:50 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@ enum class GameCommand {
 	MOVE,
 	QUIT,
 	CHAT_GLOBAL, //todo
-	CHAT_LOCAL, // todo
+	CHAT_ROOM, // todo
 	CHAT_GROUP, // todo
 	WHO,
 	GROUP_CREATE, //todo

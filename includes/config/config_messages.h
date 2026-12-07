@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:49:18 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 10:53:37 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -182,7 +182,7 @@ inline std::string	logCombatEnded(const std::string& player_name, const std::str
 # define helpEquipCommand		"EQUIP: equip the requested item if it's a weapon."
 # define helpInfoItemCommand	"INFO_ITEM: give information about the requested item."
 
-# define helpChatCommand		"CHAT {scope}: send a message to the other players. Valid scope GLOBAL (all server) | LOCAL (room) | GROUP"
+# define helpChatCommand		"CHAT {scope}: send a message to the other players. Valid scope GLOBAL | ROOM | GROUP"
 # define helpGroupCreateCommand	"GROUP_CREATE: create a group with the provided name."
 # define helpGroupInviteCommand	"GROUP_INVITE: invite the requested player to your group."
 # define helpGroupJoinCommand	"GROUP_JOIN: join the group based of your last invitation."
