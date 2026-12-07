@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:13:28 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 15:43:20 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -390,6 +390,12 @@ void	CommandHandler::handleCombatCommand(TCPSession &session, const std::string 
 	// Clear the line received
 	std::string raw_command = clean_line(raw_line);
 	print_server_log_message(session, logCommandEntered(raw_command));
+
+	// in a combat mini game
+	if (_manager.isInMinigame(session.getUsername()) && raw_command == SPACE_CMD) {
+		_manager.addMinigamePress(session.getUsername());
+		return;
+	}
 
 	// if the player need to input something during a battle
 	if (_manager.isWaitingInput(session.getUsername())) {
@@ -953,6 +959,10 @@ void	CommandHandler::commandCombatAct(TCPSession &session, std::string& argument
 	ActReturn result = _manager.combatAct(session.getUsername(), argument);
 	session.add_msg_to_buffer(getTCP_OK_operation(result.message));
 
+	// in mini game
+	if (_manager.isInMinigame(session.getUsername()))
+		session.add_msg_to_buffer(getTCP_OK_operation(COMBAT_MINIGAME_START));
+
 	if (result.next_turn)
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.changeCombatWhoTurn(session.getUsername(), CombatTurn::ENTITY, result.extra_delay)));
 
@@ -1130,7 +1140,7 @@ void	CommandHandler::commandLoggingUsernameKeep(TCPSession& session, std::string
 
 	session.setUsername(wanted_name);
 	session.setSessionState(SessionState::AUTHENTICATED);
-	
+
 	const std::string zone = _manager.getPlayerRoom(wanted_name);
 	print_server_log_message(session, LOG_JOINED_GAME);
 	_evt_handler.TCP_spawn_event(wanted_name, zone, true);

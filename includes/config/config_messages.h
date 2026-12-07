@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:43:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 15:01:44 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,6 +51,9 @@
 # define ERR_DISCONNECTED_MSG		"disconnected because of a network error."
 # define SERVER_HELLO				"hello proto=1"
 # define SERVER_ASK_USERNAME		"Use \"connect [USERNAME]\" to launch the game"
+# define COMBAT_MINIGAME_START		"- combat minigame started -"
+# define COMBAT_MINIGAME_END		"- combat minigame ended -"
+# define SPACE_CMD					"SPACE"
 
 inline std::string	userAlreadyExist(const std::string& player_name) {
 	return (

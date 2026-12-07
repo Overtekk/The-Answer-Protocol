@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:15:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 11:57:41 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 15:18:49 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,7 @@ ActReturn	CombatBehavior::act(Enemy* enemy, CombatContext& context, const std::s
 	ActReturn result;
 
 	if (action == "check") {
-		result.message = getCheckStatus(enemy);
+		result.message = getCheckStatus(enemy, context);
 		result.extra_delay = std::chrono::seconds(TIME_AFTER_CHECK_IN_SEC);
 		return result;
 	}
@@ -66,12 +66,16 @@ InputResult	CombatBehavior::resolveEnemyTurn(Player*, Entity*, CombatContext&, c
 	return InputResult{};
 }
 
+std::string	CombatBehavior::resolveMinigame(Enemy*, CombatContext&) {
+	return "";
+}
+
 
 // ============================================================================
 // =====================         PRIVATE      =================================
 // ============================================================================
 
-const std::string	CombatBehavior::getCheckStatus(Enemy* enemy) const {
+const std::string	CombatBehavior::getCheckStatus(Enemy* enemy, const CombatContext&) const {
 	std::string result;
 
 	result = enemy->getName() + ": HP: " + std::to_string(enemy->getHealth()) + " | Attack: " + std::to_string(enemy->getAttackValue()) + " | ";

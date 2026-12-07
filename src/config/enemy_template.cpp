@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 09:41:20 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 10:12:18 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 15:46:59 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
 const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 	static const std::unordered_map<std::string, EnemyTemplate>	enemies_map {
 		// --- VIROVIROKUN ---
-		{ "virovirokun", { EnemyBehavior::VIROVIROKUN, 3, {
+		{ "virovirokun", { EnemyBehavior::VIROVIROKUN, 8, {
 			{ "encounter", "Virovirokun floated in!" },
 			{ "check_default", "The sick virus needs affordable healthcare." },
 			{ "neutral_1", "Virovirokun is sweating suspiciously." },
@@ -46,7 +46,7 @@ const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 			{ "neutral_6", "Smells like wood shavings." },
 			{ "act_1", "Press [(SPACE)] To Trap!!!" },
 			{ "act_result_failed", "Didn't catch anything..." },
-			{ "act_result_won", "Caught the enemy!" },
+			{ "act_result_won", "Maus caught " },
 			{ "low_hp", "Maus's clicking sounds more like splat noises." },
 			{ "can_spare", "Maus is squeaking cheerfully." }
 		} } },

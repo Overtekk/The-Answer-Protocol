@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:43:15 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 15:12:23 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,6 +75,8 @@ static const std::vector<std::string>	SHOP_COMMANDS = {
 
 enum class ClientMode {LOGIN, GAME, COMBAT, SHOP};
 static ClientMode client_mode = ClientMode::LOGIN;
+
+static bool key_mode = false;
 
 
 static volatile sig_atomic_t cli_quit = 0;
@@ -259,6 +261,11 @@ static void	update_mode(const std::string& line) {
 	else if (line.rfind("OK You've entered - ", 0) == 0)
 		client_mode = ClientMode::SHOP;
 
+	else if (line == "OK " COMBAT_MINIGAME_START)
+		key_mode = true;
+	else if (line == "OK " COMBAT_MINIGAME_END)
+		key_mode = false;
+
 	else if (line == "OK " logLeaveShop)
 		client_mode = ClientMode::GAME;
 }
@@ -345,8 +352,29 @@ int main(int argc, char** argv) {
 				linenoiseShow(&edit_state);
 		}
 
+		// combat mini game (read space)
+		if (interactive && key_mode && (fds[0].revents & POLLIN)) {
+			char c;
+
+			int read_result = read(STDIN_FILENO, &c, 1);
+			// read failed
+			if (read_result <= 0)
+				break;
+			// ctrl + c
+			if (c == 3)
+				break;
+
+			if (c == ' ') {
+				bool send_result = send_line(client_fd, SPACE_CMD);
+				if (!send_result) {
+					connect = false;
+					break;
+				}
+			}
+		}
+
 		// Checks what the client sends
-		if (interactive && (fds[0].revents & POLLIN)){
+		else if (interactive && (fds[0].revents & POLLIN)){
 			// get the line
 			char* read_state = linenoiseEditFeed(&edit_state);
 

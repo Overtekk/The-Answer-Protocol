@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:14:40 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 15:39:06 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -602,6 +602,28 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 			continue;
 		}
 
+		// mini game over
+		if (combat.context.minigame_deadline && now >= combat.context.minigame_deadline) {
+			combat.context.minigame_deadline.reset();
+
+			CombatMessage message;
+			message.text = COMBAT_MINIGAME_END;
+			message.player_name = name;
+			result.push_back(message);
+
+			CombatMessage message2;
+			message2.text = _combat_manager.resolveMinigame(combat.entity, combat.context);
+			message2.player_name = name;
+			result.push_back(message2);
+
+			CombatMessage message3;
+			message3.text = changeCombatWhoTurn(name, CombatTurn::ENTITY);
+			message3.player_name = name;
+			result.push_back(message3);
+
+			continue;
+		}
+
 		// Nothing to do if it's the player turn or if the delay is not over
 		if (combat.turn != CombatTurn::ENTITY || now < combat.next_action_time)
 			continue;
@@ -957,6 +979,28 @@ bool						GasterManager::isWaitingInput(const std::string &player_name) const {
 		return true;
 
 	return false;
+}
+
+
+bool						GasterManager::isInMinigame(const std::string &player_name) const {
+	const auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return false;
+	}
+
+	return it->second.context.minigame_deadline.has_value();
+}
+
+
+void						GasterManager::addMinigamePress(const std::string &player_name) {
+	const auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return;
+	}
+
+	it->second.context.space_pressed++;
 }
 
 
