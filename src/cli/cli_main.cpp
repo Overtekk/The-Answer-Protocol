@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:23:08 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 11:27:37 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,7 +57,6 @@ static const std::vector<std::string>	LOGIN_COMMANDS = {
 static const std::vector<std::string>	GAME_COMMANDS = {
 	"look", "who", "take", "drop", "inventory", "talk", "attack", "status", "quest", "quests", "equip", "item_info",	// game
 	"move", "move north", "move south", "move east", "move west",	// move
-	"items", "buy",	// shop
 	"group", "group create", "group invite", "group join", "group leave",	// group
 	"chat", "chat global", "chat room", "chat group",	// chat
 	"help", "quit"
@@ -66,11 +65,15 @@ static const std::vector<std::string>	GAME_COMMANDS = {
 
 static const std::vector<std::string>	COMBAT_COMMANDS = {
 	"attack", "act", "item", "flee", "spare", "status", "help",
-	"act check", "act cure", "act talk",	// act
-	"dodge left", "dodge right"	// enemy turn
+	"act check" // act
 };
 
-enum class ClientMode {LOGIN, GAME, COMBAT};
+static const std::vector<std::string>	SHOP_COMMANDS = {
+	"items", "item_info", "inventory", "buy",
+	"help", "quit"
+};
+
+enum class ClientMode {LOGIN, GAME, COMBAT, SHOP};
 static ClientMode client_mode = ClientMode::LOGIN;
 
 
@@ -222,6 +225,8 @@ static void	complete_command(const char* buf, linenoiseCompletions* completions)
 		list = &LOGIN_COMMANDS;
 	else if (client_mode == ClientMode::COMBAT)
 		list = &COMBAT_COMMANDS;
+	else if (client_mode == ClientMode::SHOP)
+		list = &SHOP_COMMANDS;
 
 	for (const std::string& command : *list) {
 		// check space (user input and command)
@@ -244,6 +249,13 @@ static void	update_mode(const std::string& line) {
 		client_mode = ClientMode::COMBAT;
 
 	else if (line == "OK " ACT_COMBAT_WON || line == "OK " ACT_COMBAT_LOSE || line == "OK " ACT_SUCCESS_FLEE || line == "OK " ACT_SUCCESS_SPARE)
+		client_mode = ClientMode::GAME;
+
+	// the shop name changes, so only check the beginning of the line
+	else if (line.rfind("OK You've entered - ", 0) == 0)
+		client_mode = ClientMode::SHOP;
+
+	else if (line == "OK " logLeaveShop)
 		client_mode = ClientMode::GAME;
 }
 

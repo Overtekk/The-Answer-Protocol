@@ -223,7 +223,7 @@ inline std::string	actPlayerBlocked(const std::string& entity_name) { return "Yo
 inline std::string	actDefaultActTalk(const std::string& entity_name) { return entity_name + " doesn't want to talk"; }
 
 // === SHOP MESSAGES (sent to the clients) ===
-# define logLeaveShop	"You've leaved the shop."
+# define logLeaveShop	"You've left the shop."
 
 inline std::string	logEnterShop(const std::string& entity_name) { return "You've entered - " + entity_name + "'s shop -"; }
 
