@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:12:46 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 10:26:58 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -172,6 +172,17 @@ static bool send_line(int fd, std::string line){
 }
 
 
+// translate and send one line typed by the user; false if the send failed
+static bool	handle_line(int fd, const std::string& input, bool& quit, bool& clean_on_ok) {
+	std::string line = translate(input);
+	if (line == QUIT_CMD)
+		quit = true;
+
+	clean_on_ok = should_clear(line);
+	return send_line(fd, line);
+}
+
+
 int main(int argc, char** argv) {
 	// Connect the client to the server
 	int	client_fd = connect_client_to_tcp(argc, argv);
@@ -193,8 +204,11 @@ int main(int argc, char** argv) {
 	struct linenoiseState edit_state;
 	char buffer_actual_line[MAX_BUFFER_SIZE];
 
-	int linenoiseresult = linenoiseEditStart(&edit_state, STDIN_FILENO, STDOUT_FILENO, buffer_actual_line, MAX_BUFFER_SIZE, "> ");
-	if (linenoiseresult == -1) {
+	// boolean to check if client is human (terminal with linenoise if so)
+	bool interactive = isatty(STDIN_FILENO);
+	std::string input_buff;
+
+	if (interactive && linenoiseEditStart(&edit_state, STDIN_FILENO, STDOUT_FILENO, buffer_actual_line, MAX_BUFFER_SIZE, "> ") == -1) {
 		print_error("Error initializing linenoise");
 		return 1;
 	}
@@ -209,7 +223,8 @@ int main(int argc, char** argv) {
 			ssize_t socket_response = client_socket.receiveData(tmp, sizeof tmp);
 
 			if (socket_response <= 0){
-				linenoiseHide(&edit_state);
+				if (interactive)
+					linenoiseHide(&edit_state);
 				std::cout << CONNEXION_CLOSED;
 				connect = false;
 				break;
@@ -219,7 +234,8 @@ int main(int argc, char** argv) {
 
 			size_t pos;
 			// hide the current line
-			linenoiseHide(&edit_state);
+			if (interactive)
+				linenoiseHide(&edit_state);
 			while ((pos = buff.find('\n')) != std::string::npos) {
 				std::string line = buff.substr(0, pos);
 				buff.erase(0, pos + 1);
@@ -240,11 +256,12 @@ int main(int argc, char** argv) {
 
 			// empty the line and show the user line
 			std::cout << std::flush;
-			linenoiseShow(&edit_state);
+			if (interactive)
+				linenoiseShow(&edit_state);
 		}
 
 		// Checks what the client sends
-		if (fds[0].revents & POLLIN){
+		if (interactive && (fds[0].revents & POLLIN)){
 			// get the line
 			char* read_state = linenoiseEditFeed(&edit_state);
 
@@ -265,14 +282,7 @@ int main(int argc, char** argv) {
 					linenoiseHistoryAdd(line_copy.c_str());
 
 				// get the command
-				std::string line = translate(line_copy);
-				if (line == QUIT_CMD)
-					quit = true;
-
-				clean_on_ok = should_clear(line);
-
-				// send the line
-				if (!send_line(client_fd, line)){
+				if (!handle_line(client_fd, line_copy, quit, clean_on_ok)){
 					connect = false;
 					break;
 				}
@@ -285,10 +295,40 @@ int main(int argc, char** argv) {
 				}
 			}
 		}
+
+		// read the line without linenoise
+		else if (!interactive && (fds[0].revents & (POLLIN | POLLHUP))){
+			char tmp[MAX_BUFFER_SIZE];
+			ssize_t n = read(STDIN_FILENO, tmp, sizeof tmp);
+
+			// end of the input: ask the server to close, then stop watching stdin
+			if (n <= 0){
+				if (!quit)
+					send_line(client_fd, QUIT_CMD);
+				quit = true;
+				fds[0].fd = -1;
+				continue;
+			}
+
+			input_buff.append(tmp, n);
+			size_t pos;
+			while ((pos = input_buff.find('\n')) != std::string::npos) {
+				std::string line = input_buff.substr(0, pos);
+				input_buff.erase(0, pos + 1);
+
+				if (!handle_line(client_fd, line, quit, clean_on_ok)){
+					connect = false;
+					goto finish;
+				}
+			}
+		}
+
 	}
+
 	finish:
 
-	linenoiseEditStop(&edit_state);
+	if (interactive)
+		linenoiseEditStop(&edit_state);
 
 	if (connect && !quit)
 		send_line(client_fd, QUIT_CMD);
