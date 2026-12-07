@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:34 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/25 14:06:19 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/07 09:27:49 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@ enum class Commande {
 	LOOK,
 	MOVE,
 	TAKE,
+	INENTORY,
 	QUIT
 };
 
@@ -71,6 +72,8 @@ class ServerLink
 	const std::string				getMoveReply();
 	// return server TAKE reply
 	const std::string				getTakeReply();
+	// return server INVENTORY reply
+	const std::string				getInventoryReply();
 
 	bool							connect(const std::string &user_name, bool keep = true);
 	
@@ -82,7 +85,13 @@ class ServerLink
 	// in the meantime, it returns an empty string
 	const std::string				move(const std::string &direction);
 
+	// send TAKE commande on the first call and retrun the reply when it arrive.
+	// in the meantime, it returns an empty string
 	const std::string				take(const std::string &item_id);
-	
+
+	// send INVENTOY commande on the first call and retrun the reply when it arrive.
+	// in the meantime, it returns an empty string
+	const std::string				inventory();
+
 	bool							isConnected() const;
 };

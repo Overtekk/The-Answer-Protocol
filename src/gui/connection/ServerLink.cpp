@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/03 10:51:53 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/07 09:26:53 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -212,6 +212,26 @@ const std::string	ServerLink::getTakeReply() {
 	return (line);
 }
 
+const std::string	ServerLink::getInventoryReply() {
+	if (this->lines.empty() == true) { return ("");}
+
+		// if the commande is not the inventory response
+		if (this->lines.front().find("Item in") != 0) {
+			// this is not our message
+			return ("");
+		}
+
+		if (this->debug == true) {std::cout << "[DEBUG] Inventory responce = [" << this->lines.front() << "]\n"; }
+
+		// get the command result ad pop it
+		std::string line = std::move(this->lines.front());
+		this->lines.pop();
+
+		// remove the commande INVENTORY from the commande_log to recall it later if needed
+		_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::INENTORY), _commande_log.end());
+		return (line);
+}
+
 const std::string	ServerLink::look() {
 	// if look was already sent by someone we will wait the next call
 	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::LOOK) <= 0) {
@@ -235,6 +255,14 @@ const std::string	ServerLink::take(const std::string &item_id) {
 		this->send_commande("TAKE " + item_id, Commande::TAKE);
 	}
 	return (this->getTakeReply());
+}
+
+const std::string	ServerLink::inventory() {
+	// if inventory was already sent by someone we will wait the next call
+	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::INENTORY) <= 0) {
+		this->send_commande("INENTORY", Commande::INENTORY);
+	}
+	return (this->getInventoryReply());
 }
 
 bool				ServerLink::isConnected() const
