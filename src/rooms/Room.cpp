@@ -6,13 +6,15 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 11:59:13 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 16:10:14 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 11:39:45 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <filesystem>
 # include <unordered_map>
 # include <vector>
+
+# include <nlohmann/json.hpp>
 
 # include "base_class/rooms/Room.hpp"
 # include "config/Enums.hpp"
@@ -24,13 +26,18 @@ namespace fs = std::filesystem;
 // ============================================================================
 // =========================       UTILS      =================================
 // ============================================================================
+// * Return the text as a quoted JSON string, with the special characters escaped. *
+static std::string	to_json_string(const std::string& text) {
+	return nlohmann::json(text).dump();
+}
+
 // * Format a list of strings as ["a", "b"]. *
 static std::string	format_list(const std::vector<std::string>& list) {
 	std::string	out = "[";
 	for (size_t i = 0; i < list.size(); i++) {
 		if (i > 0)
 			out += ", ";
-		out += "\"" + list[i] + "\"";
+		out += to_json_string(list[i]);
 	}
 	return out + "]";
 }
@@ -79,7 +86,7 @@ std::string	Room::getRoomData(bool add_details) {
 			continue;
 		if (!exits.empty())
 			exits += ", ";
-		exits += "\"" + direction_to_string(dir) + "\": \"" + room->getID() + "\"";
+		exits += to_json_string(direction_to_string(dir)) + ": " + to_json_string(room->getID());
 	}
 	// List of players
 	std::vector<std::string>	list_players;
@@ -92,7 +99,7 @@ std::string	Room::getRoomData(bool add_details) {
 		if (add_details)
 			list_items.push_back(format_list({it.second->getID(), item_type_to_string(it.second->getType())}));
 		else
-			list_items.push_back("\"" + it.second->getID() + "\"");
+			list_items.push_back(to_json_string(it.second->getID()));
 	}
 	// List of entities
 	std::vector<std::string>	list_npcs;
@@ -100,13 +107,13 @@ std::string	Room::getRoomData(bool add_details) {
 		if (add_details)
 			list_npcs.push_back(format_list({it.second->getID(), enemy_type_to_string(it.second->getType())}));
 		else
-			list_npcs.push_back("\"" + it.second->getID() + "\"");
+			list_npcs.push_back(to_json_string(it.second->getID()));
 	}
 
-	return "{ \"room\": { \"id\": \"" + this->getID()
-		+ "\", \"name\": \"" + this->getName()
-		+ "\", \"description\": \"" + this->getDescription()
-		+ "\", \"exits\": {" + exits + "} }"
+	return "{ \"room\": { \"id\": " + to_json_string(this->getID())
+		+ ", \"name\": " + to_json_string(this->getName())
+		+ ", \"description\": " + to_json_string(this->getDescription())
+		+ ", \"exits\": {" + exits + "} }"
 		+ ", \"players\": " + format_list(list_players)
 		+ ", \"items\": " + format_raw_list(list_items)
 		+ ", \"npcs\": " + format_raw_list(list_npcs) + " }";

@@ -172,6 +172,14 @@ We use a **dispatcher based on the state of the client**: `CommandHandler` first
 - **CLI client:** we chose to send the user input **directly** to the server, using the RFC syntax (only the surrounding spaces are removed). It uses `poll()` on both the keyboard and the socket, so events are displayed while the user is typing.
 - **GUI client:** built with raylib. It reads the socket without waiting during its main loop, so the window stays responsive.
 
+#### CLI features
+- **Line editing and history:** the arrow keys move the cursor and bring back the previous commands, as in a shell. `Ctrl+C` or `Ctrl+D` leaves the client.
+- **Tab completion:** `Tab` cycles through the commands which start with what is typed. The list depends on where the player is (not connected, exploring, in a combat, in a shop). The client guesses this state from the messages of the server, so it needs no extra command. With another server, only the completion may be less accurate.
+- **Display:** colors for the server replies, the errors, combat instructions and the name of an enemy which can be spared. The screen is cleared after some successful commands (such as `move`). No color or screen clearing is written when the output is not a terminal.
+- **Redirected input:** when the input is not a terminal (`printf 'connect kris\nlook\nquit\n' | ./tap_cli_client`), line editing is disabled and the lines are sent as they are.
+
+**Why [linenoise](https://github.com/antirez/linenoise):** it is a small library (BSD license) with a non-blocking API. It fits in our `poll()` loop, so the client keeps receiving events while the user is typing, and the current line is redrawn after each message. It is downloaded as a Git submodule like our other libraries, with nothing to install on the system.
+
 ---
 
 ## 📡 Protocol Implementation
@@ -212,6 +220,7 @@ All the RFC codes are defined with their original number and name. The RFC does 
 ### Message format
 - Replies end with an empty line (`\n\n`) to separate them visually in the CLI.
 - Some messages are sent without the `OK` / `ERR` prefix (welcome message, saved username question, failed `KEEP` / `DELETE`).
+- In the combat statistics, the name of an enemy which can be spared is written between `~` (`~Virovirokun~`), so a client can highlight it.
 
 ### Events
 - Formats are more descriptive than in the RFC, for example `EVT ROOM PRESENCE ENTER: player <name> entered <room>`.
@@ -256,12 +265,12 @@ Shown when connecting with the username of a saved player.
 | `ATTACK <npc id>` | Start a combat |
 | `QUEST <quest id>` | Describe one of your quests |
 | `QUESTS` | List your quests |
-| `STATUS` | **TODO** (only works during a combat) |
-| `CHAT <scope> <message>` | **TODO** |
-| `GROUP_CREATE` | **TODO** |
-| `GROUP_INVITE <username>` | **TODO** |
-| `GROUP_JOIN` | **TODO** |
-| `GROUP_LEAVE` | **TODO** |
+| `STATUS` | Show your health and defense |
+| `CHAT <GLOBAL\|ROOM\|GROUP> <message>` | **TODO** |
+| `GROUP CREATE` | **TODO** |
+| `GROUP INVITE <username>` | **TODO** |
+| `GROUP JOIN` | **TODO** |
+| `GROUP LEAVE` | **TODO** |
 | `HELP [command]` | List the commands or explain one |
 | `QUIT` | Leave the game |
 
@@ -275,6 +284,14 @@ Shown when connecting with the username of a saved player.
 | `FLEE` | Try to run away |
 | `STATUS` | Show the health of both fighters |
 | `HELP [command]` | List the commands or explain one |
+
+Some enemies ask for a specific input:
+
+| Input | When | Description |
+| :---- | :--- | :---------- |
+| `ACT CURE` | Your turn, against Virovirokun | Ask a question. Three right answers make the enemy spareable |
+| `ACT <1\|2\|3>` | After `ACT CURE` | Answer the question within 30 seconds |
+| `DODGE <left\|right>` | Turn of Virovirokun | Dodge the syringe before the time limit |
 
 ### Shop
 | Command | Description |
@@ -484,6 +501,7 @@ The `dummy` of the starting room is the easiest enemy: it has 11 HP and deals no
 | [raylib github](https://github.com/raysan5/raylib) | Official repo of the `raylib` library |
 | [yaml-cpp github](https://github.com/jbeder/yaml-cpp) | Official repo of the `yaml` library |
 | [json github](https://github.com/nlohmann/json) | Official repo of the `json` library |
+| [linenoise github](https://github.com/antirez/linenoise) | Official repo of the `linenoise` library (line editing in the CLI client) |
 
 ### Assets
 Deltarune assets are created by Toby Fox and Temmie. They were gathered on [The Spriters Resource](https://www.spriters-resource.com/pc_computer/deltarune/asset/110448/).
@@ -492,5 +510,6 @@ Deltarune assets are created by Toby Fox and Temmie. They were gathered on [The 
 - **As a teacher**: help understand notions that we don't understand, helping with the architecture and parts of the code. Everything is verified by us and understood. AI did not do this project. It was only used like a supervisor to see if things worked and if things were valid.
 - **To be more efficient**: instead of writing boring code or the same code (e.g. `convert enum to str`), AI was asked to write this for us with clear instructions, then inspected. Helping us to speed up the process.
 - **As a code-checker**: check if some part of the code is valid and if it's the best methods. Since we are learning C++, we didn't know the best approch.
+- **To write this README**: AI helped to write and structure parts of this document, which we then reviewed.
 
 ---
