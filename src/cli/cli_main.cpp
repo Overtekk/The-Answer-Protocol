@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:26:58 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 11:23:08 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include <csignal>
 # include <iostream>
 # include <string.h>
+#include <string>
 # include <unistd.h>
 # include <vector>
 
@@ -45,6 +46,32 @@ static const std::vector<std::string>	CLEAR_COMMANDS = {
 	"attack",
 	"act "
 };
+
+
+static const std::vector<std::string>	LOGIN_COMMANDS = {
+	"connect", "keep", "delete", "change",
+	"help", "quit"
+};
+
+
+static const std::vector<std::string>	GAME_COMMANDS = {
+	"look", "who", "take", "drop", "inventory", "talk", "attack", "status", "quest", "quests", "equip", "item_info",	// game
+	"move", "move north", "move south", "move east", "move west",	// move
+	"items", "buy",	// shop
+	"group", "group create", "group invite", "group join", "group leave",	// group
+	"chat", "chat global", "chat room", "chat group",	// chat
+	"help", "quit"
+};
+
+
+static const std::vector<std::string>	COMBAT_COMMANDS = {
+	"attack", "act", "item", "flee", "spare", "status", "help",
+	"act check", "act cure", "act talk",	// act
+	"dodge left", "dodge right"	// enemy turn
+};
+
+enum class ClientMode {LOGIN, GAME, COMBAT};
+static ClientMode client_mode = ClientMode::LOGIN;
 
 
 static volatile sig_atomic_t cli_quit = 0;
@@ -183,6 +210,44 @@ static bool	handle_line(int fd, const std::string& input, bool& quit, bool& clea
 }
 
 
+// auto complete a line
+static void	complete_command(const char* buf, linenoiseCompletions* completions) {
+	std::string input = buf;
+	if (input.empty())
+		return;
+
+	const std::vector<std::string>* list = &GAME_COMMANDS;
+
+	if (client_mode == ClientMode::LOGIN)
+		list = &LOGIN_COMMANDS;
+	else if (client_mode == ClientMode::COMBAT)
+		list = &COMBAT_COMMANDS;
+
+	for (const std::string& command : *list) {
+		// check space (user input and command)
+		if (input.find(' ') == std::string::npos && command.find(' ') != std::string::npos)
+			continue;
+
+		// if command start with the input of the client
+		if (command.rfind(input, 0) == 0)
+			linenoiseAddCompletion(completions, command.c_str());
+	}
+}
+
+
+// guess the client mode from the lines sent by the server
+static void	update_mode(const std::string& line) {
+	if (line == "OK " SERVER_OK_CONNECTED)
+		client_mode = ClientMode::GAME;
+
+	else if (line.rfind("OK { YOU:", 0) == 0)
+		client_mode = ClientMode::COMBAT;
+
+	else if (line == "OK " ACT_COMBAT_WON || line == "OK " ACT_COMBAT_LOSE || line == "OK " ACT_SUCCESS_FLEE || line == "OK " ACT_SUCCESS_SPARE)
+		client_mode = ClientMode::GAME;
+}
+
+
 int main(int argc, char** argv) {
 	// Connect the client to the server
 	int	client_fd = connect_client_to_tcp(argc, argv);
@@ -212,6 +277,9 @@ int main(int argc, char** argv) {
 		print_error("Error initializing linenoise");
 		return 1;
 	}
+
+	// tab logic
+	linenoiseSetCompletionCallback(complete_command);
 
 	// Loop of the client/server communication
 	while (!cli_quit) {
@@ -246,6 +314,7 @@ int main(int argc, char** argv) {
 					clean_on_ok = false;
 				}
 
+				update_mode(line);
 				print_server_line(line);
 
 				if (line == CONNEXION_FAREWELL){
