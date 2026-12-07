@@ -80,6 +80,7 @@ static void print_server_line(const std::string &line) {
 	std::string blue = use_color ? BLU : "";
 	std::string green = use_color ? GRN : "";
 	std::string red = use_color ? RED : "";
+	std::string cyan = use_color ? CYN : "";
 	std::string reset = use_color ? RESET : "";
 
 	// Show server
@@ -103,6 +104,9 @@ static void print_server_line(const std::string &line) {
 		if (end == std::string::npos)
 			end = line.size();
 		std::cout << red << line.substr(0, end) << reset << line.substr(end);
+	}
+	else if (line.rfind("EVT", 0) == 0) {
+		std::cout << cyan << line << reset;
 	}
 	else {
 		std::cout << text;
