@@ -6,29 +6,38 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/07 09:56:04 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/07 15:44:07 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "gui/HUD/submenu/SubmenuInterface.hpp"
+# include "gui/Items/VisualItem.hpp"
+# include "gui/Items/VisualItemKey.hpp"
 # include "gui/connection/ServerLink.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "config/LoadedAssets.hpp"
-# include "raylib.h"
+# include <vector>
+// # include "raylib.h"
 
 # pragma once
 
 class ItemSubmenu : public SubmenuInterface {
     private:
         // Text constants
-        float		_text_scale = 2.0;
-        float       _spacing = 10.0;
-        Vector2   	_use_size;
-        Vector2   	_toss_size;
-        Vector2   	_key_size;
+        float		_text_scale = 40.0f;
+        float       _spacing = 1.0f;
         float       _text_offset;
-		// float		_text_offset = 10; // offset betwen the start of the text and the edge of the box
-        
+
+        std::vector<void (ItemSubmenu::*)()>	_updaters;
+        std::vector<void (ItemSubmenu::*)()>	_drawers;
+		int										_index;
+
+        std::vector<VisualItem*>				_items;
+        std::vector<VisualItemKey*>				_key_items;
+		bool									tmp;
+
+		// Increase or decrease the _SUBEMNU index according to user inputs
+		void	_updateIndex();
     public:
         ItemSubmenu(
             VisualWorldState &data,
@@ -36,6 +45,22 @@ class ItemSubmenu : public SubmenuInterface {
 		    LoadedAssets &assets,
 		    float scale = 1.0f
         );
+
+/// SUB SUBMENU
+		void	_updateUse();
+
+		void	_updateToss();
+
+		void	_updateKey();
+
+		void	_drawUse();
+
+		void	_drawToss();
+
+		void	_drawKey();
+
+// SUBMENU
+		void	getInventory();
 
         void    updateSubmodul();
 
