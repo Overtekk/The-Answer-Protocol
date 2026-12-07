@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 11:43:54 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 14:19:07 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,11 +101,11 @@ EnemyTurnResult	VirovirokunBehavior::enemyTurn(Player* player, Entity* entity, C
 	r_index = _combat_manager.getRandomInt(0, 1);
 
 	if (r_index == 0) {
-		context.expected_dodge = DODGE_LEFT;
+		context.expected_dodge = DODGE_RIGHT;
 		result.messages.push_back("A syringe is coming from the LEFT! Type \"dodge left\" or \"dodge right\"!");
 	}
 	else {
-		context.expected_dodge = DODGE_RIGHT;
+		context.expected_dodge = DODGE_LEFT;
 		result.messages.push_back("A syringe is coming from the RIGHT! Type \"dodge left\" or \"dodge right\"!");
 	}
 

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 11:07:25 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 10:46:40 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include <unordered_map>
 
 # include "config/Enums.hpp"
+#include "server/TCP_EnumsType.hpp"
 
 class GasterManager;
 class TCPSession;
@@ -50,7 +51,7 @@ class CommandHandler {
 		void	commandDrop(TCPSession& session, std::string& argument);
 		void	commandInventory(TCPSession& session, std::string& argument);
 		void	commandQuests(TCPSession& session, std::string& argument);
-		void	commandChat(TCPSession& session, std::string& argument);
+		void	commandChat(TCPSession& session, std::string& argument, CHAT_SCOPE scope);
 		void	commandGroupCreate(TCPSession& session, std::string& argument);
 		void	commandGroupInvite(TCPSession& session, std::string& argument);
 		void	commandGroupJoin(TCPSession& session, std::string& argument);
