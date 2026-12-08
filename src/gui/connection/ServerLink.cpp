@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ServerLink.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/07 09:26:53 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 15:23:40 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ ServerLink::~ServerLink() {
 void	ServerLink::recive() {
 	pollfd 						fdp = pollfd {this->_fd, POLLIN, 0};
 	size_t						pos;
-	
+
 	while (this->_connected and poll(&fdp, 1, 0) > 0)
 	{
 		if (fdp.revents & (POLLIN | POLLHUP)) {
@@ -127,7 +127,7 @@ bool				ServerLink::connect(const std::string &user_name, bool keep) {
 		else {this->send_commande("delete " + user_name, Commande::CONNECT); }
 		return false;
 	}
-	
+
 	// return true when connected
 	if (line.find("OK connected") == 0) {std::cout << "CONNECTED !\n"; return (true); }
 
@@ -158,7 +158,7 @@ const std::string	ServerLink::getLookReply() {
 	// get the commande result and pop it
 	std::string line = std::move(this->lines.front());
 	this->lines.pop();
-	
+
 	// remove the commande LOOK from the commande_log to recall it later if needed
 	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::LOOK), _commande_log.end());
 
@@ -228,7 +228,7 @@ const std::string	ServerLink::getInventoryReply() {
 		this->lines.pop();
 
 		// remove the commande INVENTORY from the commande_log to recall it later if needed
-		_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::INENTORY), _commande_log.end());
+		_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::INVENTORY), _commande_log.end());
 		return (line);
 }
 
@@ -259,8 +259,8 @@ const std::string	ServerLink::take(const std::string &item_id) {
 
 const std::string	ServerLink::inventory() {
 	// if inventory was already sent by someone we will wait the next call
-	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::INENTORY) <= 0) {
-		this->send_commande("INENTORY", Commande::INENTORY);
+	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::INVENTORY) <= 0) {
+		this->send_commande("INVENTORY", Commande::INVENTORY);
 	}
 	return (this->getInventoryReply());
 }

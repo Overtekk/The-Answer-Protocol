@@ -6,13 +6,14 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 10:48:53 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/08 09:37:07 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/08 15:46:09 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "gui/HUD/submenu/SubmenuInterface.hpp"
 # include "gui/connection/ServerLink.hpp"
 # include "gui/data/VisualWorldState.hpp"
+# include "gui/Items/VisualItemWeapon.hpp"
 # include "config/LoadedAssets.hpp"
 # include "raylib.h"
 
@@ -21,13 +22,17 @@
 class EquipSubmenu : public SubmenuInterface {
 	private:
 		// Text constants
-		// float		_text_scale = 2.0;
-		// float		_spacing = 10.0;
-		// Vector2		_use_size;
-		// Vector2		_toss_size;
-		// Vector2		_key_size;
-		// float		_text_offset;
-		// float		_text_offset = 10; // offset betwen the start of the text and the edge of the box
+		float	_text_scale = 20.0f;
+		float	_spacing = 1.0f;
+		Vector2	_weapon_start_pos;
+
+		// VisualItemWeapon*				_main_weapon;
+		std::vector<VisualItemWeapon*>	_weapons;
+		int								_index = 0;
+		bool							tmp = false;
+
+		void	_updateIndex();
+		void	_drawWeapons();
 
 	public:
 		EquipSubmenu(
@@ -38,8 +43,9 @@ class EquipSubmenu : public SubmenuInterface {
 		);
 
 		void	updateSubmodul();
-
 		void	drawSubmenu();
+
+		void	getWeaponInventory();
 
 		~EquipSubmenu() = default;
 };

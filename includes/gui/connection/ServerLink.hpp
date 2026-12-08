@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ServerLink.hpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:34 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/07 09:27:49 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 15:23:24 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ enum class Commande {
 	LOOK,
 	MOVE,
 	TAKE,
-	INENTORY,
+	INVENTORY,
 	QUIT
 };
 
@@ -62,8 +62,8 @@ class ServerLink
 	//=============================   GET   ===================================
 	//=========================================================================
 	const std::string				extractLine(Commande type);
-	
-	
+
+
 	const std::string				getConnectReply(const std::string &user_name);
 
 	// return server LOOK reply
@@ -76,7 +76,7 @@ class ServerLink
 	const std::string				getInventoryReply();
 
 	bool							connect(const std::string &user_name, bool keep = true);
-	
+
 	// send LOOK commande on the first call and retrun the reply when it arrive.
 	// in the meantime, it returns an empty string
 	const std::string				look();
