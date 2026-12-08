@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 11:42:22 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 14:43:44 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 17:00:34 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,9 @@ class VisualItem
 
 		// Return item id
 		const std::string	&getID() const;
+
+		// Return a copy of the id
+		std::string			getCopyID();
 
 		const Texture2D		&getChestSprite() const;
 };

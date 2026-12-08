@@ -266,6 +266,12 @@ items:
     type: "consumable"
     hp: 9999
 
+  test:
+    name: "qwertyuipasdfgh"
+    description: "only for tests"
+    type: "consumable"
+    hp: 1
+
 # --- ENTITIES ---
 entities:
   dummy:

@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:27:45 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/04 13:53:24 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 11:13:26 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,7 @@ class SubmenuInterface {
 
 		Rectangle					_background_src; // must be initialised in childrens
 		Rectangle					_background_dest; // must be initialised in childrens
+		Rectangle					_heart_src = Rectangle{14, 399, 16, 16};
 
 		float						_scale;
 

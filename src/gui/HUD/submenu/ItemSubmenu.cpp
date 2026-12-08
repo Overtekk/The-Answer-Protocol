@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:50 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/08 10:19:56 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 17:03:10 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,11 +37,18 @@ ItemSubmenu::ItemSubmenu(
     Vector2   use_size = MeasureTextEx(_assets.font, "USE", _text_scale, _spacing);
     Vector2   toss_size = MeasureTextEx(_assets.font, "TOSS", _text_scale, _spacing);
     Vector2   key_size = MeasureTextEx(_assets.font, "KEY", _text_scale, _spacing);
+	_actions_size.emplace("USE", use_size);
+	_actions_size.emplace("TOSS", toss_size);
+	_actions_size.emplace("KEY", key_size);
     
     _text_offset = (_background_dest.width - (use_size.x + toss_size.x + key_size.x)) / 3;
 
-    _item_text_start_pos.x = 10;
-    _item_text_start_pos.y = use_size.y + 10;
+	_items_draw_box = Rectangle{
+		_background_dest.x - _background_dest.width / 3,
+		use_size.y + 10 + (_background_dest.y - _background_dest.height / 2) + 25,
+		_background_dest.width - 10,
+		_background_dest.height - (25 + 10)
+	};
 
     _updaters.push_back(&ItemSubmenu::_updateUse);
     _updaters.push_back(&ItemSubmenu::_updateToss);
@@ -70,40 +77,104 @@ void	ItemSubmenu::getInventory() {
 	reply = _link.inventory();
 	if (reply == "") { return; }
 
-	start = reply.find("[") + 1;
-	lenght = reply.find("|") - 1;
+	start = reply.find_first_of("[");
+	lenght = (reply.find("|")) - start;
 
 	_items.clear();
 	_key_items.clear();
-	for (auto item_data : json::parse(reply.substr(reply[start], lenght))) {
-		if (item_data[1] == "consumable") {
-			_items.push_back(_data.getAddConsumable(item_data[0]));
-		}
-		else if (item_data[1] == "key") {
-			_key_items.push_back(_data.getAddKey(item_data[0]));
-		}
+    // std::cout << "DEBUG JSON = [" << reply.substr(start, lenght) << "\n";
+	for (auto item_data : json::parse(reply.substr(start, lenght))) {
+        if (item_data.is_object() == false) {
+            if (item_data[1] == "consumable") {
+                _items.push_back(_data.getAddConsumable(item_data[0]));
+                std::cout << "DEBUG adding [" << item_data[0] << "]\n";
+            }
+            else if (item_data[1] == "key") {
+                _key_items.push_back(_data.getAddKey(item_data[0]));
+                std::cout << "DEBUG adding [" << item_data[0] << "]\n";
+            }
+        }
 	}
 	this->tmp = true;
 }
 
-void    ItemSubmenu::updateSubmodul(){
+void	ItemSubmenu::_updateUse() {
+    
+}
+
+void	ItemSubmenu::_updateToss() {
+    
+}
+
+void	ItemSubmenu::_updateKey() {
+    
+}
+
+void    ItemSubmenu::updateSubmodul() {
     if (tmp == false) {
 		getInventory();
 	}
 
 	this->_updateIndex();
 	
-	(this->*_updaters[_index])();
+	// (this->*_updaters[_index])();
 }
 
 void	ItemSubmenu::_drawUse() {
     std::string id;
+    float   	x_offset = 0;
+    float   	y_offset = 10;
+
+    for (size_t i = 0; i < _items.size(); i++) {
+        id = _items.at(i)->getCopyID();
+		if (id.length() >= 15) {
+			id = id.substr(0, 12) + "...";
+		}
+        DrawTextEx(_assets.font,
+            id.c_str(),
+            {_items_draw_box.x + x_offset, _items_draw_box.y + y_offset},
+            _text_scale,
+            _spacing,
+            WHITE
+        );
+        y_offset += 10 + 15;
+
+		if (y_offset + 15 >= _items_draw_box.y) {
+			y_offset = 10;
+			x_offset += 220;
+			if (x_offset >= 440) { return; }
+		}
+    }
+}
+
+void	ItemSubmenu::_drawToss() {
+    std::string id;
+	float   x_offset = 0;
     float   y_offset = 10;
+
     for (size_t i = 0; i < _items.size(); i++) {
         id = _items.at(i)->getID();
         DrawTextEx(_assets.font,
             id.c_str(),
-            {_item_text_start_pos.x, _item_text_start_pos.y + y_offset},
+            {_items_draw_box.x + x_offset, _items_draw_box.y + y_offset},
+            _text_scale,
+            _spacing,
+            WHITE
+        );
+        y_offset += 10 + MeasureTextEx(_assets.font, id.c_str(), _text_scale, _spacing).y;
+    }
+}
+
+void	ItemSubmenu::_drawKey() {
+    std::string id;
+	float   x_offset = 0;
+    float   y_offset = 10;
+
+    for (size_t i = 0; i < _key_items.size(); i++) {
+        id = _key_items.at(i)->getID();
+        DrawTextEx(_assets.font,
+            id.c_str(),
+            {_items_draw_box.x + x_offset, _items_draw_box.y + y_offset},
             _text_scale,
             _spacing,
             WHITE
@@ -113,7 +184,11 @@ void	ItemSubmenu::_drawUse() {
 }
 
 void    ItemSubmenu::drawSubmenu() {
-    float   start_x = (_background_dest.x - _background_dest.width / 2) + (_text_offset / 2) ;
+    float		start_x = (_background_dest.x - _background_dest.width / 2) + (_text_offset / 2);
+    std::string action;
+    Vector2  	action_size; 
+
+	// Draw the box background
     DrawTexturePro(
         _assets.sprites.at("HUD"),
         _background_src,
@@ -123,15 +198,28 @@ void    ItemSubmenu::drawSubmenu() {
         WHITE
     );
 
-    for (auto &text : {"USE", "TOSS", "KEY"}) {
+	// Draw each text action
+    for (size_t i = 0; i < _actions.size(); i++) {
+        action = _actions.at(i);
+		action_size = _actions_size.at(action);
+
         DrawTextEx(_assets.font,
-            text,
+            action.c_str(),
             {start_x, (_background_dest.y - _background_dest.height / 2) + 25},
             _text_scale,
             _spacing,
             WHITE
         );
-        start_x += _text_offset + MeasureTextEx(_assets.font, text, _text_scale, _spacing).x;
+		// draw a heart to indicat user that he is on this submenu
+        if (i == size_t(_index)) { 
+            DrawTexturePro(_assets.sprites.at("HUD"),
+            _heart_src,
+            {start_x - 25, (_background_dest.y - _background_dest.height / 2) + 35, _heart_src.width, _heart_src.height},
+			{0, 0},
+            0,
+            WHITE);
+        }
+        start_x += _text_offset + action_size.x;
     }
 
 	if (tmp == true) {

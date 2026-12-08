@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 15:27:08 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 14:43:58 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 17:00:25 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,10 @@ VisualItem::VisualItem(
 {}
 
 const std::string	&VisualItem::getID() const {
+    return (this->_id);
+}
+
+std::string	VisualItem::getCopyID() {
     return (this->_id);
 }
 

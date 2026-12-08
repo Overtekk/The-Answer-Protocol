@@ -209,7 +209,7 @@ std::string Player::getItemInInventory(bool add_details) const {
 
 	std::string inventory = "Item in " + this->getName() + "'s inventory: [";
 	if (this->getEquippedWeapon() != nullptr)
-		inventory += "{Equipped: \"" + _equipped_weapon->getName() + "\"}, ";
+		inventory += "{\"Equipped\": \"" + _equipped_weapon->getName() + "\"}, ";
 
 	for (const auto& [id, item] : _inventory) {
 		if (item) {

@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/08 10:08:10 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 16:14:16 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,8 @@
 # include "gui/data/VisualWorldState.hpp"
 # include "config/LoadedAssets.hpp"
 #include "raylib.h"
+#include <string>
+# include <unordered_map>
 # include <vector>
 // # include "raylib.h"
 
@@ -25,19 +27,24 @@
 class ItemSubmenu : public SubmenuInterface {
     private:
         // Text constants
-        float		_text_scale = 40.0f;
-        float       _spacing = 1.0f;
-        float       _text_offset;
-        Vector2     _item_text_start_pos;
+        std::vector<std::string>                    _actions = {"USE", "TOSS", "KEY"}; // list of "sub-submenu possible"
+        std::unordered_map<std::string, Vector2>    _actions_size; // size of the text of each sub-submenu
+        float		                                _text_scale = 40.0f; // size of the text
+        float                                       _spacing = 1.0f; // spacing betwen each letter
+        float                                       _text_offset; // space betwen each actions
+        
+        // Item draw constants
+        Rectangle                                   _items_draw_box;
+        // Vector2                                     _item_text_start_pos; // position of the first item to display
 
 
-        std::vector<void (ItemSubmenu::*)()>	_updaters;
-        std::vector<void (ItemSubmenu::*)()>	_drawers;
-		int										_index;
+        std::vector<void (ItemSubmenu::*)()>	    _updaters;
+        std::vector<void (ItemSubmenu::*)()>	    _drawers;
+		int										    _index = 0;
 
-        std::vector<VisualItem*>				_items;
-        std::vector<VisualItemKey*>				_key_items;
-		bool									tmp;
+        std::vector<VisualItem*>				    _items;
+        std::vector<VisualItemKey*>				    _key_items;
+		bool									    tmp = false;
 
 		// Increase or decrease the _SUBEMNU index according to user inputs
 		void	_updateIndex();
