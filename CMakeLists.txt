@@ -63,6 +63,7 @@ set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 	src/server/tcp_session.cpp
 	src/server/tcp_server.cpp
 	src/server/command_handler.cpp
+	src/server/command_handler/command_parsing.cpp
 	src/server/logger.cpp
 	src/core/QuestManager.cpp
 	src/core/DialogueManager.cpp

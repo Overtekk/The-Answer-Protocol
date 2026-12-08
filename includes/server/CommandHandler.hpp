@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:46:40 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 16:23:08 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,13 @@ class CommandHandler {
 	private :
 		GasterManager&				_manager;
 		TCPEvent&					_evt_handler;
+
+		// PARSE
+		bool	parseHandshakeCommand(const std::string& cmd_str, HandshakeCommand& cmd);
+		bool	parseGameCommand(const std::string& cmd_str, GameCommand& cmd);
+		bool	parseCombatCommand(const std::string& cmd_str, CombatCommand& cmd);
+		bool	parseShopCommand(const std::string& cmd_str, ShopCommand& cmd);
+		bool	parseUsernameLoggingCommand(const std::string& cmd_str, UsernameLoggingCommand& cmd);
 
 		// GET COMMAND TYPE
 		void	handleHandshake(TCPSession& session, const std::string& raw_line);
