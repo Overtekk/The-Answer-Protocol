@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ItemSubmenu.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/07 09:56:04 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 09:36:47 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ class ItemSubmenu : public SubmenuInterface {
         Vector2   	_key_size;
         float       _text_offset;
 		// float		_text_offset = 10; // offset betwen the start of the text and the edge of the box
-        
+
     public:
         ItemSubmenu(
             VisualWorldState &data,

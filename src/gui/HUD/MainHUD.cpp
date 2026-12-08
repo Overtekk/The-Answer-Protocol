@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   MainHUD.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 11:37:33 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/04 13:52:35 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/07 12:08:47 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 # include "config/LoadedAssets.hpp"
 # include "gui/HUD/MainHUD.hpp"
 # include "gui/HUD/submenu/ItemSubmenu.hpp"
+# include "gui/HUD/submenu/EquipSubmenu.hpp"
 
 MainHUD::MainHUD(
     VisualWorldState &data,
@@ -30,11 +31,11 @@ MainHUD::MainHUD(
     _assets(assets),
     _user(data.user.get()),
     _scale(scale)
-    
+
 {
     // _SUBMENU = {
     //     Submenu_struct{
-    //         Rectangle{117, 22, 35, 18}, 
+    //         Rectangle{117, 22, 35, 18},
     //         std::make_unique<ItemSubmenu>(_data, _link, _assets),
     //         Rectangle{80, 19, 33, 24},
     //         Rectangle{43, 19, 33, 24},
@@ -66,7 +67,7 @@ MainHUD::MainHUD(
     _SUBMENU.clear();
 
     _SUBMENU.emplace_back(Submenu_struct{
-            Rectangle{117, 22, 35, 18}, 
+            Rectangle{117, 22, 35, 18},
             std::make_unique<ItemSubmenu>(_data, _link, _assets),
             Rectangle{80, 19, 33, 24},
             Rectangle{6, 19, 33, 24},
@@ -74,7 +75,7 @@ MainHUD::MainHUD(
         });
     _SUBMENU.emplace_back(Submenu_struct{
             Rectangle{117, 47, 35, 18},
-            std::make_unique<ItemSubmenu>(_data, _link, _assets),
+            std::make_unique<EquipSubmenu>(_data, _link, _assets),
             Rectangle{80, 44, 33, 24},
             Rectangle{6, 44, 33, 24},
             Rectangle{43, 44, 33, 24}
@@ -95,9 +96,9 @@ MainHUD::MainHUD(
         });
 
     _dest_text = {
-        10.0f, 
-        (_background.height - (18.0f * _scale)) / 2.0f, 
-        35.0f * _scale, 
+        10.0f,
+        (_background.height - (18.0f * _scale)) / 2.0f,
+        35.0f * _scale,
         18.0f * _scale
     };
     _dest_icon = {
@@ -130,14 +131,14 @@ void	MainHUD::update() {
         _enable = not _enable;
         if (_enable == false) { _index = 0; } // reset the index when menu is closed
     }
-    
+
     if (_enable == true) {
         if (IsKeyReleased(KEY_ENTER) == true) { _selected = true; }
         else if (IsKeyReleased(_ENABLE_KEY) == true) { _selected = false; }
 
         // if selected is true, update the submenu insted of the top menu
         if (_selected == true) {
-            _SUBMENU[_index].submenu->updateSubmodul(); 
+            _SUBMENU[_index].submenu->updateSubmodul();
         }
         else {
             _updateIndex();
@@ -150,9 +151,9 @@ void    MainHUD::_drawSubmenuList() {
     DrawRectangleRec(_background, BLACK);
 
     Rectangle   tmp{
-        800 - (10 + (35.0f * _scale)), 
-        (_background.height - (18.0f * _scale)) / 2.0f, 
-        35.0f * _scale, 
+        800 - (10 + (35.0f * _scale)),
+        (_background.height - (18.0f * _scale)) / 2.0f,
+        35.0f * _scale,
         18.0f * _scale
     };
 

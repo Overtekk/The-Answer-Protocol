@@ -109,6 +109,7 @@ set(GUI_SOURCES	${GUI_MAIN}	${COMMON_SOURCES}
 	src/gui/HUD/MainHUD.cpp
 	src/gui/HUD/submenu/SubmenuInterface.cpp
 	src/gui/HUD/submenu/ItemSubmenu.cpp
+	src/gui/HUD/submenu/EquipSubmenu.cpp
 	src/utils/files.cpp
 )
 
