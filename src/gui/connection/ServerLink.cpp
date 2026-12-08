@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/07 09:26:53 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 10:40:21 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ ServerLink::~ServerLink() {
 void	ServerLink::recive() {
 	pollfd 						fdp = pollfd {this->_fd, POLLIN, 0};
 	size_t						pos;
-	
+
 	while (this->_connected and poll(&fdp, 1, 0) > 0)
 	{
 		if (fdp.revents & (POLLIN | POLLHUP)) {
@@ -69,8 +69,8 @@ void	ServerLink::recive() {
 		const std::string &sub_str = _buffer.substr(0, pos);
 
 		if (sub_str.length() > 0) {
-			// skip this usless line send automaticaly by the server and EVT
-			if (sub_str != "Use \"connect [USERNAME]\" to launch the game" and sub_str.find("EVT") != 0) {
+			// skip the greeting lines send automaticaly by the server and EVT
+			if (sub_str != "OK hello proto=1" and sub_str != "Use \"connect [USERNAME]\" to launch the game" and sub_str.find("EVT") != 0) {
 				// std::cout << "DEBUG = [" << sub_str << "]\n";
 				this->lines.push(sub_str);
 			}
@@ -127,7 +127,7 @@ bool				ServerLink::connect(const std::string &user_name, bool keep) {
 		else {this->send_commande("delete " + user_name, Commande::CONNECT); }
 		return false;
 	}
-	
+
 	// return true when connected
 	if (line.find("OK connected") == 0) {std::cout << "CONNECTED !\n"; return (true); }
 
@@ -158,7 +158,7 @@ const std::string	ServerLink::getLookReply() {
 	// get the commande result and pop it
 	std::string line = std::move(this->lines.front());
 	this->lines.pop();
-	
+
 	// remove the commande LOOK from the commande_log to recall it later if needed
 	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::LOOK), _commande_log.end());
 

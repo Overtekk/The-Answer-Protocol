@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+         #
+#    By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/09/14 10:15:36 by roandrie          #+#    #+#              #
-#    Updated: 2026/11/17 16:25:32 by nbuchy           ###   ########.fr        #
+#    Updated: 2026/12/07 09:26:07 by roandrie         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -20,14 +20,15 @@ GUI_CLIENT	=	tap_gui_client
 
 BUILD_DIR = build
 
-SUBMODULE_DIRS	= libraries/raylib libraries/raytmx libraries/hoxml libraries/yaml-cpp libraries/json
+SUBMODULE_DIRS	= libraries/raylib libraries/raytmx libraries/hoxml libraries/yaml-cpp libraries/json libraries/linenoise
 
 # --------------- #
 #      RULES      #
 # --------------- #
 
 .PHONY:		all server cli_client gui_client clean fclean re $(SERVER_NAME) $(CLI_CLIENT) $(GUI_CLIENT) \
-			run_server run_gui run_cli devserv devcli devgui
+			run_server run_gui run_cli devserv devcli devgui \
+			clear_screen
 .SILENT:
 
 all:	git_absolute $(SERVER_NAME) $(CLI_CLIENT) $(GUI_CLIENT)
@@ -41,17 +42,17 @@ gui_client:	git_absolute $(GUI_CLIENT)
 run_server:
 			./$(SERVER_NAME)
 
-run_cli:
+run_cli: clear_screen
 			./$(CLI_CLIENT)
 
-run_gui:
+run_gui: clear_screen
 			./$(GUI_CLIENT)
 
 devserv: server run_server
 
-devcli: cli_client run_cli
+devcli: clear_screen cli_client run_cli
 
-devgui: gui_client run_gui
+devgui: clear_screen gui_client run_gui
 
 git_absolute:
 			@missing=0; \
@@ -67,6 +68,9 @@ git_absolute:
 			else \
 				echo "$(BLUE)All libraries found$(RESET)"; \
 			fi
+
+clear_screen:
+			clear
 
 $(BUILD_DIR)/build.ninja	$(BUILD_DIR)/Makefile:
 				@mkdir -p $(BUILD_DIR)

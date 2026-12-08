@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 09:41:20 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/10 10:10:17 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/11/30 10:12:18 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,15 +109,17 @@ const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 			{ "check_3", "It's so excited that it thinks fighting is just play." },
 			{ "neutral_1", "Guard Dog is watching you intently." },
 			{ "neutral_2", "Guard Dog is waiting for your command." },
-			{ "neutral_3", "It smells like freshly-squeezed puppy juice." },
+			{ "neutral_3", "Guard Dog wants something in your pocket." },
 			{ "neutral_4", "Guard Dog is seeking affection." },
-			{ "act_pet_1", "Greater Dog is too far away to pet. You just pet the air." },
+			{ "act_pet_1", "Guard Dog is too far away to pet. You just pet the air." },
 			{ "act_pet_2", "You pet the dog." },
-			{ "act_play_1", "Greater Dog is not excited enough to play with." },
+			{ "act_play_1", "Guard Dog is not excited enough to play with." },
 			{ "act_play_2", "You play with the dog." },
+			{ "act_feed_1", "You give a treat."},
+			{ "act_feed_2", "Guard Dog doesn't want your food."},
 			{ "act_ignore", "You ignore the dog. His face looks sad." },
-			{ "low_hp", "Greater Dog is panting slowly." },
-			{ "can_spare", "Greater Dog is contented." },
+			{ "low_hp", "Guard Dog is panting slowly." },
+			{ "can_spare", "Guard Dog is contented." },
 			{ "killed", "I... just wanted the ball..." }
 		} } },
 

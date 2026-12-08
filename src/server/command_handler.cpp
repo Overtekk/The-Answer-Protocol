@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   command_handler.cpp                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/02 12:14:09 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/07 11:13:28 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 # include <cctype>
 # include <tuple>
 
-# include "core/CombatManager.hpp"
 # include "server/CommandHandler.hpp"
 # include "server/TCPSession.hpp"
 # include "server/TCP_event.hpp"
@@ -28,6 +27,7 @@
 # include "utils.h"
 
 # define IGNORED_CHARS	" \t\r\n"
+# define MAX_GIVE_QUANTITY	100
 
 
 // ============================================================================
@@ -95,26 +95,29 @@ bool	parseHandshakeCommand(const std::string& cmd_str, HandshakeCommand& cmd) {
 
 bool	parseGameCommand(const std::string& cmd_str, GameCommand& cmd) {
 	static const std::unordered_map<std::string, GameCommand> game_map = {
-		{"LOOK",			GameCommand::LOOK},
-		{"MOVE",			GameCommand::MOVE},
-		{"QUIT",			GameCommand::QUIT},
-		{"CHAT",			GameCommand::CHAT},
-		{"WHO",				GameCommand::WHO},
-		{"GROUP_CREATE",	GameCommand::GROUP_CREATE},
-		{"GROUP_INVITE",	GameCommand::GROUP_INVITE},
-		{"GROUP_JOIN",		GameCommand::GROUP_JOIN},
-		{"GROUP_LEAVE",		GameCommand::GROUP_LEAVE},
-		{"TAKE",			GameCommand::TAKE},
-		{"DROP",			GameCommand::DROP},
-		{"INVENTORY",		GameCommand::INVENTORY},
-		{"TALK",			GameCommand::TALK},
-		{"ATTACK",			GameCommand::ATTACK},
-		{"STATUS",			GameCommand::STATUS},
-		{"QUEST",			GameCommand::QUEST},
-		{"QUESTS",			GameCommand::QUESTS},
-		{"EQUIP",			GameCommand::EQUIP},
-		{"ITEM_INFO",		GameCommand::ITEM_INFO},
-		{"HELP",			GameCommand::HELP}
+		{"LOOK",				GameCommand::LOOK},
+		{"MOVE",				GameCommand::MOVE},
+		{"QUIT",				GameCommand::QUIT},
+		{"CHAT GLOBAL",			GameCommand::CHAT_GLOBAL},
+		{"CHAT ROOM",			GameCommand::CHAT_ROOM},
+		{"CHAT GROUP",			GameCommand::CHAT_GROUP},
+		{"WHO",					GameCommand::WHO},
+		{"GROUP CREATE",		GameCommand::GROUP_CREATE},
+		{"GROUP INVITE",		GameCommand::GROUP_INVITE},
+		{"GROUP JOIN",			GameCommand::GROUP_JOIN},
+		{"GROUP LEAVE",		GameCommand::GROUP_LEAVE},
+		{"TAKE",				GameCommand::TAKE},
+		{"DROP",				GameCommand::DROP},
+		{"INVENTORY",			GameCommand::INVENTORY},
+		{"TALK",				GameCommand::TALK},
+		{"ATTACK",				GameCommand::ATTACK},
+		{"STATUS",				GameCommand::STATUS},
+		{"QUEST",				GameCommand::QUEST},
+		{"QUESTS",				GameCommand::QUESTS},
+		{"EQUIP",				GameCommand::EQUIP},
+		{"SHOWMYMONEYPLS",		GameCommand::SHOWMYMONEYPLS},
+		{"ITEM_INFO",			GameCommand::ITEM_INFO},
+		{"HELP",				GameCommand::HELP}
 	};
 
 	auto it = game_map.find(cmd_str);
@@ -199,6 +202,38 @@ void	captalize_the_string(std::string& text) {
 }
 
 
+// * Remove the last word of 'text' and return it. *
+std::string	pop_last_word(std::string& text) {
+	size_t	index = text.find_last_of(' ');
+	if (index == std::string::npos) {
+		std::string word = text;
+		text.clear();
+		return word;
+	}
+
+	std::string word = text.substr(index + 1);
+	text = clean_line(text.substr(0, index));
+	return word;
+}
+
+
+// * Convert a quantity, return 0 if it is not a number from 1 to MAX_GIVE_QUANTITY. *
+int	parse_quantity(const std::string& text) {
+	int value = 0;
+
+	for (char c : text) {
+		if (!std::isdigit(static_cast<unsigned char>(c)))
+			return 0;
+		value = value * 10 + (c - '0');
+		// Checked at each digit so a huge number can't overflow the int
+		if (value > MAX_GIVE_QUANTITY)
+			return 0;
+	}
+
+	return value;
+}
+
+
 // ============================================================================
 // =========================       METHODS      ===============================
 // ============================================================================
@@ -237,7 +272,7 @@ void	CommandHandler::processCommand(TCPSession& session, const std::string& raw_
 
 
 // * Handle the commands typed in the server console. *
-void	CommandHandler::processAdminCommand(const std::string& raw_line) {
+void	CommandHandler::processAdminCommand(const std::string& raw_line, std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions) {
 	std::string raw_command = clean_line(raw_line);
 
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -256,15 +291,52 @@ void	CommandHandler::processAdminCommand(const std::string& raw_line) {
 		else
 			print_log_warn("Console", errCantKillPlayer(argument));
 	}
+	else if (command == "GIVE") {
+		// Read from the end: a player name can contain spaces, an item id can't
+		std::string player_name = argument;
+		std::string quantity_str = pop_last_word(player_name);
+		std::string item_id = pop_last_word(player_name);
+		if (player_name.empty()) {
+			print_log_warn("Console", ERR_GIVE_CMD);
+			return;
+		}
+
+		int quantity = parse_quantity(quantity_str);
+		if (quantity == 0) {
+			print_log_warn("Console", errCantGiveQuantity(quantity_str, MAX_GIVE_QUANTITY));
+			return;
+		}
+
+		lower_the_string(item_id);
+
+		ReturnState state = _manager.adminGive(player_name, item_id, quantity);
+		if (state == ReturnState::VALID) {
+			print_log("Console", SuccessAdminGive(player_name, item_id, quantity));
+			// Tell the player. An "EVT" line: the GUI skips it, an unexpected "OK" would block its reply queue
+			for (auto& it : sessions) {
+				if (it.second->getUsername() == player_name)
+					it.second->add_msg_to_buffer(GiveItemEvent(item_id, quantity));
+			}
+		}
+		else if (state == ReturnState::PLAYER_NOT_FOUND)
+			print_log_warn("Console", errCantGivePlayer(player_name));
+		else
+			print_log_warn("Console", errCantGiveItem(item_id));
+	}
 }
 
 
 // If a player is disconnected other than with the "QUIT" command, the player need to be properly disconnected (finish the combat, clear the ptr...)
 void	CommandHandler::clearDisconnectedPlayer(TCPSession &session) {
+	const std::string player_name = session.getUsername();
+
 	// If the player already left with "QUIT" (ex: ctrl + c right after), he is already saved: nothing to do.
-	if (!_manager.checkIfUserExist(session.getUsername()))
+	if (player_name.empty() || !_manager.checkIfUserExist(session.getUsername()))
 		return;
+
+	const std::string zone = _manager.getPlayerRoom(player_name);
 	_manager.disconnectPlayer(session.getUsername());
+	_evt_handler.TCP_spawn_event(player_name, zone, false);
 }
 
 
@@ -353,6 +425,7 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 		case GameCommand::MOVE:			commandMove(session, argument);			break;
 		case GameCommand::TAKE:			commandTake(session, argument);			break;
 		case GameCommand::DROP:			commandDrop(session, argument);			break;
+		case GameCommand::STATUS:		commandStatus(session, argument);		break;
 		case GameCommand::INVENTORY:	commandInventory(session, argument);	break;
 		case GameCommand::QUESTS:		commandQuests(session, argument);		break;
 		case GameCommand::QUEST:		commandQuestInfo(session, argument);	break;
@@ -361,11 +434,15 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 		case GameCommand::ITEM_INFO:	commandItemStat(session, argument);		break;
 		case GameCommand::EQUIP:		commandEquip(session, argument);		break;
 		case GameCommand::HELP:			commandHelpGame(session, argument);		break;
-		case GameCommand::CHAT:			commandChat(session, argument);			break;
+		case GameCommand::CHAT_GLOBAL:	commandChat(session, argument, CHAT_SCOPE::GLOBAL);	break;
+		case GameCommand::CHAT_ROOM:	commandChat(session, argument, CHAT_SCOPE::LOCAL);	break;
+		case GameCommand::CHAT_GROUP:	commandChat(session, argument, CHAT_SCOPE::GROUP);	break;
 		case GameCommand::GROUP_CREATE:	commandGroupCreate(session, argument);	break;
 		case GameCommand::GROUP_INVITE:	commandGroupInvite(session, argument);	break;
 		case GameCommand::GROUP_JOIN:	commandGroupJoin(session, argument);	break;
 		case GameCommand::GROUP_LEAVE:	commandGroupLeave(session, argument);	break;
+		// for the GUI
+		case GameCommand::SHOWMYMONEYPLS: commandGUIShowMoney(session, argument);	break;
 		default:						commandUnknown(session, command);
 	}
 
@@ -378,6 +455,17 @@ void	CommandHandler::handleCombatCommand(TCPSession &session, const std::string 
 	// Clear the line received
 	std::string raw_command = clean_line(raw_line);
 	print_server_log_message(session, logCommandEntered(raw_command));
+
+	// if the player need to input something during a battle
+	if (_manager.isWaitingInput(session.getUsername())) {
+		lower_the_string(raw_command);
+
+		// send his input
+		for (const std::string& msg : _manager.combatEnemyInput(session.getUsername(), raw_command))
+			session.add_msg_to_buffer(getTCP_OK_operation(msg));
+
+		return;
+	}
 
 	// Get the command and the arguments
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -498,8 +586,15 @@ void	CommandHandler::commandQuit(TCPSession& session, std::string& argument) {
 	std::ignore = argument;
 	print_server_log_message(session, LOG_QUIT_REQUEST);
 
-	// disconnect the player from the world
-	_manager.disconnectPlayer(session.getUsername());
+	const std::string player_name = session.getUsername();
+
+	if (_manager.checkIfUserExist(player_name)) {
+		const std::string zone = _manager.getPlayerRoom(player_name);
+
+		// disconnect the player from the world
+		_manager.disconnectPlayer(player_name);
+		_evt_handler.TCP_spawn_event(player_name, zone, false);
+	}
 
 	session.setSessionState(SessionState::CLOSING);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_BYE));
@@ -521,16 +616,32 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_USERNAME));
 		return;
 	}
+
 	if (argument.length() < 3 || argument.length() > 20) {
 		print_server_log_warning(session, ERR_LOG_INVALID_USERNAME);
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::INVALID_USERNAME));
 		return;
 	}
+
+	std::string copy_username = argument;
+	lower_the_string(copy_username);
+	if (copy_username == "gaster") {
+		print_server_log_warning(session, ERR_LOG_NAME_INVALID_GASTER);
+		session.add_msg_to_buffer("No. You Can'T");
+		return;
+	}
+	if (copy_username == "sans") {
+		print_server_log_warning(session, ERR_LOG_NAME_INVALID_SANS);
+		session.add_msg_to_buffer("Well... Someone already took that name.");
+		return;
+	}
+
 	if (_manager.checkIfUserExist(argument)) {
 		print_server_log_warning(session, ERR_LOG_NAME_IN_USE);
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NAME_IN_USE));
 		return;
 	}
+
 	if (_manager.checkIfPlayerExist(argument)) {
 		print_server_log_message(session, logUsernameAlreadyExist(argument));
 		session.add_msg_to_buffer(userAlreadyExist(argument));
@@ -543,8 +654,11 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 	session.setSessionState(SessionState::AUTHENTICATED);
 	_manager.createPlayer(argument);;
 
+	const std::string player_name = session.getUsername();
+	const std::string zone = _manager.getPlayerRoom(player_name);
+
 	print_server_log_message(session, LOG_JOINED_GAME);
-	_evt_handler.TCP_spawn_event(session);
+	_evt_handler.TCP_spawn_event(player_name, zone, true);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }
@@ -770,6 +884,7 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 	ReturnState command_state = _manager.isEnemyType(session.getUsername(), argument);
 	if (command_state == ReturnState::VALID) {
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.initCombat(session.getUsername())));
+		_evt_handler.TCP_combat_event(session, true);
 		commandCombatStatus(session, argument);
 		session.setSubSessionState(SubSessionState::IN_COMBAT);
 	}
@@ -779,8 +894,16 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 }
 
 
-void	CommandHandler::commandChat(TCPSession &session, std::string &argument) {
+void	CommandHandler::commandStatus(TCPSession &session, std::string &argument) {
 	std::ignore = argument;
+
+	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getPlayerStatus(session.getUsername())));
+}
+
+
+void	CommandHandler::commandChat(TCPSession &session, std::string &argument, CHAT_SCOPE scope) {
+	std::ignore = argument;
+	std::ignore = scope;
 	session.add_msg_to_buffer("Not implemented yet.");
 	return;
 }
@@ -833,7 +956,9 @@ void	CommandHandler::commandHelpGame(TCPSession &session, std::string &argument)
 	switch (help_cmd) {
 		case GameCommand::LOOK:			session.add_msg_to_buffer(getTCP_OK_operation(helpLookCommand));		break;
 		case GameCommand::MOVE:			session.add_msg_to_buffer(getTCP_OK_operation(helpMoveCommand));		break;
-		case GameCommand::CHAT:			session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::CHAT_GLOBAL:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::CHAT_GROUP:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::CHAT_ROOM:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
 		case GameCommand::WHO:			session.add_msg_to_buffer(getTCP_OK_operation(helpWhoCommand));			break;
 		case GameCommand::GROUP_CREATE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupCreateCommand));	break;
 		case GameCommand::GROUP_INVITE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupInviteCommand));	break;
@@ -851,6 +976,8 @@ void	CommandHandler::commandHelpGame(TCPSession &session, std::string &argument)
 		case GameCommand::ITEM_INFO:	session.add_msg_to_buffer(getTCP_OK_operation(helpInfoItemCommand));	break;
 		case GameCommand::HELP:			session.add_msg_to_buffer(getTCP_OK_operation(helpHelpCommand));		break;
 		case GameCommand::QUIT:			session.add_msg_to_buffer(getTCP_OK_operation(helpQuitCommand));		break;
+		// gui commands
+		case GameCommand::SHOWMYMONEYPLS:	break;
 	}
 	return;
 }
@@ -892,7 +1019,7 @@ void	CommandHandler::commandCombatAct(TCPSession &session, std::string& argument
 	session.add_msg_to_buffer(getTCP_OK_operation(result.message));
 
 	if (result.next_turn)
-		session.add_msg_to_buffer(getTCP_OK_operation(_manager.changeCombatWhoTurn(session.getUsername(), CombatTurn::ENTITY)));
+		session.add_msg_to_buffer(getTCP_OK_operation(_manager.changeCombatWhoTurn(session.getUsername(), CombatTurn::ENTITY, result.extra_delay)));
 
 	return;
 }
@@ -962,6 +1089,13 @@ void	CommandHandler::commandHelpCombat(TCPSession &session, std::string &argumen
 		case CombatCommand::HELP:	session.add_msg_to_buffer(getTCP_OK_operation(helpHelpCommand));			break;
 	}
 	return;
+}
+
+
+void	CommandHandler::commandGUIShowMoney(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+
+	session.add_msg_to_buffer(_manager.getPlayerMoneyForGUI(session.getUsername()));
 }
 
 
@@ -1061,7 +1195,10 @@ void	CommandHandler::commandLoggingUsernameKeep(TCPSession& session, std::string
 
 	session.setUsername(wanted_name);
 	session.setSessionState(SessionState::AUTHENTICATED);
+	
+	const std::string zone = _manager.getPlayerRoom(wanted_name);
 	print_server_log_message(session, LOG_JOINED_GAME);
+	_evt_handler.TCP_spawn_event(wanted_name, zone, true);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }
@@ -1130,11 +1267,13 @@ bool	CommandHandler::manageCombatTurn(TCPSession& session) {
 void	CommandHandler::manageCombatResult(TCPSession &session, CombatStatus& result, std::string& argument, const std::string& rewards) {
 	if (result == CombatStatus::PLAYER_LOSE) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_COMBAT_LOSE));
+		_evt_handler.TCP_death_event(session);
 		session.setSubSessionState(SubSessionState::MOVING);
 		return;
 	}
 	else if (result == CombatStatus::ENTITY_LOSE) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_COMBAT_WON));
+		_evt_handler.TCP_combat_event(session, false);
 
 		if (!rewards.empty())
 			session.add_msg_to_buffer(getTCP_OK_operation(rewards));
@@ -1150,6 +1289,7 @@ void	CommandHandler::manageCombatResult(TCPSession &session, CombatStatus& resul
 
 void	CommandHandler::manageCombatFinish(TCPSession &session) {
 	_manager.finishCombat(session.getUsername());
+	_evt_handler.TCP_combat_event(session, false);
 	session.setSubSessionState(SubSessionState::MOVING);
 }
 

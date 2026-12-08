@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 14:10:13 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/07 10:46:40 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include <unordered_map>
 
 # include "config/Enums.hpp"
+#include "server/TCP_EnumsType.hpp"
 
 class GasterManager;
 class TCPSession;
@@ -50,7 +51,7 @@ class CommandHandler {
 		void	commandDrop(TCPSession& session, std::string& argument);
 		void	commandInventory(TCPSession& session, std::string& argument);
 		void	commandQuests(TCPSession& session, std::string& argument);
-		void	commandChat(TCPSession& session, std::string& argument);
+		void	commandChat(TCPSession& session, std::string& argument, CHAT_SCOPE scope);
 		void	commandGroupCreate(TCPSession& session, std::string& argument);
 		void	commandGroupInvite(TCPSession& session, std::string& argument);
 		void	commandGroupJoin(TCPSession& session, std::string& argument);
@@ -63,6 +64,7 @@ class CommandHandler {
 		void	commandEquip(TCPSession& session, std::string& argument);
 		void	commandItemStat(TCPSession& session, std::string& argument);
 		void	commandHelpGame(TCPSession& session, std::string& argument);
+		void	commandGUIShowMoney(TCPSession& session, std::string& argument);
 		// combats
 		void	commandCombatAttack(TCPSession& session, std::string& argument);
 		void	commandCombatCheck(TCPSession& session, std::string& argument);
@@ -98,7 +100,7 @@ class CommandHandler {
 		~CommandHandler() = default;
 
 		void	processCommand(TCPSession& session, const std::string& raw_line);
-		void	processAdminCommand(const std::string& cmd);
+		void	processAdminCommand(const std::string& cmd, std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
 		void	clearDisconnectedPlayer(TCPSession& session);
 		void	updateCombats(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
 };

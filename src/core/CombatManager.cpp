@@ -6,19 +6,24 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 13:56:46 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:03:38 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <algorithm>
+# include <cctype>
+# include <memory>
 # include <random>
 # include <string>
 
-# include "core/CombatManager.hpp"
 # include "base_class/entities/Player.hpp"
 # include "base_class/entities/Entity.hpp"
 # include "base_class/entities/Enemy.hpp"
+# include "core/CombatManager.hpp"
+# include "core/DefaultBehavior.hpp"
 # include "core/DialogueManager.hpp"
+# include "core/CombatTypes.hpp"
+# include "core/custom_combat_behavior/VirovirokunBehavior.hpp"
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 
@@ -28,7 +33,10 @@
 // ============================================================================
 CombatManager::CombatManager(DialogueManager& dialogue_manager):
 	_dialogue_manager(dialogue_manager),
-	_rng(std::random_device{}()) {}
+	_rng(std::random_device{}()) {
+		_behaviors[EnemyBehavior::BASIC] = std::make_unique<DefaultBehavior>(_dialogue_manager, *this);
+		_behaviors[EnemyBehavior::VIROVIROKUN] = std::make_unique<VirovirokunBehavior>(_dialogue_manager, *this);
+	}
 
 
 // ============================================================================
@@ -50,13 +58,20 @@ void				CombatManager::finishCombat(Player *player) { player->setCombat(false); 
 const std::string	CombatManager::getCombatStats(Player *player, Entity *entity) const {
 	std::string result = "{ YOU: HP: ";
 
+	std::string name = entity->getName();
+
+	Enemy* enemy = dynamic_cast<Enemy*>(entity);
+	if (enemy && enemy->getCanBeSparedState())
+		name = "~" + name + "~";
+
 	result += std::to_string(player->getHealth());
 	result += "/";
 	result += std::to_string(player->getMaxHealth());
-	result += " | " + entity->getName() + ": HP: ";
+	result += " | " + name + ": HP: ";
 	result += std::to_string(entity->getHealth());
 	result += "/";
 	result += std::to_string(entity->getMaxHealth());
+	result += " }";
 
 	return result;
 }
@@ -106,14 +121,15 @@ const std::string	CombatManager::playerBasicAttack(Player *player, Entity *entit
 
 
 const std::string	CombatManager::enemyBasicAttack(Player *player, Entity *entity) {
-	setRandomSparedStatus(entity);
+	return enemyDealDamage(player, entity, entity->getAttackValue());
+}
 
+
+const std::string	CombatManager::enemyDealDamage(Player *player, Entity *entity, int raw_damage) {
 	// player chance
 	float bonus_chance = std::clamp((player->getLuck() * BONUS_CHANCE_MULTIPLIER), 0.0f, 100.0f);
 
-	int	entity_damage = entity->getAttackValue();
-
-	if (entity_damage <= 0)
+	if (raw_damage <= 0)
 		return actEnemyNoDamage(entity->getName());
 
 	// get random value from player defense
@@ -126,7 +142,9 @@ const std::string	CombatManager::enemyBasicAttack(Player *player, Entity *entity
 		}
 	}
 
-	int total_damage = entity_damage - player_defense;
+	raw_damage = std::min(raw_damage, player->getMaxHealth() / 3);
+
+	int total_damage = raw_damage - player_defense;
 
 	if (total_damage > 0) {
 		player->setHealth(player->getHealth() - total_damage);
@@ -137,40 +155,25 @@ const std::string	CombatManager::enemyBasicAttack(Player *player, Entity *entity
 
 
 // ACT
-ActReturn	CombatManager::enemyAct(Entity *entity, const std::string& action) {
+ActReturn			CombatManager::enemyAct(Entity *entity, CombatContext& context, const std::string& action) {
 	ActReturn	result;
 
-	switch (entity->getBehavior()) {
-		case EnemyBehavior::BASIC:			result = actDefault(entity, action);	break;
-		case EnemyBehavior::VIROVIROKUN:	result = actDefault(entity, action);	break;
-		case EnemyBehavior::MAUS:			result = actDefault(entity, action);	break;
-		case EnemyBehavior::KAWKAW:			result = actDefault(entity, action);	break;
-		case EnemyBehavior::SWATCHLINGS:	result = actDefault(entity, action);	break;
-		case EnemyBehavior::K_ROUND:		result = actDefault(entity, action);	break;
-		case EnemyBehavior::GUARD_DOG:		result = actDefault(entity, action);	break;
-		case EnemyBehavior::QUEEN:			result = actDefault(entity, action);	break;
-	}
+	Enemy* enemy = dynamic_cast<Enemy*>(entity);
+	if (!enemy)
+		return result;
 
-	return result;
+	return getBehavior(entity->getBehavior()).act(enemy, context, action);
 }
 
 
 // TURN
-const std::string	CombatManager::enemyTurn(Player* player, Entity* entity) {
-	std::string	result;
+EnemyTurnResult		CombatManager::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
+	return getBehavior(entity->getBehavior()).enemyTurn(player, entity, context);
+}
 
-	switch (entity->getBehavior()) {
-		case EnemyBehavior::BASIC:			result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::VIROVIROKUN:	result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::MAUS:			result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::KAWKAW:			result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::SWATCHLINGS:	result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::K_ROUND:		result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::GUARD_DOG:		result = enemyBasicAttack(player, entity);	break;
-		case EnemyBehavior::QUEEN:			result = enemyBasicAttack(player, entity);	break;
-	}
 
-	return result;
+InputResult			CombatManager::enemyResolve(Player *player, Entity *entity, CombatContext &context, const std::optional<std::string> &input) {
+	return getBehavior(entity->getBehavior()).resolveEnemyTurn(player, entity, context, input);
 }
 
 
@@ -246,11 +249,18 @@ const std::string	CombatManager::rewardsPlayer(Player *player, Enemy *enemy) {
 }
 
 
+// HELPER
+int					CombatManager::getRandomInt(int min, int max) {
+	std::uniform_int_distribution<int> r(min, max);
+	return r(_rng);
+}
+
+
 // ============================================================================
 // =====================         PRIVATE      =================================
 // ============================================================================
 
-bool		CombatManager::setRandomSparedStatus(Entity *entity) {
+bool				CombatManager::setRandomSparedStatus(Entity *entity) {
 	Enemy* enemy = dynamic_cast<Enemy*>(entity);
 	if (!enemy)
 		return false;
@@ -269,30 +279,10 @@ bool		CombatManager::setRandomSparedStatus(Entity *entity) {
 }
 
 
-ActReturn	CombatManager::actDefault(Entity *entity, const std::string &action) {
-	ActReturn result = {};
-	Enemy* enemy = dynamic_cast<Enemy*>(entity);
-	if (!enemy)
-		return result;
+CombatBehavior&		CombatManager::getBehavior(EnemyBehavior behavior) const {
+	auto it = _behaviors.find(behavior);
+	if (it == _behaviors.end())
+		it = _behaviors.find(EnemyBehavior::BASIC);
 
-	if (action == "talk")
-		result.message = actDefaultActTalk(enemy->getName());
-
-	else if (action == "check") {
-		if (enemy->getCanBeSparedState())
-			result.message = _dialogue_manager.getCanSpareText(enemy->getID());
-
-		else if (enemy->getMaxHealth() / 3 > enemy->getHealth())
-			result.message = _dialogue_manager.getLowHPText(enemy->getID());
-
-		else
-			result.message = _dialogue_manager.getCheckDialogue(enemy->getID());
-	}
-
-	else {
-		result.message = "Actions: TALK, CHECK";
-		result.next_turn = false;
-	}
-
-	return result;
+	return *it->second;
 }
