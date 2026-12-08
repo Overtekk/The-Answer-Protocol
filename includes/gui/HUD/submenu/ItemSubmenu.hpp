@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/07 15:44:07 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 10:04:49 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,9 @@ class ItemSubmenu : public SubmenuInterface {
         float		_text_scale = 40.0f;
         float       _spacing = 1.0f;
         float       _text_offset;
+        float       _item_text_start_x;
+        float       _item_text_start_y;
+
 
         std::vector<void (ItemSubmenu::*)()>	_updaters;
         std::vector<void (ItemSubmenu::*)()>	_drawers;

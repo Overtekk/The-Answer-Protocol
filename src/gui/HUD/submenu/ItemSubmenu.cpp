@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:50 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/07 15:57:07 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 10:04:30 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include "gui/connection/ServerLink.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "config/LoadedAssets.hpp"
+#include <cstddef>
 # include <string>
 # include <nlohmann/json.hpp>
 
@@ -38,6 +39,8 @@ ItemSubmenu::ItemSubmenu(
     Vector2   key_size = MeasureTextEx(_assets.font, "KEY", _text_scale, _spacing);
     
     _text_offset = (_background_dest.width - (use_size.x + toss_size.x + key_size.x)) / 3;
+
+    _item_text_start_y = use_size.y + 10;
 
     _updaters.push_back(&ItemSubmenu::_updateUse);
     _updaters.push_back(&ItemSubmenu::_updateToss);
@@ -90,6 +93,18 @@ void    ItemSubmenu::updateSubmodul(){
 	this->_updateIndex();
 	
 	(this->*_updaters[_index])();
+}
+
+void	ItemSubmenu::_drawUse() {
+    for (size_t i = 0; i < _items.size(); i++) {
+        DrawTextEx(_assets.font,
+            _items.at(i)->getID().c_str(),
+            {0, 0},
+            _text_scale,
+            _spacing,
+            WHITE
+        );
+    } 
 }
 
 void    ItemSubmenu::drawSubmenu() {
