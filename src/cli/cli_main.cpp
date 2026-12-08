@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:43:15 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:25:38 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,6 +75,9 @@ static const std::vector<std::string>	SHOP_COMMANDS = {
 
 enum class ClientMode {LOGIN, GAME, COMBAT, SHOP};
 static ClientMode client_mode = ClientMode::LOGIN;
+
+static bool key_mode = false;
+static bool frame_on_screen = false;
 
 
 static volatile sig_atomic_t cli_quit = 0;
@@ -145,6 +148,22 @@ static bool should_clear(const std::string& line) {
 // Print a line sent by the server: "[Server]" in blue, "OK" in green, "ERR 000 ERR_CODE" in red, the rest in white.
 // An empty line stays an empty line (without the "[Server]" tag).
 static void print_server_line(const std::string &line) {
+	// mini game
+	if (key_mode && line.rfind("OK [", 0) == 0 && isatty(STDOUT_FILENO)) {
+		std::cout << "\r\033[K";
+		std::cout << line.substr(3);
+		frame_on_screen = true;
+		return;
+	}
+
+	if (frame_on_screen && line.empty())
+		return;
+
+	if (frame_on_screen) {
+		std::cout << NEW_LINE;
+		frame_on_screen = false;
+	}
+
 	if (line.empty()) {
 		std::cout << NEW_LINE;
 		return;
@@ -259,6 +278,11 @@ static void	update_mode(const std::string& line) {
 	else if (line.rfind("OK You've entered - ", 0) == 0)
 		client_mode = ClientMode::SHOP;
 
+	else if (line == "OK " COMBAT_MINIGAME_START || line == "OK " MAUSE_GAME_START)
+		key_mode = true;
+	else if (line == "OK " COMBAT_MINIGAME_END)
+		key_mode = false;
+
 	else if (line == "OK " logLeaveShop)
 		client_mode = ClientMode::GAME;
 }
@@ -318,7 +342,7 @@ int main(int argc, char** argv) {
 
 			size_t pos;
 			// hide the current line
-			if (interactive)
+			if (interactive && !key_mode)
 				linenoiseHide(&edit_state);
 			while ((pos = buff.find('\n')) != std::string::npos) {
 				std::string line = buff.substr(0, pos);
@@ -341,12 +365,33 @@ int main(int argc, char** argv) {
 
 			// empty the line and show the user line
 			std::cout << std::flush;
-			if (interactive)
+			if (interactive && !key_mode)
 				linenoiseShow(&edit_state);
 		}
 
+		// combat mini game (read space)
+		if (interactive && key_mode && (fds[0].revents & POLLIN)) {
+			char c;
+
+			int read_result = read(STDIN_FILENO, &c, 1);
+			// read failed
+			if (read_result <= 0)
+				break;
+			// ctrl + c
+			if (c == 3)
+				break;
+
+			if (c == ' ') {
+				bool send_result = send_line(client_fd, SPACE_CMD);
+				if (!send_result) {
+					connect = false;
+					break;
+				}
+			}
+		}
+
 		// Checks what the client sends
-		if (interactive && (fds[0].revents & POLLIN)){
+		else if (interactive && (fds[0].revents & POLLIN)){
 			// get the line
 			char* read_state = linenoiseEditFeed(&edit_state);
 

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:03:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/30 14:56:54 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 14:16:44 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ class	CombatBehavior {
 		DialogueManager&	_dialogue_manager;
 		CombatManager&		_combat_manager;
 
-		const std::string	getCheckStatus(Enemy* enemy) const;
+		virtual const std::string	getCheckStatus(Enemy* enemy, const CombatContext& context) const;
 		const std::string	getActListCommands(const std::vector<std::string>& actions) const;
 
 	public :
@@ -43,6 +43,11 @@ class	CombatBehavior {
 
 		virtual EnemyTurnResult	enemyTurn(Player* player, Entity* entity, CombatContext& context) = 0;
 		virtual InputResult		resolveEnemyTurn(Player*, Entity* entity, CombatContext& context, const std::optional<std::string>& input);
+		virtual std::string		resolveMinigame(Enemy* enemy, CombatContext& context);
+
+		virtual std::string		completeMinigame(Enemy* enemy, CombatContext& context);
+		virtual std::string		nextFrame(CombatContext& context);
+		virtual void			jump(CombatContext& context);
 
 	protected :
 		virtual std::vector<std::string>	getActionNames() const = 0;

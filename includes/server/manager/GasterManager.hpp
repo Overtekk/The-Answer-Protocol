@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:10:55 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:40:47 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@ struct CombatMessage {
 	std::string	player_name;
 	std::string	text;
 	bool		combat_over = false;
+	bool		silent = false;
 };
 
 // Progress of a combat between player and enemy
@@ -169,6 +170,8 @@ class GasterManager {
 		void						finishCombat(const std::string& player_name);
 		ActReturn					combatAct(const std::string &player_name, const std::string& action);
 		bool						isWaitingInput(const std::string& player_name) const;
+		bool						isInMinigame(const std::string& player_name) const;
+		void						addMinigamePress(const std::string& player_name);
 		std::vector<std::string>	combatEnemyInput(const std::string& player_name, const std::string& input);
 		CombatTurn					getCombatWhoTurn(const std::string& player_name);
 		const std::string			changeCombatWhoTurn(const std::string& player_name, CombatTurn turn, std::chrono::milliseconds extra_delay = std::chrono::milliseconds(0));

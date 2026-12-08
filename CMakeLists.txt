@@ -71,6 +71,7 @@ set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 	src/core/CombatBehavior.cpp
 	src/core/DefaultBehavior.cpp
 	src/core/custom_combat_behavior/VirovirokunBehavior.cpp
+	src/core/custom_combat_behavior/MausBehavior.cpp
 	src/config/enemy_template.cpp
 	src/utils/files.cpp
 	src/utils/random.cpp

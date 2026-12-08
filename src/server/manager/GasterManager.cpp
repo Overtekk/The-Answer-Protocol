@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:14:40 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:46:13 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,10 @@
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 # include "utils.h"
+
+
+# define MIN_PRESS_DELAY_IN_MS	50
+# define FRAME_TIME_IN_MS	200
 
 
 // ============================================================================
@@ -541,6 +545,7 @@ const std::string	GasterManager::getItemStat(const std::string &player_name, con
 	return result;
 }
 
+
 // ============================================================================
 // ===================      COMMANDS - COMBATS       ==========================
 // ============================================================================
@@ -586,9 +591,11 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 		auto it = _combat_lists.find(name);
 		if (it == _combat_lists.end())
 			continue;
+
 		// get the combat stats
 		CombatProgress& combat = it->second;
 
+		// question over
 		if (combat.turn == CombatTurn::PLAYER && combat.context.answer_deadline && now >= *combat.context.answer_deadline) {
 			CombatMessage message1;
 			message1.player_name = name;
@@ -602,12 +609,96 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 			continue;
 		}
 
+		// mini game over
+		else if (combat.turn == CombatTurn::PLAYER && combat.context.minigame_deadline && now >= combat.context.minigame_deadline) {
+			combat.context.minigame_deadline.reset();
+
+			CombatMessage minigame_message;
+			minigame_message.text = COMBAT_MINIGAME_END;
+			minigame_message.player_name = name;
+			result.push_back(minigame_message);
+
+			CombatMessage resolve_message;
+			resolve_message.text = _combat_manager.resolveMinigame(combat.entity, combat.context);
+			resolve_message.player_name = name;
+			result.push_back(resolve_message);
+
+			if (combat.context.finish_combat) {
+				std::string raw_reward_msg;
+				trySpare(name, raw_reward_msg);
+
+				CombatMessage finish_message;
+				finish_message.text = _combat_manager.completeMinigame(combat.entity, combat.context);
+				finish_message.player_name = name;
+				result.push_back(finish_message);
+
+				CombatMessage reward_message;
+				reward_message.text = (!raw_reward_msg.empty()) ? raw_reward_msg : "GG";
+				reward_message.player_name = name;
+				result.push_back(reward_message);
+
+				CombatMessage combat_finish_message;
+				combat_finish_message.text = ACT_SUCCESS_SPARE;
+				combat_finish_message.player_name = name;
+				combat_finish_message.combat_over = true;
+				result.push_back(combat_finish_message);
+
+				finishCombat(name);
+
+				continue;
+			}
+
+			CombatMessage change_turn;
+			change_turn.text = changeCombatWhoTurn(name, CombatTurn::ENTITY);
+			change_turn.player_name = name;
+			result.push_back(change_turn);
+
+			continue;
+		}
+
 		// Nothing to do if it's the player turn or if the delay is not over
-		if (combat.turn != CombatTurn::ENTITY || now < combat.next_action_time)
+		else if (combat.turn != CombatTurn::ENTITY || now < combat.next_action_time)
 			continue;
 
+		// animation of mini games
+		else if (combat.context.next_frame && combat.messages.empty()) {
+			if (combat.context.next_frame > now)
+				continue;
+
+			combat.context.next_frame = now + std::chrono::milliseconds(FRAME_TIME_IN_MS);
+
+			CombatMessage frame;
+			frame.player_name = name;
+			frame.silent = true;
+			frame.text = _combat_manager.nextFrame(combat.entity, combat.context);
+			result.push_back(frame);
+
+			if (!combat.context.next_frame) {
+				CombatMessage combat_resume;
+				combat_resume.player_name = name;
+				combat_resume.text = COMBAT_MINIGAME_END;
+				result.push_back(combat_resume);
+
+				// damage
+				int player_hp_before = combat.player->getHealth();
+				InputResult input_result = _combat_manager.enemyResolve(combat.player, combat.entity, combat.context, std::nullopt);
+
+				if (!input_result.messages.empty()) {
+					for (const std::string& msg : input_result.messages)
+						combat.messages.push(msg);
+				}
+
+				logCombatEnemyDamage(player_hp_before, combat.player, combat.entity);
+
+
+				closeEnemyTurn(combat);
+			}
+
+			continue;
+		}
+
 		// The queue is empty: the enemy plays and we fill the queue with what happened
-		if (combat.messages.empty()) {
+		else if (combat.messages.empty()) {
 			int player_hp_before = combat.player->getHealth();
 
 			// wait for the player input for an action
@@ -645,7 +736,7 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 					combat.input_time_limit = turn_result.time_limit;
 				}
 				// simple turn: enemy deal damage to the player
-				else {
+				else if (!combat.context.next_frame) {
 					// get the damage of enemy
 					logCombatEnemyDamage(player_hp_before, combat.player, combat.entity);
 
@@ -655,6 +746,9 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 		}
 
 		// Send only ONE message, then wait for the delay before the next one
+		if (combat.messages.empty())
+			continue;
+
 		CombatMessage message;
 		message.player_name = name;
 		message.text = combat.messages.front();
@@ -666,6 +760,9 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 			// combat continue
 			if (combat.waiting_input)	// waiting for player input (turn of enemy)
 				combat.deadline = now + combat.input_time_limit;
+
+			else if (combat.context.next_frame)
+				combat.context.next_frame = now + std::chrono::milliseconds(FRAME_TIME_IN_MS);
 
 			else if (combat.end_status == CombatStatus::NOTHING) // turn of player
 				combat.turn = CombatTurn::PLAYER;
@@ -957,6 +1054,37 @@ bool						GasterManager::isWaitingInput(const std::string &player_name) const {
 		return true;
 
 	return false;
+}
+
+
+bool						GasterManager::isInMinigame(const std::string &player_name) const {
+	const auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return false;
+	}
+
+	return it->second.context.minigame_deadline.has_value() || it->second.context.next_frame;
+}
+
+
+void						GasterManager::addMinigamePress(const std::string &player_name) {
+	const auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return;
+	}
+
+	if (it->second.context.next_frame) {
+		_combat_manager.jump(it->second.entity, it->second.context);
+		return;
+	}
+
+	const auto now = std::chrono::steady_clock::now();
+	if (now - it->second.context.last_press >= std::chrono::milliseconds(MIN_PRESS_DELAY_IN_MS)) {
+		it->second.context.space_pressed++;
+	}
+	it->second.context.last_press = now;
 }
 
 
@@ -1490,6 +1618,7 @@ void			GasterManager::respawnPlayer(Player *player) {
 		print_log("GasterManager", SuccessPlayerRespawned(player->getName()));
 	}
 }
+
 
 // ============================================================================
 // ===================      COMMANDS - ADMIN         ==========================

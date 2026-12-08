@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 12:03:38 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 14:40:10 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,7 @@
 # include "core/DialogueManager.hpp"
 # include "core/CombatTypes.hpp"
 # include "core/custom_combat_behavior/VirovirokunBehavior.hpp"
+# include "core/custom_combat_behavior/MausBehavior.hpp"
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 
@@ -36,6 +37,7 @@ CombatManager::CombatManager(DialogueManager& dialogue_manager):
 	_rng(std::random_device{}()) {
 		_behaviors[EnemyBehavior::BASIC] = std::make_unique<DefaultBehavior>(_dialogue_manager, *this);
 		_behaviors[EnemyBehavior::VIROVIROKUN] = std::make_unique<VirovirokunBehavior>(_dialogue_manager, *this);
+		_behaviors[EnemyBehavior::MAUS] = std::make_unique<MausBehavior>(_dialogue_manager, *this);
 	}
 
 
@@ -174,6 +176,34 @@ EnemyTurnResult		CombatManager::enemyTurn(Player* player, Entity* entity, Combat
 
 InputResult			CombatManager::enemyResolve(Player *player, Entity *entity, CombatContext &context, const std::optional<std::string> &input) {
 	return getBehavior(entity->getBehavior()).resolveEnemyTurn(player, entity, context, input);
+}
+
+
+const std::string	CombatManager::resolveMinigame(Entity *entity, CombatContext &context) {
+	Enemy* enemy = dynamic_cast<Enemy*>(entity);
+	if (!enemy)
+		return "";
+
+	return getBehavior(entity->getBehavior()).resolveMinigame(enemy, context);
+}
+
+
+const std::string	CombatManager::completeMinigame(Entity *entity, CombatContext &context) {
+	Enemy* enemy = dynamic_cast<Enemy*>(entity);
+	if (!enemy)
+		return "";
+
+	return getBehavior(entity->getBehavior()).completeMinigame(enemy, context);
+}
+
+
+const std::string	CombatManager::nextFrame(Entity *entity, CombatContext &context) {
+	return getBehavior(entity->getBehavior()).nextFrame(context);
+}
+
+
+void			CombatManager::jump(Entity *entity, CombatContext &context) {
+	return getBehavior(entity->getBehavior()).jump(context);
 }
 
 
