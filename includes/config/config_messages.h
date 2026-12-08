@@ -83,6 +83,7 @@ inline std::string	DropItemEvent(const std::string& player_name, const std::stri
 inline std::string	StartFightEvent(const std::string& player_name) { return NAME_EVENT "START COMBAT: player " + player_name + " started a fight\n" ;}
 inline std::string	EndFightEvent(const std::string& player_name) { return NAME_EVENT "FINISH COMBAT: player " + player_name + " finished fighting\n" ;}
 inline std::string	DeathEvent(const std::string& player_name) { return NAME_EVENT "DEATH: player " + player_name + " died in combat\n" ;}
+inline std::string	GiveItemEvent(const std::string& item_id, int quantity) { return NAME_EVENT "GIVE ITEM: you received " + std::to_string(quantity) + "x " + item_id + "\n" ;}
 
 
 // ==============
@@ -107,6 +108,7 @@ inline std::string	SuccessPlayerRespawned(const std::string& player_name) { retu
 inline std::string	SuccessEntityDeleted(const std::string& entity_id) { return "entity \"" + entity_id + "\" has been deleted from the world."; }
 inline std::string	SuccessPlayerKilledByAdmin(const std::string& player_name) { return "player \"" + player_name + "\" has been killed by the admin."; }
 inline std::string	SuccessAdminKill(const std::string& player_name) { return "player \"" + player_name + "\" has been killed with success."; }
+inline std::string	SuccessAdminGive(const std::string& player_name, const std::string& item_id, int quantity) { return "gave " + std::to_string(quantity) + "x \"" + item_id + "\" to player \"" + player_name + "\"."; }
 inline std::string	SuccessPlayerEnteredShop(const std::string& player_name, const std::string& entity_name) { return "player \"" + player_name + "\" entered the shop of \"" + entity_name + "\"."; }
 inline std::string	SuccessPlayerLeavedShop(const std::string& player_name) { return "player \"" + player_name + "\" left the shop."; }
 
@@ -248,6 +250,7 @@ inline std::string	logEnterShop(const std::string& entity_name) { return "You've
 # define ERR_MISSING_SPAWN_KEY		"\"spawn\" is missing. Make sure a zone ID is named \"spawn\"."
 # define ERR_FAILED_CREATE_SOCKET	"Failed to create client socket."
 # define ERR_KILL_CMD				"usage: kill [player name]"
+# define ERR_GIVE_CMD				"usage: give [player name] [item id] [quantity]"
 
 inline std::string	errObject(const std::string& error) { return error; }
 
@@ -268,6 +271,9 @@ inline std::string	errEntityNotShop(const std::string& entity_name) { return "\"
 inline std::string	errItemNotInRoom(const std::string& player_name, const std::string& item_name) { return "player \"" + player_name + "\" can't take item \"" + item_name + "\": not in the room."; }
 inline std::string	errItemNotInInventory(const std::string& player_name, const std::string& item_name) { return "player \"" + player_name + "\" doesn't have item \"" + item_name + "\" in the inventory."; }
 inline std::string	errCantKillPlayer(const std::string& player_name) { return "can't kill '" + player_name + "': player not found."; }
+inline std::string	errCantGivePlayer(const std::string& player_name) { return "can't give to '" + player_name + "': player not found."; }
+inline std::string	errCantGiveItem(const std::string& item_id) { return "can't give '" + item_id + "': item doesn't exist."; }
+inline std::string	errCantGiveQuantity(const std::string& quantity, int max) { return "invalid quantity '" + quantity + "': expected a number from 1 to " + std::to_string(max) + "."; }
 
 // === ERRORS - TCP LOGS (same info as the TCP_responses.cpp errors) ===
 # define ERR_LOG_MISSING_USERNAME	"missing username."

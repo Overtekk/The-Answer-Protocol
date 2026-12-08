@@ -100,7 +100,7 @@ class CommandHandler {
 		~CommandHandler() = default;
 
 		void	processCommand(TCPSession& session, const std::string& raw_line);
-		void	processAdminCommand(const std::string& cmd);
+		void	processAdminCommand(const std::string& cmd, std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
 		void	clearDisconnectedPlayer(TCPSession& session);
 		void	updateCombats(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
 };

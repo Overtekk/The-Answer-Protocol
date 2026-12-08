@@ -1515,3 +1515,24 @@ ReturnState		GasterManager::adminKill(const std::string& player_name) {
 	print_log("GasterManager", SuccessPlayerKilledByAdmin(player_name));
 	return ReturnState::VALID;
 }
+
+
+// * Create new copies of an item and put them in the player inventory. *
+ReturnState		GasterManager::adminGive(const std::string& player_name, const std::string& item_id, int quantity) {
+	Player* player = getPlayer(player_name);
+	if (!player)
+		return ReturnState::PLAYER_NOT_FOUND;
+
+	if (_world_data.items.find(item_id) == _world_data.items.end())
+		return ReturnState::ITEM_NOT_FOUND;
+
+	// Each copy is a different object with its own unique id
+	for (int i = 0; i < quantity; ++i) {
+		Item* new_item = createItem(item_id);
+		if (!new_item)
+			return ReturnState::ITEM_NOT_FOUND;
+		player->addItemToInventory(new_item);
+	}
+
+	return ReturnState::VALID;
+}

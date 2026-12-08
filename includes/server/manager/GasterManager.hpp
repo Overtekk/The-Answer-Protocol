@@ -186,4 +186,5 @@ class GasterManager {
 
 		// --- ADMIN ---
 		ReturnState	adminKill(const std::string& player_name);
+		ReturnState	adminGive(const std::string& player_name, const std::string& item_id, int quantity);
 };

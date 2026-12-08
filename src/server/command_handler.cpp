@@ -27,6 +27,7 @@
 # include "utils.h"
 
 # define IGNORED_CHARS	" \t\r\n"
+# define MAX_GIVE_QUANTITY	100
 
 
 // ============================================================================
@@ -201,6 +202,38 @@ void	captalize_the_string(std::string& text) {
 }
 
 
+// * Remove the last word of 'text' and return it. *
+std::string	pop_last_word(std::string& text) {
+	size_t	index = text.find_last_of(' ');
+	if (index == std::string::npos) {
+		std::string word = text;
+		text.clear();
+		return word;
+	}
+
+	std::string word = text.substr(index + 1);
+	text = clean_line(text.substr(0, index));
+	return word;
+}
+
+
+// * Convert a quantity, return 0 if it is not a number from 1 to MAX_GIVE_QUANTITY. *
+int	parse_quantity(const std::string& text) {
+	int value = 0;
+
+	for (char c : text) {
+		if (!std::isdigit(static_cast<unsigned char>(c)))
+			return 0;
+		value = value * 10 + (c - '0');
+		// Checked at each digit so a huge number can't overflow the int
+		if (value > MAX_GIVE_QUANTITY)
+			return 0;
+	}
+
+	return value;
+}
+
+
 // ============================================================================
 // =========================       METHODS      ===============================
 // ============================================================================
@@ -239,7 +272,7 @@ void	CommandHandler::processCommand(TCPSession& session, const std::string& raw_
 
 
 // * Handle the commands typed in the server console. *
-void	CommandHandler::processAdminCommand(const std::string& raw_line) {
+void	CommandHandler::processAdminCommand(const std::string& raw_line, std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions) {
 	std::string raw_command = clean_line(raw_line);
 
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -257,6 +290,38 @@ void	CommandHandler::processAdminCommand(const std::string& raw_line) {
 			print_log("Console", SuccessAdminKill(argument));
 		else
 			print_log_warn("Console", errCantKillPlayer(argument));
+	}
+	else if (command == "GIVE") {
+		// Read from the end: a player name can contain spaces, an item id can't
+		std::string player_name = argument;
+		std::string quantity_str = pop_last_word(player_name);
+		std::string item_id = pop_last_word(player_name);
+		if (player_name.empty()) {
+			print_log_warn("Console", ERR_GIVE_CMD);
+			return;
+		}
+
+		int quantity = parse_quantity(quantity_str);
+		if (quantity == 0) {
+			print_log_warn("Console", errCantGiveQuantity(quantity_str, MAX_GIVE_QUANTITY));
+			return;
+		}
+
+		lower_the_string(item_id);
+
+		ReturnState state = _manager.adminGive(player_name, item_id, quantity);
+		if (state == ReturnState::VALID) {
+			print_log("Console", SuccessAdminGive(player_name, item_id, quantity));
+			// Tell the player. An "EVT" line: the GUI skips it, an unexpected "OK" would block its reply queue
+			for (auto& it : sessions) {
+				if (it.second->getUsername() == player_name)
+					it.second->add_msg_to_buffer(GiveItemEvent(item_id, quantity));
+			}
+		}
+		else if (state == ReturnState::PLAYER_NOT_FOUND)
+			print_log_warn("Console", errCantGivePlayer(player_name));
+		else
+			print_log_warn("Console", errCantGiveItem(item_id));
 	}
 }
 
