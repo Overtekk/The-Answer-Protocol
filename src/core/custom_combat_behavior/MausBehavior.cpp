@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 15:47:13 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 10:12:13 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -102,17 +102,25 @@ InputResult	MausBehavior::resolveEnemyTurn(Player* player, Entity *entity, Comba
 std::string	MausBehavior::resolveMinigame(Enemy* enemy, CombatContext& context) {
 	context.maus_caught += context.space_pressed;
 
-	if (context.maus_caught > NUMBER_OF_MAUS) {
+	if (context.maus_caught >= NUMBER_OF_MAUS) {
 		context.maus_caught = NUMBER_OF_MAUS;
-		// todo: enemy combat over
+		context.finish_combat = true;
+		enemy->setCanBeSparedState(true);
 	}
 
 	if (context.space_pressed > 0) {
-		std::string maus_caugth = _dialogue_manager.getLine(enemy->getID(), "act_result_won").value_or(maus_caugth);
+		std::string maus_caugth = _dialogue_manager.getLine(enemy->getID(), "act_result_won").value_or("");
 		return maus_caugth + std::to_string(context.maus_caught);
 	}
 
 	return _dialogue_manager.getLine(enemy->getID(), "act_result_failed").value_or("No mause caugth!");
+}
+
+
+std::string	MausBehavior::completeMinigame(Enemy *enemy, CombatContext &context) {
+	std::ignore = context;
+
+	return "All " + enemy->getName() + " are catched. There are no more left.";
 }
 
 

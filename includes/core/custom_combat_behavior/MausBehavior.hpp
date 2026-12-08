@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:41:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 15:19:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 09:44:03 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,8 +32,10 @@ class MausBehavior : public CombatBehavior {
 
 		EnemyTurnResult	enemyTurn(Player* player, Entity* entity, CombatContext& context) override;
 
-		InputResult		resolveEnemyTurn(Player*, Entity* entity, CombatContext& context, const std::optional<std::string>& input) override;
-		virtual std::string	resolveMinigame(Enemy* enemy, CombatContext& context) override;
+		InputResult				resolveEnemyTurn(Player*, Entity* entity, CombatContext& context, const std::optional<std::string>& input) override;
+		virtual std::string		resolveMinigame(Enemy* enemy, CombatContext& context) override;
+
+		virtual std::string		completeMinigame(Enemy* enemy, CombatContext& context) override;
 
 	protected :
 		std::vector<std::string>	getActionNames() const override;

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 10:31:04 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 15:17:55 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 08:59:20 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,6 +50,7 @@ struct CombatContext {
 
 	std::optional<std::chrono::steady_clock::time_point>	minigame_deadline;
 	bool	first_turn = true;
+	bool	finish_combat = false;
 };
 
 
