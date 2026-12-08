@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 10:19:35 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:46:13 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,7 @@
 
 
 # define MIN_PRESS_DELAY_IN_MS	50
+# define FRAME_TIME_IN_MS	200
 
 
 // ============================================================================
@@ -544,6 +545,7 @@ const std::string	GasterManager::getItemStat(const std::string &player_name, con
 	return result;
 }
 
+
 // ============================================================================
 // ===================      COMMANDS - COMBATS       ==========================
 // ============================================================================
@@ -658,6 +660,43 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 		else if (combat.turn != CombatTurn::ENTITY || now < combat.next_action_time)
 			continue;
 
+		// animation of mini games
+		else if (combat.context.next_frame && combat.messages.empty()) {
+			if (combat.context.next_frame > now)
+				continue;
+
+			combat.context.next_frame = now + std::chrono::milliseconds(FRAME_TIME_IN_MS);
+
+			CombatMessage frame;
+			frame.player_name = name;
+			frame.silent = true;
+			frame.text = _combat_manager.nextFrame(combat.entity, combat.context);
+			result.push_back(frame);
+
+			if (!combat.context.next_frame) {
+				CombatMessage combat_resume;
+				combat_resume.player_name = name;
+				combat_resume.text = COMBAT_MINIGAME_END;
+				result.push_back(combat_resume);
+
+				// damage
+				int player_hp_before = combat.player->getHealth();
+				InputResult input_result = _combat_manager.enemyResolve(combat.player, combat.entity, combat.context, std::nullopt);
+
+				if (!input_result.messages.empty()) {
+					for (const std::string& msg : input_result.messages)
+						combat.messages.push(msg);
+				}
+
+				logCombatEnemyDamage(player_hp_before, combat.player, combat.entity);
+
+
+				closeEnemyTurn(combat);
+			}
+
+			continue;
+		}
+
 		// The queue is empty: the enemy plays and we fill the queue with what happened
 		else if (combat.messages.empty()) {
 			int player_hp_before = combat.player->getHealth();
@@ -697,7 +736,7 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 					combat.input_time_limit = turn_result.time_limit;
 				}
 				// simple turn: enemy deal damage to the player
-				else {
+				else if (!combat.context.next_frame) {
 					// get the damage of enemy
 					logCombatEnemyDamage(player_hp_before, combat.player, combat.entity);
 
@@ -707,6 +746,9 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 		}
 
 		// Send only ONE message, then wait for the delay before the next one
+		if (combat.messages.empty())
+			continue;
+
 		CombatMessage message;
 		message.player_name = name;
 		message.text = combat.messages.front();
@@ -718,6 +760,9 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 			// combat continue
 			if (combat.waiting_input)	// waiting for player input (turn of enemy)
 				combat.deadline = now + combat.input_time_limit;
+
+			else if (combat.context.next_frame)
+				combat.context.next_frame = now + std::chrono::milliseconds(FRAME_TIME_IN_MS);
 
 			else if (combat.end_status == CombatStatus::NOTHING) // turn of player
 				combat.turn = CombatTurn::PLAYER;
@@ -1019,7 +1064,7 @@ bool						GasterManager::isInMinigame(const std::string &player_name) const {
 		return false;
 	}
 
-	return it->second.context.minigame_deadline.has_value();
+	return it->second.context.minigame_deadline.has_value() || it->second.context.next_frame;
 }
 
 
@@ -1027,6 +1072,11 @@ void						GasterManager::addMinigamePress(const std::string &player_name) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
 		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return;
+	}
+
+	if (it->second.context.next_frame) {
+		_combat_manager.jump(it->second.entity, it->second.context);
 		return;
 	}
 
@@ -1568,6 +1618,7 @@ void			GasterManager::respawnPlayer(Player *player) {
 		print_log("GasterManager", SuccessPlayerRespawned(player->getName()));
 	}
 }
+
 
 // ============================================================================
 // ===================      COMMANDS - ADMIN         ==========================

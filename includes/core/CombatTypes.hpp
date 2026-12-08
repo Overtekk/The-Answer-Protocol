@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 10:31:04 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 10:15:54 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:26:50 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,6 +47,11 @@ struct CombatContext {
 	// for maus
 	int	maus_caught = 0;
 	int	space_pressed = 0;
+	int mause_attacking = 0;
+	std::vector<int>	mause_pos;
+	int	jump_tick = 0;
+	int	mause_hit = 0;
+	std::optional<std::chrono::steady_clock::time_point>	next_frame;
 
 	std::optional<std::chrono::steady_clock::time_point>	minigame_deadline;
 	std::chrono::steady_clock::time_point					last_press;

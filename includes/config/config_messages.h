@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 15:01:44 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 14:11:19 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,6 +54,8 @@
 # define COMBAT_MINIGAME_START		"- combat minigame started -"
 # define COMBAT_MINIGAME_END		"- combat minigame ended -"
 # define SPACE_CMD					"SPACE"
+
+# define MAUSE_GAME_START			"Mauses are coming! Press [SPACE] to avoid them!"
 
 inline std::string	userAlreadyExist(const std::string& player_name) {
 	return (

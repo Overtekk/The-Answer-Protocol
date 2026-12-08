@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:41:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 09:44:03 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 14:17:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,9 @@ class CombatManager;
 
 
 class MausBehavior : public CombatBehavior {
+	private :
+		std::string	drawTrack(const CombatContext& context) const;
+
 	public :
 		MausBehavior(DialogueManager& dialogue_manager, CombatManager& combat_manager);
 		~MausBehavior() override = default;
@@ -36,6 +39,8 @@ class MausBehavior : public CombatBehavior {
 		virtual std::string		resolveMinigame(Enemy* enemy, CombatContext& context) override;
 
 		virtual std::string		completeMinigame(Enemy* enemy, CombatContext& context) override;
+		virtual std::string		nextFrame(CombatContext& context) override;
+		virtual void			jump(CombatContext& context) override;
 
 	protected :
 		std::vector<std::string>	getActionNames() const override;

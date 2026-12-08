@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:39:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:02:14 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:41:33 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,13 +74,14 @@ std::vector<std::string>	TCPSession::extractCompleteLines() {
 }
 
 // * Add the message in paramaters to the output buffer. Add a new line if there is not. *
-void	TCPSession::add_msg_to_buffer(const std::string& msg) {
+void	TCPSession::add_msg_to_buffer(const std::string& msg, bool log) {
 	if (msg.empty()) {
 		return;
 	}
 
 	// Log everything the server sends to this client
-	print_server_log_response(*this, msg);
+	if (log)
+		print_server_log_response(*this, msg);
 
 	_out_buffer += msg;
 	if (msg.back() != '\n') {

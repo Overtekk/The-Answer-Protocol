@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 09:50:16 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 14:40:10 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -194,6 +194,16 @@ const std::string	CombatManager::completeMinigame(Entity *entity, CombatContext 
 		return "";
 
 	return getBehavior(entity->getBehavior()).completeMinigame(enemy, context);
+}
+
+
+const std::string	CombatManager::nextFrame(Entity *entity, CombatContext &context) {
+	return getBehavior(entity->getBehavior()).nextFrame(context);
+}
+
+
+void			CombatManager::jump(Entity *entity, CombatContext &context) {
+	return getBehavior(entity->getBehavior()).jump(context);
 }
 
 

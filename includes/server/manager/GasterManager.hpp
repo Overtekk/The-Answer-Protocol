@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 15:37:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:40:47 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@ struct CombatMessage {
 	std::string	player_name;
 	std::string	text;
 	bool		combat_over = false;
+	bool		silent = false;
 };
 
 // Progress of a combat between player and enemy

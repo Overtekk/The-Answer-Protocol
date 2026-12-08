@@ -6,28 +6,34 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 10:25:38 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:30:03 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <chrono>
+# include <algorithm>
+# include <chrono>
 # include <optional>
 # include <tuple>
 # include <string>
 # include <vector>
 
-# include "core/custom_combat_behavior/MausBehavior.hpp"
 # include "base_class/entities/Entity.hpp"
 # include "base_class/entities/Enemy.hpp"
 # include "base_class/entities/Player.hpp"
 # include "core/CombatManager.hpp"
 # include "core/CombatTypes.hpp"
 # include "core/DialogueManager.hpp"
+# include "core/custom_combat_behavior/MausBehavior.hpp"
+# include "config/config_messages.h"
 
 
 # define NUMBER_OF_MAUS	120
 # define TIME_OF_PLAYER_ACT_IN_SEC	3
-# define NUMBER_OF_MOUSE_DURING_ATTACK	5
+# define MIN_NUMBER_OF_MOUSE_DURING_ATTACK	3
+# define MAX_NUMBER_OF_MOUSE_DURING_ATTACK	11
+# define TRACK_WIDTH	14
+# define JUMP_FRAME	2
+# define LANDING_FRAMES	2
 
 # define ACT_CATCH	"catch"
 
@@ -42,65 +48,52 @@ MausBehavior::MausBehavior(DialogueManager& dialogue_manager, CombatManager& com
 // ============================================================================
 // =====================         PUBLIC      ==================================
 // ============================================================================
-EnemyTurnResult	MausBehavior::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
+EnemyTurnResult				MausBehavior::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
 	std::ignore = player;
 	std::ignore = entity;
-	std::ignore = context;
 
 	EnemyTurnResult result;
 
-	// int r_index;
-	// r_index = _combat_manager.getRandomInt(0, 1);
+	context.mause_pos.clear();
+	context.jump_tick = 0;
+	context.mause_hit = 0;
 
-	// if (r_index == 0) {
-	// 	context.expected_dodge = DODGE_RIGHT;
-	// 	result.messages.push_back("A syringe is coming from the LEFT! Type \"dodge left\" or \"dodge right\"!");
-	// }
-	// else {
-	// 	context.expected_dodge = DODGE_LEFT;
-	// 	result.messages.push_back("A syringe is coming from the RIGHT! Type \"dodge left\" or \"dodge right\"!");
-	// }
+	int position = TRACK_WIDTH - 1;
 
-	// result.waiting_input = true;
+	context.mause_attacking = _combat_manager.getRandomInt(MIN_NUMBER_OF_MOUSE_DURING_ATTACK, MAX_NUMBER_OF_MOUSE_DURING_ATTACK);
 
-	// if (context.first_turn) {
-	// 	result.time_limit = std::chrono::seconds(FIRST_TIME_DODGE_TIME_IN_SEC);
-	// 	context.first_turn = false;
-	// }
-	// else
-	// 	result.time_limit = std::chrono::seconds(DODGE_TIME_IN_SEC);
+	for (int attacking_mause = 0; attacking_mause < context.mause_attacking ; attacking_mause++) {
+		context.mause_pos.push_back(position);
+		position += _combat_manager.getRandomInt(5, 9);
+	}
+
+	result.messages.push_back(MAUSE_GAME_START);
+	context.next_frame = std::chrono::steady_clock::now();
 
 	return result;
 }
 
 
-InputResult	MausBehavior::resolveEnemyTurn(Player* player, Entity *entity, CombatContext &context, const std::optional<std::string> &input) {
+InputResult					MausBehavior::resolveEnemyTurn(Player* player, Entity *entity, CombatContext &context, const std::optional<std::string> &input) {
 	InputResult result;
 
 	std::ignore = input;
 
-	// // dodge success
-	// if (input && *input == context.expected_dodge) {
-	// 	result.messages.push_back("Dodged!");
-	// 	return result;
-	// }
-
-	// // dodge failed
-	// result.messages.push_back("FAILED. The syringe pricks you in the chest.");
-
-
-	int hit = 0; // temp
+	int hit = context.mause_hit;
 
 	int max_damage = ((player->getMaxHealth() / 3) * (NUMBER_OF_MAUS - context.maus_caught)) / NUMBER_OF_MAUS;
-	int damage = (max_damage * hit) / NUMBER_OF_MOUSE_DURING_ATTACK;
+	int damage = (max_damage * hit) / context.mause_attacking;
 
 	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage));
 
 	return result;
 }
 
-std::string	MausBehavior::resolveMinigame(Enemy* enemy, CombatContext& context) {
-	context.maus_caught += context.space_pressed;
+std::string					MausBehavior::resolveMinigame(Enemy* enemy, CombatContext& context) {
+	int mause_left = NUMBER_OF_MAUS - context.maus_caught;
+	int caught = std::min(context.space_pressed, mause_left);
+
+	context.maus_caught += caught;
 
 	if (context.maus_caught >= NUMBER_OF_MAUS) {
 		context.maus_caught = NUMBER_OF_MAUS;
@@ -110,17 +103,46 @@ std::string	MausBehavior::resolveMinigame(Enemy* enemy, CombatContext& context) 
 
 	if (context.space_pressed > 0) {
 		std::string maus_caugth = _dialogue_manager.getLine(enemy->getID(), "act_result_won").value_or("");
-		return maus_caugth + std::to_string(context.maus_caught);
+		return maus_caugth + std::to_string(caught);
 	}
 
 	return _dialogue_manager.getLine(enemy->getID(), "act_result_failed").value_or("No mause caugth!");
 }
 
 
-std::string	MausBehavior::completeMinigame(Enemy *enemy, CombatContext &context) {
+std::string					MausBehavior::completeMinigame(Enemy *enemy, CombatContext &context) {
 	std::ignore = context;
 
 	return "All " + enemy->getName() + " are catched. There are no more left.";
+}
+
+
+std::string					MausBehavior::nextFrame(CombatContext &context) {
+	for (int& position : context.mause_pos)
+		position--;
+
+	if (!context.mause_pos.empty() && context.mause_pos.front() < 0)
+		context.mause_pos.erase(context.mause_pos.begin());
+
+	if (context.mause_pos.empty())
+		context.next_frame.reset();
+
+	// hit
+	if (!context.mause_pos.empty() && context.mause_pos.front() == 0 && context.jump_tick <= LANDING_FRAMES)
+		context.mause_hit++;
+
+	std::string track = drawTrack(context);
+
+	if (context.jump_tick > 0)
+		context.jump_tick--;
+
+	return track;
+}
+
+
+void						MausBehavior::jump(CombatContext &context) {
+	if (context.jump_tick == 0)
+		context.jump_tick = JUMP_FRAME + LANDING_FRAMES;
 }
 
 
@@ -156,7 +178,7 @@ std::optional<ActReturn>	MausBehavior::actSpecific(Enemy* enemy, CombatContext& 
 }
 
 
-const std::string	MausBehavior::getCheckStatus(Enemy* enemy, const CombatContext& context) const {
+const std::string			MausBehavior::getCheckStatus(Enemy* enemy, const CombatContext& context) const {
 	std::string result;
 
 	result = enemy->getName() + ": HP: " + std::to_string(enemy->getHealth()) + " | Attack: 1x(n)MAUS (" + std::to_string(NUMBER_OF_MAUS - context.maus_caught) + ") | ";
@@ -171,4 +193,32 @@ const std::string	MausBehavior::getCheckStatus(Enemy* enemy, const CombatContext
 		result += _dialogue_manager.getCheckDialogue(enemy->getID());
 
 	return result;
+}
+
+
+std::string					MausBehavior::drawTrack(const CombatContext &context) const {
+	std::string track = "[ ";
+
+	for (int i = 0; i < TRACK_WIDTH; i++) {
+		bool mouse = std::find(context.mause_pos.begin(), context.mause_pos.end(), i) != context.mause_pos.end();
+
+		if (i == 0) {
+			if (context.jump_tick > 0 && context.jump_tick > LANDING_FRAMES)
+				track += "🔺";
+			else if (mouse)
+				track += "❌";
+			else
+				track += "❤️";
+		}
+		else {
+			if (mouse)
+				track += "🐁";
+			else
+				track += "▪️";
+		}
+
+		track += " ";
+	}
+
+	return track += "]";
 }

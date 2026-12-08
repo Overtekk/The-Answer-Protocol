@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:15:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 09:41:20 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 14:17:03 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,6 +75,14 @@ std::string	CombatBehavior::resolveMinigame(Enemy*, CombatContext&) {
 std::string	CombatBehavior::completeMinigame(Enemy*, CombatContext&) {
 	return "";
 }
+
+
+std::string	CombatBehavior::nextFrame(CombatContext&) {
+	return "";
+}
+
+
+void		CombatBehavior::jump(CombatContext&) {}
 
 
 // ============================================================================

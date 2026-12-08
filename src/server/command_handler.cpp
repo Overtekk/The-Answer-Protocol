@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 15:43:20 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:43:33 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -286,7 +286,7 @@ void	CommandHandler::updateCombats(std::unordered_map<int, std::unique_ptr<TCPSe
 			if (session.getUsername() != message.player_name)
 				continue;
 
-			session.add_msg_to_buffer(getTCP_OK_operation(message.text));
+			session.add_msg_to_buffer(getTCP_OK_operation(message.text), !message.silent);
 			if (message.combat_over)
 				session.setSubSessionState(SubSessionState::MOVING);
 			break;
@@ -389,13 +389,16 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 void	CommandHandler::handleCombatCommand(TCPSession &session, const std::string &raw_line) {
 	// Clear the line received
 	std::string raw_command = clean_line(raw_line);
-	print_server_log_message(session, logCommandEntered(raw_command));
 
 	// in a combat mini game
-	if (_manager.isInMinigame(session.getUsername()) && raw_command == SPACE_CMD) {
-		_manager.addMinigamePress(session.getUsername());
+	if (raw_command == SPACE_CMD) {
+		if (_manager.isInMinigame(session.getUsername())) {
+			_manager.addMinigamePress(session.getUsername());
+		}
 		return;
 	}
+
+	print_server_log_message(session, logCommandEntered(raw_command));
 
 	// if the player need to input something during a battle
 	if (_manager.isWaitingInput(session.getUsername())) {

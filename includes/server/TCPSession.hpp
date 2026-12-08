@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:39:18 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/16 13:36:14 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 15:40:41 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,7 @@ class TCPSession {
 		// --- NETWORK READER ---
 		OperationState				readData();
 		std::vector<std::string>	extractCompleteLines();
-		void						add_msg_to_buffer(const std::string& msg);
+		void						add_msg_to_buffer(const std::string& msg, bool log = true);
 		bool						hasDataToSend() const;
 		OperationState				sendPendingData();
 };
