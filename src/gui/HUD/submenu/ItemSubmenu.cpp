@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:50 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/08 10:04:30 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 10:19:56 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,8 @@ ItemSubmenu::ItemSubmenu(
     
     _text_offset = (_background_dest.width - (use_size.x + toss_size.x + key_size.x)) / 3;
 
-    _item_text_start_y = use_size.y + 10;
+    _item_text_start_pos.x = 10;
+    _item_text_start_pos.y = use_size.y + 10;
 
     _updaters.push_back(&ItemSubmenu::_updateUse);
     _updaters.push_back(&ItemSubmenu::_updateToss);
@@ -96,15 +97,19 @@ void    ItemSubmenu::updateSubmodul(){
 }
 
 void	ItemSubmenu::_drawUse() {
+    std::string id;
+    float   y_offset = 10;
     for (size_t i = 0; i < _items.size(); i++) {
+        id = _items.at(i)->getID();
         DrawTextEx(_assets.font,
-            _items.at(i)->getID().c_str(),
-            {0, 0},
+            id.c_str(),
+            {_item_text_start_pos.x, _item_text_start_pos.y + y_offset},
             _text_scale,
             _spacing,
             WHITE
         );
-    } 
+        y_offset += 10 + MeasureTextEx(_assets.font, id.c_str(), _text_scale, _spacing).y;
+    }
 }
 
 void    ItemSubmenu::drawSubmenu() {

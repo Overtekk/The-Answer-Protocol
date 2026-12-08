@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   GasterManager.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/02 12:02:43 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/08 10:23:56 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -1307,6 +1307,7 @@ Item*			GasterManager::createStartingWeapon(std::string& player_name) {
 
 	Item* raw = new_item.get();
 	_world_state.items[new_item->getUniqueID()] = std::move(new_item);
+
 	return raw;
 }
 

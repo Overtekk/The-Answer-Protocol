@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/08 10:04:49 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/08 10:08:10 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include "gui/connection/ServerLink.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "config/LoadedAssets.hpp"
+#include "raylib.h"
 # include <vector>
 // # include "raylib.h"
 
@@ -27,8 +28,7 @@ class ItemSubmenu : public SubmenuInterface {
         float		_text_scale = 40.0f;
         float       _spacing = 1.0f;
         float       _text_offset;
-        float       _item_text_start_x;
-        float       _item_text_start_y;
+        Vector2     _item_text_start_pos;
 
 
         std::vector<void (ItemSubmenu::*)()>	_updaters;
