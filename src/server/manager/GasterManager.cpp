@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 10:11:27 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/08 10:19:35 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,9 @@
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 # include "utils.h"
+
+
+# define MIN_PRESS_DELAY_IN_MS	50
 
 
 // ============================================================================
@@ -1027,7 +1030,11 @@ void						GasterManager::addMinigamePress(const std::string &player_name) {
 		return;
 	}
 
-	it->second.context.space_pressed++;
+	const auto now = std::chrono::steady_clock::now();
+	if (now - it->second.context.last_press >= std::chrono::milliseconds(MIN_PRESS_DELAY_IN_MS)) {
+		it->second.context.space_pressed++;
+	}
+	it->second.context.last_press = now;
 }
 
 
