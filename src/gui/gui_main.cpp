@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 13:36:59 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/09 17:26:39 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,11 +113,13 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
 		camera.update(room.getCurrentRoom());
 		TextBoxManager::access().updatedTextBoxes();
 
-		hud.update();
 		room.updateRoom();
 		data.user->debug_orientation();
-		if (TextBoxManager::access().boxQueuEmpty() and hud.isEnable() == false){
-			data.user->update();
+		if (TextBoxManager::access().boxQueuEmpty()){
+			if (hud.isEnable() == false) {
+				data.user->update();
+			}
+			hud.update();
 		}
 
         BeginDrawing();

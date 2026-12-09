@@ -10,7 +10,7 @@ world:
         west: "road_traffic"
         east: "carnival"
       spawns: ["dummy", "virovirokun"]
-      items: ["sugar"]
+      items: ["sugar", "bandage_max"]
 
   # CITY ROAD TRAFFIC
     road_traffic:

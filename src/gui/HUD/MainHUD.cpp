@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 11:37:33 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/07 15:44:30 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/09 11:15:25 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,16 +101,15 @@ void	MainHUD::update() {
     }
     
     if (_enable == true) {
-        if (IsKeyReleased(KEY_ENTER) == true) { _selected = true; }
-        else if (IsKeyReleased(_ENABLE_KEY) == true) { _selected = false; }
-
         // if selected is true, update the submenu insted of the top menu
         if (_selected == true) {
-            _SUBMENU[_index].submenu->updateSubmodul(); 
+            _selected = _SUBMENU[_index].submenu->updateSubmodul(); 
         }
         else {
             _updateIndex();
         }
+
+        if (IsKeyReleased(KEY_ENTER) == true) { _selected = true; }
     }
 }
 

@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:27:45 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/08 11:13:26 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/09 11:14:03 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,7 @@ class SubmenuInterface {
 
 		virtual			~SubmenuInterface() = default;
 
-        virtual void    updateSubmodul() = 0;
+        virtual int    	updateSubmodul() = 0;
     
         virtual void    drawSubmenu() = 0;
 };

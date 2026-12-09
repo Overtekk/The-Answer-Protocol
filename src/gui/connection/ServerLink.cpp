@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/08 13:43:39 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/09 11:32:40 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -194,7 +194,7 @@ const std::string	ServerLink::getTakeReply() {
 
 	// if the commande is not the take response
 	if (this->lines.front().find("OK taken=") != 0) {
-		// and if there is no movement error msg
+		// and if there is no take error msg
 		if (this->lines.front().find("ERR 408") == std::string::npos) {
 			// this is not our message
 			return ("");
@@ -232,6 +232,29 @@ const std::string	ServerLink::getInventoryReply() {
 		return (line);
 }
 
+const std::string	ServerLink::getDropReply() {
+	if (this->lines.empty() == true) { return ("");}
+
+	// if the commande is not the drop response
+	if (this->lines.front().find("OK dropped=") != 0) {
+		// and if there is no drop error msg
+		if (this->lines.front().find("ERR 404 ITEM_NOT_IN_INVENTORY") == std::string::npos) {
+			// this is not our message
+			return ("");
+		}
+	}
+
+	if (this->debug == true) {std::cout << "[DEBUG] Drop responce = [" << this->lines.front() << "]\n"; }
+
+	// get the command result ad pop it
+	std::string line = std::move(this->lines.front());
+	this->lines.pop();
+
+	// remove the commande TAKE from the commande_log to recall it later if needed
+	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::DROP), _commande_log.end());
+	return (line);
+}
+
 const std::string	ServerLink::look() {
 	// if look was already sent by someone we will wait the next call
 	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::LOOK) <= 0) {
@@ -261,6 +284,14 @@ const std::string	ServerLink::inventory() {
 	// if inventory was already sent by someone we will wait the next call
 	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::INENTORY) <= 0) {
 		this->send_commande("INVENTORY --details", Commande::INENTORY);
+	}
+	return (this->getInventoryReply());
+}
+
+const std::string	ServerLink::drop(const std::string &item_id) {
+	// if drop was already sent by someone we will wait the next call
+	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::DROP) <= 0) {
+		this->send_commande("DROP " + item_id, Commande::DROP);
 	}
 	return (this->getInventoryReply());
 }

@@ -6,17 +6,21 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:50 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/08 17:03:10 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/09 17:27:07 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "raylib.h"
+# include "gui/HUD/TextBoxs/DropItemTextBox.hpp"
+# include "gui/HUD/TextBoxs/TextBoxManager.hpp"
 # include "gui/HUD/submenu/ItemSubmenu.hpp"
 # include "gui/HUD/submenu/SubmenuInterface.hpp"
 # include "gui/connection/ServerLink.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "config/LoadedAssets.hpp"
-#include <cstddef>
+# include <algorithm>
+# include <cstddef>
+#include <linux/falloc.h>
 # include <string>
 # include <nlohmann/json.hpp>
 
@@ -33,6 +37,9 @@ ItemSubmenu::ItemSubmenu(
 {
     _background_src = {6, 1027, 521, 291};
     _background_dest = {GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f, 521 * _scale, 291 *_scale};
+    _top_bg_x = _background_dest.x - _background_dest.width / 2;
+    _top_bg_y = _background_dest.y - _background_dest.height / 2;
+    
 
     Vector2   use_size = MeasureTextEx(_assets.font, "USE", _text_scale, _spacing);
     Vector2   toss_size = MeasureTextEx(_assets.font, "TOSS", _text_scale, _spacing);
@@ -44,8 +51,8 @@ ItemSubmenu::ItemSubmenu(
     _text_offset = (_background_dest.width - (use_size.x + toss_size.x + key_size.x)) / 3;
 
 	_items_draw_box = Rectangle{
-		_background_dest.x - _background_dest.width / 3,
-		use_size.y + 10 + (_background_dest.y - _background_dest.height / 2) + 25,
+		_background_dest.x - _background_dest.width / 2.5f,
+		_top_bg_y + use_size.y + 10 + 25,
 		_background_dest.width - 10,
 		_background_dest.height - (25 + 10)
 	};
@@ -87,49 +94,119 @@ void	ItemSubmenu::getInventory() {
         if (item_data.is_object() == false) {
             if (item_data[1] == "consumable") {
                 _items.push_back(_data.getAddConsumable(item_data[0]));
-                std::cout << "DEBUG adding [" << item_data[0] << "]\n";
+                // std::cout << "DEBUG adding [" << item_data[0] << "]\n";
             }
             else if (item_data[1] == "key") {
                 _key_items.push_back(_data.getAddKey(item_data[0]));
-                std::cout << "DEBUG adding [" << item_data[0] << "]\n";
+                // std::cout << "DEBUG adding [" << item_data[0] << "]\n";
             }
         }
 	}
 	this->tmp = true;
 }
 
+void	ItemSubmenu::_sendDrop() {
+	if (_item_to_drop.empty() == false and _dropped != -1) {
+		if (_dropped == true) {
+			_link.send_commande("DROP " + _item_to_drop, Commande::DROP);
+		}
+		_dropped = -1;
+		_item_to_drop = "";
+	}
+}
+
+void	ItemSubmenu::_reciveDrop() {
+	std::string reply;
+
+	reply = _link.getDropReply();
+	if (reply.find("OK dropped=") != 0) {
+		return ;
+	}
+	tmp = false; // order on the next call to reset inventory
+	std::cout << "DROPPED [" << reply.substr(reply.find("=") + 1) << "]\n;";
+}
+
+int		ItemSubmenu::_updateItemIndex(size_t index, size_t vector_size) {
+	// 2 row, 6 line per row
+
+	if ((IsKeyReleased(KEY_W) or IsKeyReleased(KEY_UP)) and index > 0) {
+		return (index - 1);
+	}
+	else if ((IsKeyReleased(KEY_S) or IsKeyReleased(KEY_DOWN)) and index < (vector_size - 1)) {
+		return (index + 1);
+	}
+	else if ((IsKeyReleased(KEY_D) or IsKeyReleased(KEY_RIGHT)) and (vector_size > 6 and index < 6)) {
+		return (std::clamp(int(index + 6), 0, int(vector_size - 1)));
+	}
+	else if ((IsKeyReleased(KEY_A) or IsKeyReleased(KEY_LEFT)) and index >= 6) {
+		return (std::clamp(int(index - 6), 0, int(vector_size - 1)));
+	}
+	return (index);
+}
+
 void	ItemSubmenu::_updateUse() {
-    
+	if (_items.size() <= 0) { return; }
+	_items_index = _updateItemIndex(_items_index, _items.size());
 }
 
 void	ItemSubmenu::_updateToss() {
-    
+	std::string	id;
+
+	if (_items.size() <= 0) { return; }
+
+	_items_index = _updateItemIndex(_items_index, _items.size());
+	if (IsKeyReleased(KEY_ENTER) and _item_to_drop.empty()) {
+		id = _items.at(_items_index)->getID();
+		_item_to_drop = id;
+		std::cout << "TRYING DROPPING " << id << "\n";
+		TextBoxManager::access().addTextBox<DropItemTextBox>("Drop " + id + "?", _assets, &_dropped);
+	}
 }
 
 void	ItemSubmenu::_updateKey() {
-    
+	if (_key_items.size() <= 0) { return; }
+	_key_items_index = _updateItemIndex(_key_items_index, _key_items.size());
 }
 
-void    ItemSubmenu::updateSubmodul() {
+int    ItemSubmenu::updateSubmodul() {
     if (tmp == false) {
 		getInventory();
 	}
 
-	this->_updateIndex();
-	
-	// (this->*_updaters[_index])();
+	if (_selected == true){
+		if (IsKeyReleased(KEY_ESCAPE)) {
+			_selected = false;
+			_items_index = 0;
+			_key_items_index = 0;
+		}
+		(this->*_updaters[_index])();
+	}
+	else {
+		if (IsKeyReleased(KEY_ESCAPE)) {
+			tmp = false;
+			return (false);
+		}
+		this->_updateIndex();	
+		if (IsKeyReleased(KEY_ENTER)) { _selected = true; }
+	}
+
+	_reciveDrop();
+	_sendDrop();
+	return (true);
 }
 
-void	ItemSubmenu::_drawUse() {
+void    ItemSubmenu::_displayItemID(std::vector<VisualItem *> &items, size_t index) {
     std::string id;
     float   	x_offset = 0;
-    float   	y_offset = 10;
+    float   	y_offset = 10; // space betwen each item name
 
-    for (size_t i = 0; i < _items.size(); i++) {
-        id = _items.at(i)->getCopyID();
+    for (size_t i = 0; i < items.size(); i++) {
+        id = items.at(i)->getCopyID();
+        // if the id is too long, cut it
 		if (id.length() >= 15) {
 			id = id.substr(0, 12) + "...";
 		}
+
         DrawTextEx(_assets.font,
             id.c_str(),
             {_items_draw_box.x + x_offset, _items_draw_box.y + y_offset},
@@ -137,6 +214,17 @@ void	ItemSubmenu::_drawUse() {
             _spacing,
             WHITE
         );
+
+		// Draw a heart on the current item
+		if (i == index and _selected == true) {
+            DrawTexturePro(_assets.sprites.at("HUD"),
+            _heart_src,
+            {(_items_draw_box.x + x_offset) - 25, (_items_draw_box.y + y_offset) + 13, _heart_src.width, _heart_src.height},
+			{0, 0},
+            0,
+            WHITE);
+		}
+
         y_offset += 10 + 15;
 
 		if (y_offset + 15 >= _items_draw_box.y) {
@@ -147,44 +235,20 @@ void	ItemSubmenu::_drawUse() {
     }
 }
 
-void	ItemSubmenu::_drawToss() {
-    std::string id;
-	float   x_offset = 0;
-    float   y_offset = 10;
+void	ItemSubmenu::_drawUse() {
+    this->_displayItemID(_items, _items_index);
+}
 
-    for (size_t i = 0; i < _items.size(); i++) {
-        id = _items.at(i)->getID();
-        DrawTextEx(_assets.font,
-            id.c_str(),
-            {_items_draw_box.x + x_offset, _items_draw_box.y + y_offset},
-            _text_scale,
-            _spacing,
-            WHITE
-        );
-        y_offset += 10 + MeasureTextEx(_assets.font, id.c_str(), _text_scale, _spacing).y;
-    }
+void	ItemSubmenu::_drawToss() {
+    this->_displayItemID(_items, _items_index);
 }
 
 void	ItemSubmenu::_drawKey() {
-    std::string id;
-	float   x_offset = 0;
-    float   y_offset = 10;
-
-    for (size_t i = 0; i < _key_items.size(); i++) {
-        id = _key_items.at(i)->getID();
-        DrawTextEx(_assets.font,
-            id.c_str(),
-            {_items_draw_box.x + x_offset, _items_draw_box.y + y_offset},
-            _text_scale,
-            _spacing,
-            WHITE
-        );
-        y_offset += 10 + MeasureTextEx(_assets.font, id.c_str(), _text_scale, _spacing).y;
-    }
+   this->_displayItemID(_key_items, _key_items_index);
 }
 
 void    ItemSubmenu::drawSubmenu() {
-    float		start_x = (_background_dest.x - _background_dest.width / 2) + (_text_offset / 2);
+    float		start_x = _top_bg_x + (_text_offset / 2);
     std::string action;
     Vector2  	action_size; 
 
@@ -205,16 +269,16 @@ void    ItemSubmenu::drawSubmenu() {
 
         DrawTextEx(_assets.font,
             action.c_str(),
-            {start_x, (_background_dest.y - _background_dest.height / 2) + 25},
+            {start_x, _top_bg_y + 25},
             _text_scale,
             _spacing,
             WHITE
         );
 		// draw a heart to indicat user that he is on this submenu
-        if (i == size_t(_index)) { 
+        if (_selected == false and i == size_t(_index)) { 
             DrawTexturePro(_assets.sprites.at("HUD"),
             _heart_src,
-            {start_x - 25, (_background_dest.y - _background_dest.height / 2) + 35, _heart_src.width, _heart_src.height},
+            {start_x - 25, _top_bg_y + 35, _heart_src.width, _heart_src.height},
 			{0, 0},
             0,
             WHITE);
