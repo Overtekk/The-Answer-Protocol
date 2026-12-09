@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 10:48:53 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/08 15:46:09 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/09 15:06:37 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,11 +22,12 @@
 class EquipSubmenu : public SubmenuInterface {
 	private:
 		// Text constants
-		float	_text_scale = 20.0f;
+		float	_text_scale = 40.0f;
 		float	_spacing = 1.0f;
-		Vector2	_weapon_start_pos;
+		Vector2	_weapons_start_pos;
+		Vector2	_main_weapon_start_pos;
 
-		// VisualItemWeapon*				_main_weapon;
+		std::string						_main_weapon;
 		std::vector<VisualItemWeapon*>	_weapons;
 		int								_index = 0;
 		bool							tmp = false;

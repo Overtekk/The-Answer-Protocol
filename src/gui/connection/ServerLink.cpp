@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/08 15:23:40 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/09 11:31:49 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -216,7 +216,7 @@ const std::string	ServerLink::getInventoryReply() {
 	if (this->lines.empty() == true) { return ("");}
 
 		// if the commande is not the inventory response
-		if (this->lines.front().find("Item in") != 0) {
+		if (this->lines.front().find("OK Item in") != 0) {
 			// this is not our message
 			return ("");
 		}
@@ -260,7 +260,7 @@ const std::string	ServerLink::take(const std::string &item_id) {
 const std::string	ServerLink::inventory() {
 	// if inventory was already sent by someone we will wait the next call
 	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::INVENTORY) <= 0) {
-		this->send_commande("INVENTORY", Commande::INVENTORY);
+		this->send_commande("INVENTORY --details", Commande::INVENTORY);
 	}
 	return (this->getInventoryReply());
 }
