@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   VirovirokunBehavior.cpp                            :+:      :+:    :+:   */
+/*   virovirokun_behavior.cpp                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/04 14:19:07 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 15:41:31 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -210,7 +210,7 @@ std::optional<ActReturn>	VirovirokunBehavior::actSpecific(Enemy* enemy, CombatCo
 	}
 
 	result.message = format_question(*context.pending_question);
-	result.message += " | Answer with \"act 1/2/3\". You have " + std::to_string(QUESTION_TIME_IN_SEC) + " seconds to answer.";
+	result.message += " | Answer with \"ACT [number]\". You have " + std::to_string(QUESTION_TIME_IN_SEC) + " seconds to answer.";
 	result.next_turn = false;
 	return result;
 }

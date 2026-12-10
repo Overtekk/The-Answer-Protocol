@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   CombatManager.cpp                                  :+:      :+:    :+:   */
+/*   combat_manager.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 14:40:10 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 15:03:35 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,7 @@
 # include "core/DefaultBehavior.hpp"
 # include "core/DialogueManager.hpp"
 # include "core/CombatTypes.hpp"
+#include "core/custom_combat_behavior/KawKawBehavior.hpp"
 # include "core/custom_combat_behavior/VirovirokunBehavior.hpp"
 # include "core/custom_combat_behavior/MausBehavior.hpp"
 # include "config/Enums.hpp"
@@ -38,6 +39,7 @@ CombatManager::CombatManager(DialogueManager& dialogue_manager):
 		_behaviors[EnemyBehavior::BASIC] = std::make_unique<DefaultBehavior>(_dialogue_manager, *this);
 		_behaviors[EnemyBehavior::VIROVIROKUN] = std::make_unique<VirovirokunBehavior>(_dialogue_manager, *this);
 		_behaviors[EnemyBehavior::MAUS] = std::make_unique<MausBehavior>(_dialogue_manager, *this);
+		_behaviors[EnemyBehavior::KAWKAW] = std::make_unique<KawKawBehavior>(_dialogue_manager, *this);
 	}
 
 
@@ -202,7 +204,7 @@ const std::string	CombatManager::nextFrame(Entity *entity, CombatContext &contex
 }
 
 
-void			CombatManager::jump(Entity *entity, CombatContext &context) {
+void				CombatManager::jump(Entity *entity, CombatContext &context) {
 	return getBehavior(entity->getBehavior()).jump(context);
 }
 
