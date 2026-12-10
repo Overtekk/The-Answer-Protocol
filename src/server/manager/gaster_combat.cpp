@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:04:28 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 12:17:00 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 16:09:26 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,7 @@
 
 # define MIN_PRESS_DELAY_IN_MS	50
 # define FRAME_TIME_IN_MS	200
+# define NUMBER_TIME_IN_MS	500
 
 
 // ==========
@@ -99,6 +100,18 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 			if (finishMinigame(result, combat, name))
 				finishCombat(name);
 
+			continue;
+		}
+
+		// rolling numbers during the player mini game
+		else if (combat.turn == CombatTurn::PLAYER && combat.context.minigame_deadline && combat.context.next_number && now >= *combat.context.next_number) {
+			combat.context.next_number = now + std::chrono::milliseconds(NUMBER_TIME_IN_MS);
+
+			CombatMessage frame;
+			frame.player_name = name;
+			frame.silent = true;
+			frame.text = _combat_manager.nextFrame(combat.entity, combat.context);
+			result.push_back(frame);
 			continue;
 		}
 
@@ -447,16 +460,23 @@ void						GasterManager::addMinigamePress(const std::string &player_name) {
 		return;
 	}
 
-	if (it->second.context.next_frame) {
-		_combat_manager.jump(it->second.entity, it->second.context);
-		return;
+	if (it->second.entity->getBehavior() == EnemyBehavior::KAWKAW && it->second.context.minigame_deadline) {
+		it->second.context.is_space_pressed = true;
+		it->second.context.minigame_deadline = std::chrono::steady_clock::now();
 	}
 
-	const auto now = std::chrono::steady_clock::now();
-	if (now - it->second.context.last_press >= std::chrono::milliseconds(MIN_PRESS_DELAY_IN_MS)) {
-		it->second.context.space_pressed++;
+	else {
+		if (it->second.context.next_frame) {
+			_combat_manager.jump(it->second.entity, it->second.context);
+			return;
+		}
+
+		const auto now = std::chrono::steady_clock::now();
+		if (now - it->second.context.last_press >= std::chrono::milliseconds(MIN_PRESS_DELAY_IN_MS)) {
+			it->second.context.space_pressed++;
+		}
+		it->second.context.last_press = now;
 	}
-	it->second.context.last_press = now;
 }
 
 

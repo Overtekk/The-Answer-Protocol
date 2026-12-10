@@ -85,6 +85,7 @@ set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 	src/core/default_behavior.cpp
 	src/core/custom_combat_behavior/virovirokun_behavior.cpp
 	src/core/custom_combat_behavior/maus_behavior.cpp
+	src/core/custom_combat_behavior/kawkaw_behavior.cpp
 	src/config/enemy_template.cpp
 	src/utils/files.cpp
 )

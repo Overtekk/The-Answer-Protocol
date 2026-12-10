@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 10:59:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 11:14:47 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 16:45:56 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -195,7 +195,7 @@ Item*					GasterManager::createStartingWeapon(std::string& player_name) {
 
 	std::unique_ptr<Item> new_item = std::make_unique<ItemWeapon>(
 		item_id, item_name, "A spoon found in your kitchen. At least you can do damage!",
-		ItemType::WEAPON, 2, 0, 0, 1
+		ItemType::WEAPON, 8, 0, 0, 1
 	);
 
 	Item* raw = new_item.get();

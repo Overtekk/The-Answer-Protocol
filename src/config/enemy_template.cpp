@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 09:41:20 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:15:53 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 14:37:15 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,7 @@ const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 		} } },
 
 		// --- KAWKAW ---
-		{ "kawkaw", { EnemyBehavior::KAWKAW, 1, {
+		{ "kawkaw", { EnemyBehavior::KAWKAW, 5, {
 			{ "encounter", "Kawkaw wants to play! Help him!" },
 			{ "check_default", "It thinks battle is play. Loves scarecrows. " },
 			{ "neutral_1", "Kawkaw pecks the ground looking for treats." },

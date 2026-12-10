@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   MausBehavior.cpp                                   :+:      :+:    :+:   */
+/*   maus_behavior.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 15:30:03 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 16:13:08 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,7 @@
 # include "config/config_messages.h"
 
 
-# define NUMBER_OF_MAUS	120
+# define NUMBER_OF_MAUS	89
 # define TIME_OF_PLAYER_ACT_IN_SEC	3
 # define MIN_NUMBER_OF_MOUSE_DURING_ATTACK	3
 # define MAX_NUMBER_OF_MOUSE_DURING_ATTACK	11
@@ -88,6 +88,7 @@ InputResult					MausBehavior::resolveEnemyTurn(Player* player, Entity *entity, C
 
 	return result;
 }
+
 
 std::string					MausBehavior::resolveMinigame(Enemy* enemy, CombatContext& context) {
 	int mause_left = NUMBER_OF_MAUS - context.maus_caught;
