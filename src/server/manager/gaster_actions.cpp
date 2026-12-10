@@ -6,13 +6,14 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:15:47 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 11:20:09 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 17:12:36 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <memory>
 # include <string>
 # include <unordered_map>
+# include <nlohmann/json.hpp>
 
 # include "base_class/rooms/Room.hpp"
 # include "base_class/entities/Player.hpp"
@@ -161,15 +162,37 @@ ReturnState			GasterManager::equipNewWeapon(const std::string &player_name, cons
 }
 
 
+// * Build the JSON description of an item (used for the shop and for a real item). *
+static nlohmann::ordered_json	item_to_json(
+	const std::string& name, const std::string& description, ItemType type,
+	int damage, int hp, int bonus_min, int bonus_max
+) {
+	nlohmann::ordered_json json;
+
+	json["name"] = name;
+	json["description"] = description;
+	json["type"] = item_type_to_string(type);
+
+	if (type == ItemType::WEAPON) {
+		json["damage"] = damage;
+		if (bonus_min > 0) {
+			json["bonus_min"] = bonus_min;
+			json["bonus_max"] = bonus_max;
+		}
+	}
+	else if (type == ItemType::CONSUMABLE)
+		json["hp"] = hp;
+
+	return json;
+}
+
+
 const std::string	GasterManager::getItemStat(const std::string &player_name, const std::string &item_name, bool in_shop) {
 	Player* player = getPlayer(player_name);
 	if (!player)
 		return "";
 
-	std::string result = "";
-
 	// In a shop: look in the shop stock first (the item is not an instance yet, so read the config).
-	// If it is not found there, result stays empty and we look in the inventory below.
 	if (in_shop) {
 		NPCShop* npc_shop = nullptr;
 		const auto it_shop = _world_state.entities.find(player->getCurrentShop());
@@ -185,43 +208,48 @@ const std::string	GasterManager::getItemStat(const std::string &player_name, con
 			const auto it_config = _world_data.items.find(item_name);
 
 			if (it_stock != stock_list.end() && it_config != _world_data.items.end()) {
-				const ItemConfig& item = it_config->second;
+				const ItemConfig& config = it_config->second;
+				nlohmann::ordered_json json = item_to_json(config.name, config.description, config.type,
+					config.damage, config.hp, config.bonus_min, config.bonus_max);
 
-				result = "name: \"" + item.name + "\" | ";
-				result += "description: | \"" + item.description + "\" | ";
-				result += "type: " + item_type_to_string(item.type) + " | ";
+				// its damage is a secret until you buy it
+				if (config.name == "Ultimate Sword")
+					json["damage"] = "?";
 
-				if (item.type == ItemType::WEAPON) {
-					if (item.name == "Ultimate Sword")
-						result += "damage: ? | ";
-					else
-						result += "damage: " + std::to_string(item.damage) + " | ";
-
-					if (item.bonus_min > 0) {
-						result += "(bonus_min: " + std::to_string(item.bonus_min) + " | ";
-						result += "bonus_max: " + std::to_string(item.bonus_max) + ") | ";
-					}
-				}
-				else if (item.type == ItemType::CONSUMABLE)
-					result += "+ " + std::to_string(item.hp) + " HP | ";
-
-				result += "price: " + std::to_string(it_stock->second) + "$";
+				json["price"] = it_stock->second;
+				return json.dump();
 			}
 		}
 	}
 
-	// Not found in the shop (or not in a shop): look in the player inventory
-	if (result.empty()) {
-		std::optional<ItemID> item_id = player->getItemIdByName(item_name);
-		if (item_id == std::nullopt) {
-			print_log_warn("GasterManager", errCantFindItem(item_name));
-			return "";
-		}
+	Item* item = nullptr;
 
-		result = player->getItemStats(*item_id);
+	// 1. in the inventory
+	std::optional<ItemID> item_id = player->getItemIdByName(item_name);
+	if (item_id)
+		item = player->getItem(*item_id);
+
+	// 2. the equipped weapon
+	if (!item) {
+		Item* weapon = player->getEquippedWeapon();
+		if (weapon && weapon->getID() == item_name)
+			item = weapon;
 	}
 
-	return result;
+	// 3. on the floor of the room
+	if (!item) {
+		Room* room = getRoom(player->getZone());
+		if (room)
+			item = room->findItemByName(item_name);
+	}
+
+	if (!item) {
+		print_log_warn("GasterManager", errCantFindItem(item_name));
+		return "";
+	}
+
+	return item_to_json(item->getName(), item->getDescription(), item->getType(),
+		item->getDamage(), item->getHP(), item->getBonusMin(), item->getBonusMax()).dump();
 }
 
 

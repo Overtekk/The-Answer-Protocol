@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 10:59:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 16:45:56 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 17:12:46 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -190,7 +190,9 @@ Item*					GasterManager::createItem(const std::string& item_id) {
 
 
 Item*					GasterManager::createStartingWeapon(std::string& player_name) {
+	// the commands lowercase their argument, so the id must be lowercase too
 	std::string item_id = player_name + "_spoon";
+	lower_the_string(item_id);
 	std::string item_name = player_name + "_spoon";
 
 	std::unique_ptr<Item> new_item = std::make_unique<ItemWeapon>(

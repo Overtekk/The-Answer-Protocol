@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 16:19:49 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:03:11 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 17:12:38 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,7 +110,7 @@ bool	CommandHandler::parseGameCommand(const std::string& cmd_str, GameCommand& c
 		{"QUESTS",				GameCommand::QUESTS},
 		{"EQUIP",				GameCommand::EQUIP},
 		{"SHOWMYMONEYPLS",		GameCommand::SHOWMYMONEYPLS},
-		{"INFO ITEM",			GameCommand::ITEM_INFO},
+		{"ITEM INFO",			GameCommand::ITEM_INFO},
 		{"HELP",				GameCommand::HELP}
 	};
 
@@ -148,7 +148,7 @@ bool	CommandHandler::parseCombatCommand(const std::string& cmd_str, CombatComman
 bool	CommandHandler::parseShopCommand(const std::string& cmd_str, ShopCommand& cmd) {
 	static const std::unordered_map<std::string, ShopCommand> shop_map = {
 		{"ITEMS",		ShopCommand::ITEMS},
-		{"ITEM_INFO",	ShopCommand::ITEM_INFO},
+		{"ITEM INFO",	ShopCommand::ITEM_INFO},
 		{"INVENTORY",	ShopCommand::INVENTORY},
 		{"BUY",			ShopCommand::BUY},
 		{"QUIT",		ShopCommand::QUIT},
