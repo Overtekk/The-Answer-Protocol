@@ -60,6 +60,12 @@ set(GUI_MAIN		src/gui/gui_main.cpp)
 set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 	src/server/parser/parser.cpp
 	src/server/manager/gaster_manager.cpp
+	src/server/manager/gaster_actions.cpp
+	src/server/manager/gaster_combat.cpp
+	src/server/manager/gaster_dialogues.cpp
+	src/server/manager/gaster_quests.cpp
+	src/server/manager/gaster_shop.cpp
+	src/server/manager/gaster_world.cpp
 	src/server/tcp_event.cpp
 	src/server/tcp_socket.cpp
 	src/server/tcp_session.cpp
