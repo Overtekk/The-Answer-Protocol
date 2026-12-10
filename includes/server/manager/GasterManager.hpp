@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 11:08:52 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 12:14:57 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -106,6 +106,9 @@ class GasterManager {
 
 		// == COMBAT HELPER ==
 		void	closeEnemyTurn(CombatProgress& combat);
+		bool	finishMinigame(std::vector<CombatMessage>& result, CombatProgress& combat, const std::string& player_name);
+		void	animation_combat_logic(std::vector<CombatMessage>& result, CombatProgress& combat, const std::string& player_name,std::chrono::steady_clock::time_point now);
+		bool	simulate_enemy_turn(CombatProgress& combat, std::chrono::steady_clock::time_point now);
 
 	public :
 		// --- CONSTRUCTOR ---
