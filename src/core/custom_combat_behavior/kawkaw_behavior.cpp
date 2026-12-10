@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 15:55:26 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 16:42:21 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,12 +27,11 @@
 # include "config/config_messages.h"
 
 
-# define NUMBER_OF_MAUS	120
-# define MIN_NUMBER_OF_MOUSE_DURING_ATTACK	3
-# define MAX_NUMBER_OF_MOUSE_DURING_ATTACK	11
-# define TRACK_WIDTH	14
-# define JUMP_FRAME	2
-# define LANDING_FRAMES	2
+# define MIN_PATH_LENGTH		15
+# define MAX_PATH_LENGTH		30
+# define FRAMES_PER_CELL		4	// time given for each cell of the path
+# define PECK_STEPS_BACK		2
+# define NOT_ESCAPED_DAMAGE		20
 
 # define MAX_NUMBER_FIND		20
 # define MIN_NUMBER_FIND 		0
@@ -58,20 +57,18 @@ EnemyTurnResult				KawKawBehavior::enemyTurn(Player* player, Entity* entity, Com
 
 	EnemyTurnResult result;
 
-	context.mause_pos.clear();
-	context.jump_tick = 0;
-	context.mause_hit = 0;
+	context.crow_state = CrowState::SLEEP;
+	context.crow_frames = _combat_manager.getRandomInt(6, 12);
+	context.path_length = _combat_manager.getRandomInt(MIN_PATH_LENGTH, MAX_PATH_LENGTH);
+	context.attack_frames = context.path_length * FRAMES_PER_CELL;
+	context.heart_pos = 0;
+	context.pecks = 0;
+	context.has_moved = false;
+	context.just_pecked = false;
+	context.peck_done = false;
 
-	int position = TRACK_WIDTH - 1;
-
-	context.mause_attacking = _combat_manager.getRandomInt(MIN_NUMBER_OF_MOUSE_DURING_ATTACK, MAX_NUMBER_OF_MOUSE_DURING_ATTACK);
-
-	for (int attacking_mause = 0; attacking_mause < context.mause_attacking ; attacking_mause++) {
-		context.mause_pos.push_back(position);
-		position += _combat_manager.getRandomInt(5, 9);
-	}
-
-	result.messages.push_back(MAUSE_GAME_START);
+	result.messages.push_back("Play scarecrow! Press [SPACE] to reach the door, but NOT when KawKaw is watching!");
+	result.messages.push_back(COMBAT_MINIGAME_START);
 	context.next_frame = std::chrono::steady_clock::now();
 
 	return result;
@@ -79,14 +76,19 @@ EnemyTurnResult				KawKawBehavior::enemyTurn(Player* player, Entity* entity, Com
 
 
 InputResult					KawKawBehavior::resolveEnemyTurn(Player* player, Entity *entity, CombatContext &context, const std::optional<std::string> &input) {
-	InputResult result;
-
 	std::ignore = input;
 
-	int hit = context.mause_hit;
+	InputResult result;
+	bool escaped = context.heart_pos >= context.path_length - 1;
 
-	int max_damage = ((player->getMaxHealth() / 3) * (NUMBER_OF_MAUS - context.maus_caught)) / NUMBER_OF_MAUS;
-	int damage = (max_damage * hit) / context.mause_attacking;
+	int damage = context.pecks * entity->getAttackValue();
+	if (!escaped)
+		damage += NOT_ESCAPED_DAMAGE;
+
+	if (escaped)
+		result.messages.push_back("You slipped away!");
+	else
+		result.messages.push_back("KawKaw caught up with you!");
 
 	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage));
 
@@ -117,16 +119,75 @@ std::string					KawKawBehavior::resolveMinigame(Enemy* enemy, CombatContext& con
 
 
 std::string					KawKawBehavior::nextFrame(CombatContext& context) {
-	if (_combat_manager.getRandomInt(0, 5) == 0)
-		context.current_number = _combat_manager.getRandomInt(MIN_NUMBER_FIND, MAX_NUMBER_FIND);
-	else
-		context.current_number++;
+	// no attack running: this is the "find" mini game
+	if (!context.next_frame) {
+		if (_combat_manager.getRandomInt(0, 5) == 0)
+			context.current_number = _combat_manager.getRandomInt(MIN_NUMBER_FIND, MAX_NUMBER_FIND);
+		else
+			context.current_number++;
 
-	if (context.current_number > MAX_NUMBER_FIND)
-		context.current_number = 0;
+		if (context.current_number > MAX_NUMBER_FIND)
+			context.current_number = MIN_NUMBER_FIND;
 
-	return "[ " + std::to_string(context.current_number) + " ]";
+		return "[ " + std::to_string(context.current_number) + " ]";
+	}
+
+	// attack
+	context.attack_frames--;
+	context.crow_frames--;
+
+	// KawKaw changes state: sleep -> warn -> watch -> sleep
+	if (context.crow_frames <= 0) {
+		if (context.crow_state == CrowState::SLEEP) {
+			context.crow_state = CrowState::WARN;
+			context.crow_frames = 3;
+		}
+		else if (context.crow_state == CrowState::WARN) {
+			context.crow_state = CrowState::WATCH;
+			context.crow_frames = _combat_manager.getRandomInt(4, 7);
+			context.peck_done = false;
+		}
+		else {
+			context.crow_state = CrowState::SLEEP;
+			context.crow_frames = _combat_manager.getRandomInt(6, 12);
+		}
+	}
+
+	std::string frame = drawTrack(context);
+	context.has_moved = false;
+	context.just_pecked = false;
+
+	// end of the attack
+	if (context.heart_pos >= context.path_length - 1 || context.attack_frames <= 0)
+		context.next_frame.reset();
+
+	return frame;
 }
+
+
+void						KawKawBehavior::jump(CombatContext& context) {
+	// moving while he watches: peck!
+	if (context.crow_state == CrowState::WATCH) {
+		if (context.peck_done)
+			return;
+
+		context.peck_done = true;
+		context.just_pecked = true;
+		context.pecks++;
+		context.heart_pos -= PECK_STEPS_BACK;
+
+		if (context.heart_pos < 0)
+			context.heart_pos = 0;
+
+		return;
+	}
+
+	if (!context.has_moved) {
+		context.heart_pos++;
+		context.has_moved = true;
+	}
+}
+
 
 // ============================================================================
 // =====================         PRIVATE      =================================
@@ -167,3 +228,34 @@ std::optional<ActReturn>	KawKawBehavior::actSpecific(Enemy* enemy, CombatContext
 	return result;
 }
 
+
+std::string					KawKawBehavior::drawTrack(const CombatContext& context) const {
+	std::string frame = "[ ";
+
+	if (context.just_pecked)
+		frame += "💥";
+
+	else if (context.crow_state == CrowState::SLEEP)
+		frame += "💤";
+
+	else if (context.crow_state == CrowState::WARN)
+		frame += "❗";
+
+	else
+		frame += "👀";
+
+	frame += " ";
+
+	for (int i = 0; i < context.path_length; i++) {
+		if (i == context.heart_pos)
+			frame += "❤️";
+
+		else if (i == context.path_length - 1)
+			frame += "🚪";
+
+		else
+			frame += "🕳️";
+	}
+
+	return frame + " ]";
+}

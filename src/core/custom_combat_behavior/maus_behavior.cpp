@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 15:37:36 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 16:13:08 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,6 +88,7 @@ InputResult					MausBehavior::resolveEnemyTurn(Player* player, Entity *entity, C
 
 	return result;
 }
+
 
 std::string					MausBehavior::resolveMinigame(Enemy* enemy, CombatContext& context) {
 	int mause_left = NUMBER_OF_MAUS - context.maus_caught;

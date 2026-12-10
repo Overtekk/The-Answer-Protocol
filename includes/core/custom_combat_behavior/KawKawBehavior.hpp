@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:41:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 15:29:24 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 16:02:42 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,9 @@ class CombatManager;
 
 
 class KawKawBehavior : public CombatBehavior {
+	private :
+		std::string		drawTrack(const CombatContext& context) const;
+
 	public :
 		KawKawBehavior(DialogueManager& dialogue_manager, CombatManager& combat_manager);
 		~KawKawBehavior() override = default;
@@ -36,6 +39,7 @@ class KawKawBehavior : public CombatBehavior {
 		virtual std::string		resolveMinigame(Enemy* enemy, CombatContext& context) override;
 
 		virtual std::string		nextFrame(CombatContext& context) override;
+		virtual void			jump(CombatContext& context) override;
 
 	protected :
 		std::vector<std::string>	getActionNames() const override;

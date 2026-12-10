@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:04:28 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 15:56:14 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 16:09:26 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -460,7 +460,7 @@ void						GasterManager::addMinigamePress(const std::string &player_name) {
 		return;
 	}
 
-	if (it->second.entity->getBehavior() == EnemyBehavior::KAWKAW) {
+	if (it->second.entity->getBehavior() == EnemyBehavior::KAWKAW && it->second.context.minigame_deadline) {
 		it->second.context.is_space_pressed = true;
 		it->second.context.minigame_deadline = std::chrono::steady_clock::now();
 	}
