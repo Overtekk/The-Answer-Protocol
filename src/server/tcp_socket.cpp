@@ -3,14 +3,20 @@
 /*                                                        :::      ::::::::   */
 /*   tcp_socket.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 11:23:08 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 10:27:30 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/10 10:46:46 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <iostream>
+# include <fcntl.h>
+# include <unistd.h>
+
 # include "server/TCPSocket.hpp"
+# include "protocol/TCPError.hpp"
+
 
 // --- CONSTRUCTOR ---
 TCPSocket::TCPSocket(int fd): _fd(fd) {

@@ -3,17 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   GameCamera.hpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 13:36:40 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/24 09:56:40 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:12:31 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
 
 # include "raylib.h"
-
 # include "gui/entities/User.hpp"
 # include "gui/rooms/VisualRoom.hpp"
 

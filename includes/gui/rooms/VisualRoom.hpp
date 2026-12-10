@@ -3,22 +3,23 @@
 /*                                                        :::      ::::::::   */
 /*   VisualRoom.hpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 10:45:11 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 16:52:39 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:12:15 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
 
-#include <cstddef>
+# include <cstddef>
 # include <unordered_map>
 # include <string>
 # include <tuple>
 
 # include "raytmx.h"
 # include "gui/Items/VisualItemInRoom.hpp"
+
 
 class VisualRoom
 {
@@ -62,7 +63,7 @@ class VisualRoom
         int                                                 getWidth();
         // Return room height
         int                                                 getHeight();
-        
+
         // Draw the room and its items
 		void											    drawItems();
 

@@ -3,14 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   ItemPickTextBox.hpp                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:58:16 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 10:44:07 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:09:46 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
+
+# include <string>
 
 # include "gui/HUD/TextBoxs/TextBoxInterface.hpp"
 

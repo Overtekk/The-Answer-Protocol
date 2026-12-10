@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:46:40 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:01:35 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,9 +15,11 @@
 # include <memory>
 # include <string>
 # include <unordered_map>
+# include <tuple>
 
 # include "config/Enums.hpp"
-#include "server/TCP_EnumsType.hpp"
+# include "server/TCPEnumsType.hpp"
+
 
 class GasterManager;
 class TCPSession;
@@ -28,6 +30,16 @@ class CommandHandler {
 	private :
 		GasterManager&				_manager;
 		TCPEvent&					_evt_handler;
+
+		// PARSING
+		std::string								clean_line(const std::string& raw_line);
+		std::tuple<std::string, std::string>	extract_command_and_args(std::string& raw_cmd);
+
+		bool	parseHandshakeCommand(const std::string& cmd_str, HandshakeCommand& cmd);
+		bool	parseGameCommand(const std::string& cmd_str, GameCommand& cmd);
+		bool	parseCombatCommand(const std::string& cmd_str, CombatCommand& cmd);
+		bool	parseShopCommand(const std::string& cmd_str, ShopCommand& cmd);
+		bool	parseUsernameLoggingCommand(const std::string& cmd_str, UsernameLoggingCommand& cmd);
 
 		// GET COMMAND TYPE
 		void	handleHandshake(TCPSession& session, const std::string& raw_line);
@@ -60,10 +72,12 @@ class CommandHandler {
 		void	commandAttack(TCPSession& session, std::string& argument);
 		void	commandStatus(TCPSession& session, std::string& argument);
 		void	commandQuest(TCPSession& session, std::string& argument);
+		void	commandUseItem(TCPSession& session, std::string& argument);
 		void	commandQuestInfo(TCPSession& session, std::string& argument);
 		void	commandEquip(TCPSession& session, std::string& argument);
 		void	commandItemStat(TCPSession& session, std::string& argument);
 		void	commandHelpGame(TCPSession& session, std::string& argument);
+
 		void	commandGUIShowMoney(TCPSession& session, std::string& argument);
 		// combats
 		void	commandCombatAttack(TCPSession& session, std::string& argument);

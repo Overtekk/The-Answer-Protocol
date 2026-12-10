@@ -6,11 +6,12 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 09:41:20 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 15:46:59 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:15:53 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <unordered_map>
+# include <string>
 
 # include "config/EnemyTemplate.hpp"
 # include "config/Enums.hpp"

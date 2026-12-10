@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 15:40:47 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 12:14:57 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,24 +81,18 @@ class GasterManager {
 
 		std::unordered_map<std::string, CombatProgress>	_combat_lists;
 
-		// --- CREATE ALL OBJECTS ---
-		void	createRoom();
-		void	createEntities();
-
-
-		void	fillRoomsData();
-		void	fillShopNPC(Entity* entity);
-
-		// -- CREATE INDIVIDUAL --
+		// == WORLD ==
+		void					createRoom();
+		void					createEntities();
+		void					fillRoomsData();
+		void					fillShopNPC(Entity* entity);
 		std::unique_ptr<Item>	buildItem(const std::string& item_id, const ItemConfig& item);
 		Item*					createItem(const std::string& item_id);
 		Item*					createStartingWeapon(std::string& player_name);
+		void					deleteEntity(Entity* entity);
+		void					respawnPlayer(Player* player);
 
-		void	deleteEntity(Entity* entity);
-
-		void	respawnPlayer(Player* player);
-
-		// --- GETTER ---
+		// == GETTER ==
 		const Player*	getPlayer(const std::string& player_name) const;
 		Player*			getPlayer(const std::string& player_name);
 		const Room*		getRoom(const std::string& room_id) const;
@@ -106,12 +100,15 @@ class GasterManager {
 		const Entity*	getEntity(const std::string& entity_id) const;
 		Entity*			getEntity(const std::string& entity_id);
 
-		// --- DIALOGUES ---
+		// == DIALOGUES HELPER ==
 		bool	isConditionMet(const Player& player, const DialogueStage& stage) const;
 		int		getTalkLimit(const Player& player, const std::vector<DialogueStage>& stages) const;
 
-		// --- COMBATS ----
+		// == COMBAT HELPER ==
 		void	closeEnemyTurn(CombatProgress& combat);
+		bool	finishMinigame(std::vector<CombatMessage>& result, CombatProgress& combat, const std::string& player_name);
+		void	animation_combat_logic(std::vector<CombatMessage>& result, CombatProgress& combat, const std::string& player_name,std::chrono::steady_clock::time_point now);
+		bool	simulate_enemy_turn(CombatProgress& combat, std::chrono::steady_clock::time_point now);
 
 	public :
 		// --- CONSTRUCTOR ---

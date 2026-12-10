@@ -3,18 +3,21 @@
 /*                                                        :::      ::::::::   */
 /*   User.hpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/21 14:48:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/25 11:51:39 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:08:09 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #pragma once
 
 # include <vector>
+# include <string>
+# include <tuple>
+
 # include "gui/entities/VisualEntity.hpp"
-#include "raylib.h"
+# include "raylib.h"
 
 // pre-definition of the class RoomManger, I need to do this to avoid circular
 // dependences betwen RoomManager and User
@@ -24,7 +27,7 @@ class User : public VisualEntity {
 	private:
 		std::vector<int> 	_activeKeys;
 		int 				_keys[8] = {KEY_UP, KEY_W ,KEY_DOWN, KEY_S ,KEY_LEFT, KEY_A ,KEY_RIGHT, KEY_D};
-		
+
 		RoomManager			*_room = nullptr;
 
 		// update direction (dx and dy) depending on keyboard inputs
@@ -37,7 +40,7 @@ class User : public VisualEntity {
 			std::tuple<int, int> sprite_dim,
 			float scale
 		);
-		
+
 		// Update user position, orientation, and sprite
 		virtual void update() override;
 

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 12:16:02 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:02:23 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:47:16 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
 # include <filesystem>
 
 # include "utils/colored_text.h"
-# include "utils.h"
+# include "utils/utils.h"
 # include "config/config.hpp"
 
 

@@ -3,19 +3,21 @@
 /*                                                        :::      ::::::::   */
 /*   VisualItemInRoom.hpp                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 11:02:51 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 16:59:48 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:11:26 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
 
+# include <string>
+
 # include "raylib.h"
 # include "gui/Animation.hpp"
 # include "gui/Items/VisualItem.hpp"
-#include <string>
+
 
 class VisualItemInRoom {
 	private:
@@ -25,7 +27,7 @@ class VisualItemInRoom {
 		const int	_CHEST_WIDTH = 20.0f;
 		const int	_CHEST_HEIGHT = 20.0f;
         Animation	_chest_sprits; // chest is for the item placed on the room
-	
+
 		Rectangle 	_item_box; // used for collision
 		float		_sprite_scale;
 		bool		_picked = false;
@@ -38,7 +40,7 @@ class VisualItemInRoom {
 	);
 
 	~VisualItemInRoom() = default;
-	
+
 	// Draw item representation when it's in a room (it's a chest)
 	void 				DrawInRoom();
 
@@ -59,7 +61,7 @@ class VisualItemInRoom {
 
 	// Return chest sprite Width
 	int 				getChestWidth() const;
-	
+
 	// Return chest sprite Height
 	int 				getChestHeight() const;
 
