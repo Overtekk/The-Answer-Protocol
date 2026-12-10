@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/25 11:07:51 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 14:35:43 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 16:05:52 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -156,6 +156,10 @@ bool		User::checkCollsions(float x, float y) {
 
 void    User::giveRoomManager(RoomManager *room) {
     this->_room = room;
+}
+
+RoomManager	*User::getRoomManager() {
+    return (_room);
 }
 
 void    User::draw_foot() {

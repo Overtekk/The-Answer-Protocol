@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/09 17:14:14 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 16:09:20 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,33 +26,45 @@
 
 class ItemSubmenu : public SubmenuInterface {
     private:
-        // box constant
+		RoomManager									*_rooms = _user->getRoomManager();
+
+        // Box constant
         float                                       _top_bg_x; // top x coordinate of the box background
         float                                       _top_bg_y; // top y coodinate of the box background
 
         // Text constants
+		float										_offset_heart_text = 25.0f; // offset betwen 
         std::vector<std::string>                    _actions = {"USE", "TOSS", "KEY"}; // list of "sub-submenu possible"
         std::unordered_map<std::string, Vector2>    _actions_size; // size of the text of each sub-submenu
-        float		                                _text_scale = 40.0f; // size of the text
+        float                                       _action_y;
         float                                       _spacing = 1.0f; // spacing betwen each letter
         float                                       _text_offset; // space betwen each actions
+		int											_max_char_lenght = 15;
+		float										_avg_max_id_size;
+        float                                       _items_id_x_space; // horizontal space betwen each item id
+        size_t                                      _item_per_row = 6;
 
         // Item draw constants
         Rectangle                                   _items_draw_box; // box perimeter where item id are displayed
 
+        // Sub-submenu variables
         std::vector<void (ItemSubmenu::*)()>	    _updaters;
         std::vector<void (ItemSubmenu::*)()>	    _drawers;
 		int										    _index = 0;
 		bool										_selected = false;
 
+        // inventory variables
         std::vector<VisualItem*>				    _items;
         std::vector<VisualItem*>				    _key_items;
 		size_t										_items_index = 0;
 		size_t										_key_items_index = 0;
-		bool									    tmp = false;
+		bool									    _inventory_updated = false;
 
+        // drop variables
 		std::string									_item_to_drop = "";
-		int											_dropped = -1;
+		int											_dropped = -1; // return value of the YesNoTextBox, -1 = no answer, 0 = no, 1 = yes. used to drop an item
+
+		void	_resetItemsIndex();
 
 		// Increase or decrease the _SUBEMNU index according to user inputs
 		void	_updateIndex();
@@ -60,8 +72,10 @@ class ItemSubmenu : public SubmenuInterface {
 		// Display items id in the box perimeter
         void    _displayItemID(std::vector<VisualItem *> &items, size_t index);
 
+        // update index of the given vector, return the new index
 		int		_updateItemIndex(size_t index, size_t vector_size);
 
+        // Send drop commande to the server with the item id in "_item_to_drop"
 		void	_sendDrop();
 
 		// recive server drop reply and order to update inventory

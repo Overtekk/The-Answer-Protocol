@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/21 14:48:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/25 11:51:39 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 16:07:00 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,6 +52,9 @@ class User : public VisualEntity {
 
 		// Dependency injection
 		void		giveRoomManager(RoomManager *room);
+
+		// Give an access to the roomManager to get the current room
+		RoomManager	*getRoomManager();
 
 		void		draw_foot();
 };

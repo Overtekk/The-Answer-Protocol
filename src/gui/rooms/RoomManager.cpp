@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 17:08:36 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 17:16:10 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,7 +85,7 @@ std::unordered_map<std::string, int>	RoomManager::_countItemByType(const json &d
 	return (result);
 }
 
-VisualItem		*RoomManager::_createVisualItem(std::string &&name, std::string &&type) const{
+VisualItem		*RoomManager::_createVisualItem(const std::string &name, const std::string &type) const{
 		VisualItem	*item;
 
 		if (type == "weapon") {
@@ -144,6 +144,13 @@ void			RoomManager::syncItems(const json &data) {
 	}
 }
 
+void			RoomManager::addItemToCurrentRoom(const std::string &name, const std::string &type, const Vector2 &position) {
+	VisualItem	*unique_item;
+
+	unique_item = this->_createVisualItem(name, type);
+	this->_current_room->addItem(VisualItemInRoom(unique_item, 1.0f, position));
+}
+
 bool    		RoomManager::updateRoomState() {
 	std::string line = "";
 
@@ -174,6 +181,7 @@ void    		RoomManager::checkItemsPickedUp() {
 			if (CheckCollisionPointRec(this->_user->getPos(), item.getItemBox())) {
 				_link.send_commande("TAKE " + item.getItemID(), Commande::TAKE);
 				_itemPickedPanding.push(item_pair.first);
+				return;
 			}
 		}
 	}
