@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 10:48:53 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/09 15:06:37 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/10 16:03:56 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,10 +22,22 @@
 class EquipSubmenu : public SubmenuInterface {
 	private:
 		// Text constants
-		float	_text_scale = 40.0f;
 		float	_spacing = 1.0f;
+
 		Vector2	_weapons_start_pos;
 		Vector2	_main_weapon_start_pos;
+
+		// Icons constants
+		Vector2	_player_start_pos;
+		Vector2	_icon_weapons_start_pos;
+		Vector2	_icon_main_weapon_start_pos;
+
+		// Icons images
+		Rectangle					_player_src;
+		Rectangle					_big_sword_src;
+		Rectangle					_sword_src;
+		Rectangle					_shield_src;
+		Rectangle					_magic_src;
 
 		std::string						_main_weapon;
 		std::vector<VisualItemWeapon*>	_weapons;
@@ -43,7 +55,7 @@ class EquipSubmenu : public SubmenuInterface {
 			float scale = 1.0f
 		);
 
-		void	updateSubmodul();
+		int		updateSubmodul();
 		void	drawSubmenu();
 
 		void	getWeaponInventory();

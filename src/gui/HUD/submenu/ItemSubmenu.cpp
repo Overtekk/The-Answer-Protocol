@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ItemSubmenu.cpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:50 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/07 10:06:30 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:42:17 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,12 +32,12 @@ ItemSubmenu::ItemSubmenu(
     _use_size = MeasureTextEx(_assets.font, "USE", _text_scale, 0.0);
     _toss_size = MeasureTextEx(_assets.font, "TOSS", _text_scale, 0.0);
     _key_size = MeasureTextEx(_assets.font, "KEY", _text_scale, 0.0);
-    
+
     _text_offset = (_use_size.x + _toss_size.x + _key_size.x + _spacing * 3) / 3;
 }
 
-void    ItemSubmenu::updateSubmodul(){
-    
+int    ItemSubmenu::updateSubmodul(){
+    return (false);
 }
 
 void    ItemSubmenu::drawSubmenu() {

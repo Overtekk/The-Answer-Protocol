@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/08 09:36:47 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/10 10:26:48 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ class ItemSubmenu : public SubmenuInterface {
 		    float scale = 1.0f
         );
 
-        void    updateSubmodul();
+        int    updateSubmodul();
 
         void    drawSubmenu();
 

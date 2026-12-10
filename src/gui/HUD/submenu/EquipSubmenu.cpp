@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 10:51:47 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/09 15:11:46 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/10 16:43:59 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,20 +26,36 @@ EquipSubmenu::EquipSubmenu(VisualWorldState &data, ServerLink &link, LoadedAsset
 	_background_src = {536, 1027, 542, 341};
 	_background_dest = {GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f, 521 * _scale, 291 *_scale};
 
+	_player_src = {0, 0, 19, 38};
+	_big_sword_src = {6, 301, 13, 18};
+	_sword_src = {6, 323, 10, 12};
+	_shield_src = {42, 323, 10, 12};
+	_magic_src = {54, 323, 10, 12};
+
+	_player_start_pos.x = _background_dest.x + _background_dest.width / 5.8;
+	_player_start_pos.y = _background_dest.y + _background_dest.height / 10;
 
 	_main_weapon_start_pos.x = _background_dest.width / 2 + 170;
-	_main_weapon_start_pos.y = _background_dest.y - _background_dest.height / 2
-		+ MeasureTextEx(_assets.font, "MAIN WEAPON", _text_scale, _spacing).y - 5;
+	_main_weapon_start_pos.y = _background_dest.y - _background_dest.height / 2 + _font_height + 20;
+	_icon_main_weapon_start_pos.x = _main_weapon_start_pos.x - 25;
+	_icon_main_weapon_start_pos.y = _main_weapon_start_pos.y + 20;
 
 	_weapons_start_pos.x = _background_dest.width / 2 + 210;
-	_weapons_start_pos.y = _background_dest.height / 2 + MeasureTextEx(_assets.font, "WEAPONS", _text_scale, _spacing).y + 10;
+	_weapons_start_pos.y = _background_dest.y - 15;
+	_icon_weapons_start_pos.x = _weapons_start_pos.x - 20;
+	_icon_weapons_start_pos.y = _weapons_start_pos.y - 2;
 }
 
-void	EquipSubmenu::updateSubmodul() {
+int	EquipSubmenu::updateSubmodul() {
 	if (tmp == false)
 		getWeaponInventory();
 
+	if (IsKeyReleased(KEY_ESCAPE))
+		return (false);
+
 	this->_updateIndex();
+	this->tmp = false;
+	return (true);
 }
 
 void	EquipSubmenu::drawSubmenu() {
@@ -47,6 +63,15 @@ void	EquipSubmenu::drawSubmenu() {
 		_assets.sprites.at("HUD"),
 		_background_src,
 		_background_dest,
+		{_background_dest.width / 2, _background_dest.height / 2},
+		0.0f,
+		WHITE
+	);
+
+	DrawTexturePro(
+		_assets.sprites.at("player"),
+		_player_src,
+		{_player_start_pos.x, _player_start_pos.y, _player_src.width * 2, _player_src.height * 2},
 		{_background_dest.width / 2, _background_dest.height / 2},
 		0.0f,
 		WHITE
@@ -112,16 +137,35 @@ void	EquipSubmenu::_drawWeapons() {
 		WHITE
 	);
 
+	DrawTexturePro(
+		_assets.sprites.at("HUD"),
+		_big_sword_src,
+		{_icon_main_weapon_start_pos.x, _icon_main_weapon_start_pos.y, _big_sword_src.width, _big_sword_src.height},
+		{0, 0},
+		0.0f,
+		WHITE
+	);
+
 	for (size_t i = 0; i < _weapons.size(); i++) {
 		id = _weapons.at(i)->getID();
 		DrawTextEx(
 			_assets.font,
 			id.c_str(),
-			{_weapons_start_pos.x, _weapons_start_pos.y + y_offset},
+			{_weapons_start_pos.x, _weapons_start_pos.y + y_offset - _font_shift},
 			_text_scale,
 			_spacing,
 			WHITE
 		);
-		y_offset += 10 + MeasureTextEx(_assets.font, id.c_str(), _text_scale, _spacing).y;
+
+		DrawTexturePro(
+			_assets.sprites.at("HUD"),
+			_sword_src,
+			{_icon_weapons_start_pos.x, _icon_weapons_start_pos.y + y_offset, _big_sword_src.width, _big_sword_src.height},
+			{0, 0},
+			0.0f,
+			WHITE
+		);
+
+		y_offset += 30;
 	}
 }
