@@ -90,6 +90,9 @@ set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 )
 
 set(CLI_SOURCES	${CLI_MAIN}
+	src/cli/cli_display.cpp
+	src/cli/cli_input.cpp
+	src/cli/cli_mode.cpp
 	src/server/connect_client.cpp
 	src/server/tcp_socket.cpp
 	src/server/protocol/tcp_responses.cpp
