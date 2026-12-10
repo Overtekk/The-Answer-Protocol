@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 23:35:41 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:02:07 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:39:29 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,118 +20,162 @@
 # include "config/WorldConfig.hpp"
 # include "config/EnemyTemplate.hpp"
 # include "config/config_messages.h"
-# include "parser.h"
-# include "utils.h"
+# include "utils/parser.h"
+# include "utils/utils.h"
 
-LocationConfig parse_locationConfig(const std::string& loc_id, const YAML::Node& node, std::unordered_set<std::string>& knows_locations);
-ItemConfig parse_itemConfig(const std::string& item_id, const YAML::Node& node, std::unordered_set<std::string>& knows_items);
-EntityConfig parse_entityConfig(const std::string& entity_id, const YAML::Node& node, std::unordered_set<std::string>& knows_entities);
-QuestConfig parse_questConfig(const std::string& quest_id, const YAML::Node& node);
-Direction convert_direction(const std::string& direction_str);
-ItemType convert_itemType(const std::string& itemtype_str);
-EnemyType convert_enemyType(const std::string& enemytype_str);
-QuestStage convert_questStage(const std::string& quest_stage_str);
-ValidDialogueKey convert_DialogueKey(const std::string& dialogue_key_str);
-void check_global_data_validation(const std::string& name, const std::string& desc, const std::string& id);
-void check_int(int value, const std::string& id);
-bool is_numbered_key(const std::string& key, const std::string& prefix);
-void check_locations_data(const WorldConfig& world, std::unordered_set<std::string>& knows_locations, std::unordered_set<std::string>& knows_items, std::unordered_set<std::string>& knows_entities);
-std::string direction_to_string(Direction dir);
+// ========
+// = UTIS =
+// ========
+static void check_global_data_validation(const std::string& name, const std::string& desc, const std::string& id) {
+	if (name.empty())
+		throw std::runtime_error(errNameEmpty(id));
+
+	if (desc.empty())
+		throw std::runtime_error(errDescEmpty(id));
+
+}
 
 
-// --- PARSER (public) ---
-// Validate each data and construct the global world structure.
-bool parse_file(const YAML::Node& root, WorldConfig& world) {
-	std::unordered_set<std::string> knows_locations; // used to check if a location exist
-	std::unordered_set<std::string> knows_items; // used to check if a item exist
-	std::unordered_set<std::string> knows_entities; // used to check if a entity exist
-
-	try {
-		// Check LOCATIONS
-		if (root["world"] && root["world"]["locations"] && root["world"]["locations"].IsMap()) {
-			for (const auto& entry : root["world"]["locations"]) {
-				std::string loc_id = entry.first.as<std::string>();
-				world.locations[loc_id] = parse_locationConfig(loc_id, entry.second, knows_locations);
-			}
-			if (7 > knows_locations.size())
-				throw std::runtime_error(ERR_NOT_ENOUGHT_LOCATIONS);
-		}
-		else
-			throw std::runtime_error(ERR_MISSING_LOCATIONS_KEY);
-
-		// Check ITEMS
-		if (root["items"] && root["items"].IsMap()) {
-			for (const auto& entry : root["items"]) {
-				std::string item_id = entry.first.as<std::string>();
-				world.items[item_id] = parse_itemConfig(item_id, entry.second, knows_items);
-			}
-		}
-		else
-			throw std::runtime_error(ERR_MISSING_ITEMS_KEY);
-
-		// Check ENTITIES
-		if (root["entities"] && root["entities"].IsMap()) {
-			for (const auto& entry : root["entities"]) {
-				std::string entity_id = entry.first.as<std::string>();
-				world.entities[entity_id] = parse_entityConfig(entity_id, entry.second, knows_entities);
-			}
-		}
-		else
-			throw std::runtime_error(ERR_MISSING_ENTITIES_KEY);
-
-		// Check QUESTS
-		if (root["quests"] && root["quests"].IsMap()) {
-			for (const auto& entry : root["quests"]) {
-				std::string quest_id = entry.first.as<std::string>();
-				world.quests[quest_id] = parse_questConfig(quest_id, entry.second);
-			}
-		}
-		else
-			throw std::runtime_error(ERR_MISSING_QUESTS_KEY);
-
-		// Check if all data are valid
-		check_locations_data(world, knows_locations, knows_items, knows_entities);
-
-		// Check numbers of quests
-		if (world.quests.size() < 3)
-			throw std::runtime_error(errNotEnoughQuests(world.quests.size()));
-
-		// Check if quests are valid in the dialogue stage
-		for (const auto& [entity_id, entity] : world.entities) {
-			for (const auto& stage : entity.dialogue_stage) {
-
-				if (!stage.quest_id.empty()) {
-					const auto& quest_id = world.quests.find(stage.quest_id);
-
-					if (quest_id == world.quests.end()) {
-						throw std::runtime_error(errInvalidStageQuest(entity_id, stage.quest_id));
-					}
-				}
-			}
-
-			// check if items exist in shop stock
-			if (entity.type == EnemyType::SHOP) {
-				for (const auto& entry : entity.stock_shop) {
-					if (world.items.find(entry.first) == world.items.end())
-						throw std::runtime_error(errInvalidItemStock(entity_id, entry.first));
-				}
-			}
-		}
-
-	}
-	catch (const std::exception& e) {
-		print_log_error("Parser", std::string(ERR_PARSING_FAILED) + e.what());
+static bool is_numbered_key(const std::string& key, const std::string& prefix) {
+	if (key.size() <= prefix.size())
 		return false;
+	if (key.compare(0, prefix.size(), prefix) != 0)
+		return false;
+
+	for (size_t i = prefix.size(); i < key.size(); i++) {
+		if (!std::isdigit(static_cast<unsigned char>(key[i])))
+			return false;
 	}
-
-	print_log("", SUCCESS_DATA_LOADED);
-
 	return true;
 }
 
 
-// Parsing for the locations part.
-LocationConfig parse_locationConfig(
+static void check_int(int value, const std::string& id) {
+	if (0 > value)
+		throw std::runtime_error(errNotPositive(id));
+}
+
+
+static void check_locations_data(
+	const WorldConfig& world,
+	std::unordered_set<std::string>& knows_locations,
+	std::unordered_set<std::string>& knows_items,
+	std::unordered_set<std::string>& knows_entities) {
+
+	bool	spawn_found = false;
+
+	for (const auto& [loc_id, loc] : world.locations) {
+	for (const auto& [dir, name] : loc.exits) {
+		// Check if "spawn" ID is found.
+		if (loc_id == "spawn")
+			spawn_found = true;
+
+		// Check if a location exist in the directions maps
+		if (knows_locations.count(name) == 0) {
+			throw std::runtime_error(
+				loc_id + ": '" + direction_to_string(dir) + ": " + name + "' is not a valid location.");
+			}
+		else {
+			// Check if a location in a direction as not the same name that the location id
+			if (loc_id == name) {
+				throw std::runtime_error(
+					loc_id + ": '" + direction_to_string(dir) + ": " + name + "' is duplicated. You will broke the reality!");
+				}
+			}
+		}
+
+		// Check if the entity exist in the list of spawns
+		for (const auto& entity : loc.spawns) {
+			if (knows_entities.count(entity) == 0) {
+				throw std::runtime_error(
+					loc_id + ": '" + entity + "' is not a valid entity.");
+			}
+		}
+
+		// Check if the item exist in the list of items
+		for (const auto& item : loc.items) {
+			if (knows_items.count(item) == 0) {
+				throw std::runtime_error(
+					loc_id + ": '" + item + "' is not a valid item.");
+			}
+		}
+	}
+
+	if (!spawn_found)
+		throw std::runtime_error(ERR_MISSING_SPAWN_KEY);
+}
+
+
+// ========
+// = UTIS =
+// ========
+static Direction convert_direction(const std::string& direction_str) {
+	if (direction_str == "north") return Direction::NORTH;
+	if (direction_str == "south") return Direction::SOUTH;
+	if (direction_str == "east")  return Direction::EAST;
+	if (direction_str == "west")  return Direction::WEST;
+
+	return Direction::UNKNOWN;
+}
+
+
+static ItemType convert_itemType(const std::string& itemtype_str) {
+	if (itemtype_str == "weapon") return ItemType::WEAPON;
+	if (itemtype_str == "key") return ItemType::KEY;
+	if (itemtype_str == "consumable")  return ItemType::CONSUMABLE;
+
+	return ItemType::UNKNOWN;
+}
+
+
+static EnemyType convert_enemyType(const std::string& enemytype_str) {
+	if (enemytype_str == "enemy") return EnemyType::ENEMY;
+	if (enemytype_str == "boss") return EnemyType::BOSS;
+	if (enemytype_str == "npc")  return EnemyType::NPC;
+	if (enemytype_str == "shop")  return EnemyType::SHOP;
+
+	return EnemyType::UNKNOWN;
+}
+
+
+static QuestStage convert_questStage(const std::string& quest_stage_str) {
+	if (quest_stage_str == "completed") return QuestStage::COMPLETED;
+	if (quest_stage_str == "have") return QuestStage::HAVE;
+
+	return QuestStage::UNKNOWN;
+}
+
+
+static ValidDialogueKey convert_DialogueKey(const std::string& dialogue_key_str) {
+	// --- Numbered keys ---
+	if (is_numbered_key(dialogue_key_str, "talk_"))			return ValidDialogueKey::TALK_;
+	if (is_numbered_key(dialogue_key_str, "neutral_"))		return ValidDialogueKey::NEUTRAL_;
+	if (is_numbered_key(dialogue_key_str, "check_"))			return ValidDialogueKey::CHECK_;
+	if (is_numbered_key(dialogue_key_str, "act_"))			return ValidDialogueKey::ACT_;
+
+	// --- Shop keys ---
+	if (dialogue_key_str == "no_money")			return ValidDialogueKey::NO_MONEY;
+	if (dialogue_key_str == "buy")				return ValidDialogueKey::BUY;
+	if (dialogue_key_str == "remote")			return ValidDialogueKey::REMOTE;
+	if (dialogue_key_str == "quit")				return ValidDialogueKey::QUIT;
+	if (dialogue_key_str == "shop_greeting")	return ValidDialogueKey::SHOP_GREETING;
+
+	// --- Fight keys ---
+	if (dialogue_key_str == "encounter")		return ValidDialogueKey::ENCOUNTER;
+	if (dialogue_key_str == "check_default")	return ValidDialogueKey::CHECK_DEFAULT;
+	if (dialogue_key_str == "low_hp")			return ValidDialogueKey::LOW_HP;
+	if (dialogue_key_str == "spare")			return ValidDialogueKey::SPARE;
+	if (dialogue_key_str == "killed")			return ValidDialogueKey::KILLED;
+	if (dialogue_key_str == "can_spare")		return ValidDialogueKey::CAN_SPARE;
+
+	return ValidDialogueKey::UNKNOWN;
+}
+
+
+// =================
+// = PARSER HELPER =
+// =================
+static LocationConfig parse_locationConfig(
 	const std::string& loc_id, const YAML::Node& node, std::unordered_set<std::string>& knows_locations) {
 	LocationConfig config;
 
@@ -161,8 +205,7 @@ LocationConfig parse_locationConfig(
 }
 
 
-// Parsing for the items part.
-ItemConfig parse_itemConfig(
+static ItemConfig parse_itemConfig(
 	const std::string& item_id, const YAML::Node& node, std::unordered_set<std::string>& knows_items) {
 	ItemConfig config;
 
@@ -197,8 +240,7 @@ ItemConfig parse_itemConfig(
 }
 
 
-// Parsing for the entities part.
-EntityConfig parse_entityConfig(
+static EntityConfig parse_entityConfig(
 	const std::string& entity_id, const YAML::Node& node, std::unordered_set<std::string>& knows_entities) {
 	EntityConfig	config;
 
@@ -300,7 +342,7 @@ EntityConfig parse_entityConfig(
 }
 
 
-QuestConfig parse_questConfig(
+static QuestConfig parse_questConfig(
 	const std::string& quest_id, const YAML::Node& node) {
 	QuestConfig config;
 
@@ -314,156 +356,93 @@ QuestConfig parse_questConfig(
 }
 
 
-// --- CONVERTER ---
-// Convert the direction in string to an enum.
-Direction convert_direction(const std::string& direction_str) {
-	if (direction_str == "north") return Direction::NORTH;
-	if (direction_str == "south") return Direction::SOUTH;
-	if (direction_str == "east")  return Direction::EAST;
-	if (direction_str == "west")  return Direction::WEST;
+// ==========
+// = PARSER =
+// ==========
+bool parse_file(const YAML::Node& root, WorldConfig& world) {
+	std::unordered_set<std::string> knows_locations; // used to check if a location exist
+	std::unordered_set<std::string> knows_items; // used to check if a item exist
+	std::unordered_set<std::string> knows_entities; // used to check if a entity exist
 
-	return Direction::UNKNOWN;
-}
-
-
-// Convert the item type in string to an enum.
-ItemType convert_itemType(const std::string& itemtype_str) {
-	if (itemtype_str == "weapon") return ItemType::WEAPON;
-	if (itemtype_str == "key") return ItemType::KEY;
-	if (itemtype_str == "consumable")  return ItemType::CONSUMABLE;
-
-	return ItemType::UNKNOWN;
-}
-
-
-// Convert the enemy type in string to an enum.
-EnemyType convert_enemyType(const std::string& enemytype_str) {
-	if (enemytype_str == "enemy") return EnemyType::ENEMY;
-	if (enemytype_str == "boss") return EnemyType::BOSS;
-	if (enemytype_str == "npc")  return EnemyType::NPC;
-	if (enemytype_str == "shop")  return EnemyType::SHOP;
-
-	return EnemyType::UNKNOWN;
-}
-
-
-// Convert the quest stage in string to an enum.
-QuestStage convert_questStage(const std::string& quest_stage_str) {
-	if (quest_stage_str == "completed") return QuestStage::COMPLETED;
-	if (quest_stage_str == "have") return QuestStage::HAVE;
-
-	return QuestStage::UNKNOWN;
-}
-
-
-// Convert the dialogue key in string to an enum.
-// Keys ending with "_" are numbered (talk_1, talk_2, ...). The other keys are written exactly as is.
-ValidDialogueKey convert_DialogueKey(const std::string& dialogue_key_str) {
-	// --- Numbered keys ---
-	if (is_numbered_key(dialogue_key_str, "talk_"))			return ValidDialogueKey::TALK_;
-	if (is_numbered_key(dialogue_key_str, "neutral_"))		return ValidDialogueKey::NEUTRAL_;
-	if (is_numbered_key(dialogue_key_str, "check_"))			return ValidDialogueKey::CHECK_;
-	if (is_numbered_key(dialogue_key_str, "act_"))			return ValidDialogueKey::ACT_;
-
-	// --- Shop keys ---
-	if (dialogue_key_str == "no_money")			return ValidDialogueKey::NO_MONEY;
-	if (dialogue_key_str == "buy")				return ValidDialogueKey::BUY;
-	if (dialogue_key_str == "remote")			return ValidDialogueKey::REMOTE;
-	if (dialogue_key_str == "quit")				return ValidDialogueKey::QUIT;
-	if (dialogue_key_str == "shop_greeting")	return ValidDialogueKey::SHOP_GREETING;
-
-	// --- Fight keys ---
-	if (dialogue_key_str == "encounter")		return ValidDialogueKey::ENCOUNTER;
-	if (dialogue_key_str == "check_default")	return ValidDialogueKey::CHECK_DEFAULT;
-	if (dialogue_key_str == "low_hp")			return ValidDialogueKey::LOW_HP;
-	if (dialogue_key_str == "spare")			return ValidDialogueKey::SPARE;
-	if (dialogue_key_str == "killed")			return ValidDialogueKey::KILLED;
-	if (dialogue_key_str == "can_spare")		return ValidDialogueKey::CAN_SPARE;
-
-	return ValidDialogueKey::UNKNOWN;
-}
-
-
-// --- CHECKER ---
-// Checker for the name and description.
-void check_global_data_validation(const std::string& name, const std::string& desc, const std::string& id) {
-	if (name.empty())
-		throw std::runtime_error(errNameEmpty(id));
-
-	if (desc.empty())
-		throw std::runtime_error(errDescEmpty(id));
-
-}
-
-
-// Check if the key is the prefix followed by a number only (ex: "talk_" + "12").
-// Because of the number, "act_pet_1" is not seen as an "act_" key.
-bool is_numbered_key(const std::string& key, const std::string& prefix) {
-	if (key.size() <= prefix.size())
-		return false;
-	if (key.compare(0, prefix.size(), prefix) != 0)
-		return false;
-
-	for (size_t i = prefix.size(); i < key.size(); i++) {
-		if (!std::isdigit(static_cast<unsigned char>(key[i])))
-			return false;
-	}
-	return true;
-}
-
-
-// Check if int is positive.
-void check_int(int value, const std::string& id) {
-	if (0 > value)
-		throw std::runtime_error(errNotPositive(id));
-}
-
-
-void check_locations_data(
-	const WorldConfig& world,
-	std::unordered_set<std::string>& knows_locations,
-	std::unordered_set<std::string>& knows_items,
-	std::unordered_set<std::string>& knows_entities) {
-
-	bool	spawn_found = false;
-
-	for (const auto& [loc_id, loc] : world.locations) {
-	for (const auto& [dir, name] : loc.exits) {
-		// Check if "spawn" ID is found.
-		if (loc_id == "spawn")
-			spawn_found = true;
-
-		// Check if a location exist in the directions maps
-		if (knows_locations.count(name) == 0) {
-			throw std::runtime_error(
-				loc_id + ": '" + direction_to_string(dir) + ": " + name + "' is not a valid location.");
+	try {
+		// Check LOCATIONS
+		if (root["world"] && root["world"]["locations"] && root["world"]["locations"].IsMap()) {
+			for (const auto& entry : root["world"]["locations"]) {
+				std::string loc_id = entry.first.as<std::string>();
+				world.locations[loc_id] = parse_locationConfig(loc_id, entry.second, knows_locations);
 			}
-		else {
-			// Check if a location in a direction as not the same name that the location id
-			if (loc_id == name) {
-				throw std::runtime_error(
-					loc_id + ": '" + direction_to_string(dir) + ": " + name + "' is duplicated. You will broke the reality!");
+			if (7 > knows_locations.size())
+				throw std::runtime_error(ERR_NOT_ENOUGHT_LOCATIONS);
+		}
+		else
+			throw std::runtime_error(ERR_MISSING_LOCATIONS_KEY);
+
+		// Check ITEMS
+		if (root["items"] && root["items"].IsMap()) {
+			for (const auto& entry : root["items"]) {
+				std::string item_id = entry.first.as<std::string>();
+				world.items[item_id] = parse_itemConfig(item_id, entry.second, knows_items);
+			}
+		}
+		else
+			throw std::runtime_error(ERR_MISSING_ITEMS_KEY);
+
+		// Check ENTITIES
+		if (root["entities"] && root["entities"].IsMap()) {
+			for (const auto& entry : root["entities"]) {
+				std::string entity_id = entry.first.as<std::string>();
+				world.entities[entity_id] = parse_entityConfig(entity_id, entry.second, knows_entities);
+			}
+		}
+		else
+			throw std::runtime_error(ERR_MISSING_ENTITIES_KEY);
+
+		// Check QUESTS
+		if (root["quests"] && root["quests"].IsMap()) {
+			for (const auto& entry : root["quests"]) {
+				std::string quest_id = entry.first.as<std::string>();
+				world.quests[quest_id] = parse_questConfig(quest_id, entry.second);
+			}
+		}
+		else
+			throw std::runtime_error(ERR_MISSING_QUESTS_KEY);
+
+		// Check if all data are valid
+		check_locations_data(world, knows_locations, knows_items, knows_entities);
+
+		// Check numbers of quests
+		if (world.quests.size() < 3)
+			throw std::runtime_error(errNotEnoughQuests(world.quests.size()));
+
+		// Check if quests are valid in the dialogue stage
+		for (const auto& [entity_id, entity] : world.entities) {
+			for (const auto& stage : entity.dialogue_stage) {
+
+				if (!stage.quest_id.empty()) {
+					const auto& quest_id = world.quests.find(stage.quest_id);
+
+					if (quest_id == world.quests.end()) {
+						throw std::runtime_error(errInvalidStageQuest(entity_id, stage.quest_id));
+					}
+				}
+			}
+
+			// check if items exist in shop stock
+			if (entity.type == EnemyType::SHOP) {
+				for (const auto& entry : entity.stock_shop) {
+					if (world.items.find(entry.first) == world.items.end())
+						throw std::runtime_error(errInvalidItemStock(entity_id, entry.first));
 				}
 			}
 		}
 
-		// Check if the entity exist in the list of spawns
-		for (const auto& entity : loc.spawns) {
-			if (knows_entities.count(entity) == 0) {
-				throw std::runtime_error(
-					loc_id + ": '" + entity + "' is not a valid entity.");
-			}
-		}
-
-		// Check if the item exist in the list of items
-		for (const auto& item : loc.items) {
-			if (knows_items.count(item) == 0) {
-				throw std::runtime_error(
-					loc_id + ": '" + item + "' is not a valid item.");
-			}
-		}
+	}
+	catch (const std::exception& e) {
+		print_log_error("Parser", std::string(ERR_PARSING_FAILED) + e.what());
+		return false;
 	}
 
-	if (!spawn_found)
-		throw std::runtime_error(ERR_MISSING_SPAWN_KEY);
+	print_log("", SUCCESS_DATA_LOADED);
+
+	return true;
 }

@@ -6,19 +6,22 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 15:22:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:43:04 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:44:44 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <iostream>
 # include <unistd.h>
+# include <system_error>
 
 # include "server/TCPServer.hpp"
+# include "server/TCPEvent.hpp"
 # include "server/CommandHandler.hpp"
-# include "server/TCP_event.hpp"
-# include "server/logger.hpp"
+# include "server/TCPEvent.hpp"
+# include "server/Logger.hpp"
+# include "protocol/TCPError.hpp"
 # include "config/config_messages.h"
-# include "utils.h"
+# include "utils/utils.h"
 
 
 // ============================================================================

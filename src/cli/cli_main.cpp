@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 15:25:38 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:15:31 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,16 +17,16 @@
 # include <csignal>
 # include <iostream>
 # include <string.h>
-#include <string>
+# include <string>
 # include <unistd.h>
 # include <vector>
 
 # include "linenoise.h"
 # include "server/TCPSocket.hpp"
-# include "common.h"
 # include "config/config_messages.h"
+# include "utils/common.h"
 # include "utils/colored_text.h"
-# include "utils.h"
+# include "utils/utils.h"
 
 
 # define MAX_BUFFER_SIZE 1024

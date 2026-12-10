@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 14:11:19 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 09:26:23 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -169,11 +169,11 @@ inline std::string	logCombatEnded(const std::string& player_name, const std::str
 
 // === OK REPLIES (sent to the clients) ===
 # define okHelpHandshakeCommand	"Available commands: \"CONNECT {username}\" | \"HELP {command}\" | \"QUIT\""
-# define okHelpGameCommand		"Available commands: \"LOOK\" | \"MOVE {direction}\" | \"WHO\" | \"TAKE {id}\" | \"DROP {id}\" | \"INVENTORY\" | "\
+# define okHelpGameCommand		"Available commands: \"LOOK\" | \"MOVE {direction}\" | \"WHO\" | \"TAKE {id}\" | \"DROP {id}\" | \"INVENTORY\" | \"USE ITEM {item}\" "\
 								"\"TALK {id}\" | \"ATTACK {id}\" | \"STATUS\" | \"QUEST {id}\" | \"QUESTS\" | \"EQUIP {id}\" | \"ITEM_INFO {id}\" | "\
-								"\"CHAT {scope} {message}\" | \"GROUP_CREATE {name}\" | \"GROUP_INVITE {username}\" | \"GROUP_JOIN\" | \"GROUP_LEAVE\" | \"HELP {command}\" | \"QUIT\""
+								"\"CHAT {scope} {message}\" | \"GROUP CREATE {name}\" | \"GROUP INVITE {username}\" | \"GROUP JOIN\" | \"GROUP LEAVE\" | \"HELP {command}\" | \"QUIT\""
 # define okHelpCombatCommand	"Available commands: \"ATTACK\" | \"ACT {action}\" | \"ITEM {id}\" | \"SPARE\" | \"FLEE\" | \"STATUS\" | \"HELP {command}\""
-# define okHelpShopCommmand		"Available commands: \"ITEMS\" | \"BUY {item}\" | \"ITEM_INFO {id}\" | \"INVENTORY\" | \"QUIT\" | \"HELP {command}\""
+# define okHelpShopCommmand		"Available commands: \"ITEMS\" | \"BUY {item}\" | \"INFO ITEM {id}\" | \"INVENTORY\" | \"QUIT\" | \"HELP {command}\""
 # define okHelpLoggingCommand	"Available commands: \"KEEP\" | \"DELETE\" | \"change {username}\" | \"HELP {command}\" | \"QUIT\""
 
 # define helpConnectCommand		"CONNECT: Connect you to the game with the provided username."
@@ -192,13 +192,14 @@ inline std::string	logCombatEnded(const std::string& player_name, const std::str
 # define helpQuestCommand		"QUEST: show information about the requested quest."
 # define helpQuestsCommand		"QUESTS: show your current quests."
 # define helpEquipCommand		"EQUIP: equip the requested item if it's a weapon."
-# define helpInfoItemCommand	"INFO_ITEM: give information about the requested item."
+# define helpInfoItemCommand	"INFO ITEM: give information about the requested item."
+# define helpUseItemCommand		"USE ITEM: use an item"
 
 # define helpChatCommand		"CHAT {scope}: send a message to the other players. Valid scope GLOBAL | ROOM | GROUP"
-# define helpGroupCreateCommand	"GROUP_CREATE: create a group with the provided name."
-# define helpGroupInviteCommand	"GROUP_INVITE: invite the requested player to your group."
-# define helpGroupJoinCommand	"GROUP_JOIN: join the group based of your last invitation."
-# define helpGroupLeaveCommand	"GROUP_LEAVE: leave your current group."
+# define helpGroupCreateCommand	"GROUP CREATE: create a group with the provided name."
+# define helpGroupInviteCommand	"GROUP INVITE: invite the requested player to your group."
+# define helpGroupJoinCommand	"GROUP JOIN: join the group based of your last invitation."
+# define helpGroupLeaveCommand	"GROUP LEAVE: leave your current group."
 
 # define helpCombatAttackCommand	"ATTACK: attack the current enemy with your weapon."
 # define helpCombatActCommand		"ACT: show the list of action OR act with the requested action."

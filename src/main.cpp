@@ -3,13 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 11:28:25 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/02 12:09:58 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/10 10:51:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <iostream>
 # include <cstdlib>
 # include <exception>
 # include <yaml-cpp/yaml.h>
@@ -17,12 +18,12 @@
 # include "server/manager/GasterManager.hpp"
 # include "server/CommandHandler.hpp"
 # include "server/TCPServer.hpp"
-# include "server/TCP_event.hpp"
+# include "server/TCPEvent.hpp"
 # include "config/config.hpp"
 # include "config/config_messages.h"
-# include "server.h"
-# include "utils.h"
-# include "parser.h"
+# include "utils/server.h"
+# include "utils/utils.h"
+# include "utils/parser.h"
 
 
 int main() {

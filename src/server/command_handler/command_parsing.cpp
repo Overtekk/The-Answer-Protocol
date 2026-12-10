@@ -6,18 +6,69 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 16:19:49 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 16:24:33 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:03:11 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <string>
 # include <unordered_map>
+# include <cstddef>
+# include <tuple>
 
 # include "server/CommandHandler.hpp"
-# include "server/TCP_EnumsType.hpp"
+# include "server/TCPEnumsType.hpp"
 
 
+# define IGNORED_CHARS	" \t\r\n"
 
+
+// =========
+// = UTILS =
+// =========
+std::string								CommandHandler::clean_line(const std::string& raw_line) {
+	std::string	ignored_chars = IGNORED_CHARS;
+
+	size_t	begin_index = 0;
+	size_t	end_index = 0;
+	begin_index = raw_line.find_first_not_of(ignored_chars);
+	if (begin_index == std::string::npos) {
+		return "";
+	}
+
+	end_index = raw_line.find_last_not_of(ignored_chars);
+
+	std::string cleaned_output = raw_line.substr(begin_index, (end_index - begin_index + 1));
+
+	return cleaned_output;
+}
+
+
+std::tuple<std::string, std::string>	CommandHandler::extract_command_and_args(std::string& raw_cmd) {
+	// Substring the argument from the command (ex: "'CONNECT' + 'KRIS'")
+	std::string command = raw_cmd;
+	std::string argument = "";
+
+	// Find the first word (will be the command)
+	size_t	index_arg = raw_cmd.find_first_of(' ');
+	if (index_arg != std::string::npos) {
+		// Extract the command
+		command = raw_cmd.substr(0, index_arg);
+		// Extract the argument
+		argument = clean_line(raw_cmd.substr(index_arg + 1));
+	}
+
+	// Capitalize the command
+	for (char& c : command) {
+		c = std::toupper(static_cast<unsigned char>(c));
+	}
+
+	return std::make_tuple(command, argument);
+}
+
+
+// ===========
+// = PARSING =
+// ===========
 bool	CommandHandler::parseHandshakeCommand(const std::string& cmd_str, HandshakeCommand& cmd) {
     static const std::unordered_map<std::string, HandshakeCommand> handshake_map = {
         {"CONNECT",	HandshakeCommand::CONNECT},
@@ -51,6 +102,7 @@ bool	CommandHandler::parseGameCommand(const std::string& cmd_str, GameCommand& c
 		{"TAKE",				GameCommand::TAKE},
 		{"DROP",				GameCommand::DROP},
 		{"INVENTORY",			GameCommand::INVENTORY},
+		{"USE ITEM",			GameCommand::USE_ITEM},
 		{"TALK",				GameCommand::TALK},
 		{"ATTACK",				GameCommand::ATTACK},
 		{"STATUS",				GameCommand::STATUS},
@@ -58,7 +110,7 @@ bool	CommandHandler::parseGameCommand(const std::string& cmd_str, GameCommand& c
 		{"QUESTS",				GameCommand::QUESTS},
 		{"EQUIP",				GameCommand::EQUIP},
 		{"SHOWMYMONEYPLS",		GameCommand::SHOWMYMONEYPLS},
-		{"ITEM_INFO",			GameCommand::ITEM_INFO},
+		{"INFO ITEM",			GameCommand::ITEM_INFO},
 		{"HELP",				GameCommand::HELP}
 	};
 

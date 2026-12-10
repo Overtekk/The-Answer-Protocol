@@ -6,15 +6,22 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:39:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 15:41:33 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:45:43 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <unistd.h>
+# include <vector>
+# include <string>
+# include <cstdint>
+
 # include "server/TCPSession.hpp"
-# include "server/logger.hpp"
-#include "server/TCP_EnumsType.hpp"
+# include "server/Logger.hpp"
+# include "server/TCPEnumsType.hpp"
+
 
 # define DATA_SIZE 4096
+
 
 // --- CONSTRUCTOR ---
 TCPSession::TCPSession(TCPSocket&& socket, const std::string& ip, uint16_t port):

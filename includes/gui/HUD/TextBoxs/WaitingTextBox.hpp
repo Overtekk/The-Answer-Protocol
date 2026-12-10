@@ -3,14 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   WaitingTextBox.hpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 15:46:49 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/27 15:36:38 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:10:39 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
+
+# include <string>
 
 # include "raylib.h"
 # include "gui/HUD/TextBoxs/TextBoxInterface.hpp"

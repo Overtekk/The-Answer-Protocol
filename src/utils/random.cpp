@@ -6,14 +6,14 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 14:02:34 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 16:12:33 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:47:23 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <random>
 
 # include "config/config_messages.h"
-# include "utils.h"
+# include "utils/utils.h"
 
 
 // Give a random number between int min and int max

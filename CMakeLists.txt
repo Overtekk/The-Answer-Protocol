@@ -34,21 +34,23 @@ target_include_directories(project_warnings INTERFACE
 # -------------#
 
 set(COMMON_SOURCES
-	src/server/protocol/TCP_responses.cpp
-	src/items/Item.cpp
-	src/items/ItemWeapon.cpp
-	src/items/ItemKey.cpp
-	src/items/ItemConsumable.cpp
-	src/entities/Entity.cpp
-	src/entities/Player.cpp
-	src/entities/NPC.cpp
-	src/entities/NPCShop.cpp
-	src/entities/Enemy.cpp
-	src/entities/Boss.cpp
-	src/rooms/Room.cpp
+	src/server/protocol/tcp_responses.cpp
+	src/items/item.cpp
+	src/items/item_weapon.cpp
+	src/items/item_key.cpp
+	src/items/item_consumable.cpp
+	src/entities/entity.cpp
+	src/entities/player.cpp
+	src/entities/npc.cpp
+	src/entities/npc_shop.cpp
+	src/entities/enemy.cpp
+	src/entities/boss.cpp
+	src/rooms/room.cpp
 	src/utils/print.cpp
 	src/utils/logs.cpp
 	src/utils/enum_convert.cpp
+	src/utils/utils.cpp
+	src/utils/random.cpp
 )
 
 set(SERVER_MAIN		src/main.cpp)
@@ -57,31 +59,34 @@ set(GUI_MAIN		src/gui/gui_main.cpp)
 
 set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 	src/server/parser/parser.cpp
-	src/server/manager/GasterManager.cpp
-	src/server/TCP_event.cpp
+	src/server/manager/gaster_manager.cpp
+	src/server/tcp_event.cpp
 	src/server/tcp_socket.cpp
 	src/server/tcp_session.cpp
 	src/server/tcp_server.cpp
-	src/server/command_handler.cpp
+	src/server/command_handler/command_handler.cpp
 	src/server/command_handler/command_parsing.cpp
+	src/server/command_handler/commands_game.cpp
+	src/server/command_handler/commands_combat.cpp
+	src/server/command_handler/commands_shop.cpp
+	src/server/command_handler/commands_login.cpp
 	src/server/logger.cpp
-	src/core/QuestManager.cpp
-	src/core/DialogueManager.cpp
-	src/core/CombatManager.cpp
-	src/core/ShopManager.cpp
-	src/core/CombatBehavior.cpp
-	src/core/DefaultBehavior.cpp
-	src/core/custom_combat_behavior/VirovirokunBehavior.cpp
-	src/core/custom_combat_behavior/MausBehavior.cpp
+	src/core/quest_manager.cpp
+	src/core/dialogue_manager.cpp
+	src/core/combat_manager.cpp
+	src/core/shop_manager.cpp
+	src/core/combat_behavior.cpp
+	src/core/default_behavior.cpp
+	src/core/custom_combat_behavior/virovirokun_behavior.cpp
+	src/core/custom_combat_behavior/maus_behavior.cpp
 	src/config/enemy_template.cpp
 	src/utils/files.cpp
-	src/utils/random.cpp
 )
 
 set(CLI_SOURCES	${CLI_MAIN}
 	src/server/connect_client.cpp
 	src/server/tcp_socket.cpp
-	src/server/protocol/TCP_responses.cpp
+	src/server/protocol/tcp_responses.cpp
 	src/utils/print.cpp
 	libraries/linenoise/linenoise.c
 )
@@ -89,30 +94,30 @@ set(CLI_SOURCES	${CLI_MAIN}
 set(GUI_SOURCES	${GUI_MAIN}	${COMMON_SOURCES}
 	src/server/connect_client.cpp
 	src/server/tcp_socket.cpp
-	src/server/protocol/TCP_responses.cpp
-	src/gui/connection/ServerLink.cpp
+	src/server/protocol/tcp_responses.cpp
+	src/gui/connection/server_link.cpp
 	src/gui/parser/gui_parser.cpp
-	src/gui/data/Loaders/AssetsLoader.cpp
-	src/gui/data/Loaders/AssetsUnloader.cpp
-	src/gui/data/VisualWorldState.cpp
-    src/gui/entities/VisualEntity.cpp
-	src/gui/entities/VisualPlayer.cpp
-	src/gui/entities/User.cpp
-	src/gui/Items/VisualItem.cpp
-	src/gui/Items/VisualItemConsumable.cpp
-	src/gui/Items/VisualItemKey.cpp
-	src/gui/Items/VisualItemWeapon.cpp
-	src/gui/Items/VisualItemInRoom.cpp
-	src/gui/rooms/RoomManager.cpp
-	src/gui/rooms/VisualRoom.cpp
-	src/gui/Animation.cpp
-	src/gui/GameCamera.cpp
-	src/gui/utils/VisualUtils.cpp
-	src/gui/HUD/TextBoxs/TextBoxManager.cpp
-	src/gui/HUD/TextBoxs/TextBoxInterface.cpp
-	src/gui/HUD/TextBoxs/WaitingTextBox.cpp
-	src/gui/HUD/TextBoxs/AutoTextBox.cpp
-	src/gui/HUD/TextBoxs/ItemPickTextBox.cpp
+	src/gui/data/Loaders/assets_loader.cpp
+	src/gui/data/Loaders/assets_unloader.cpp
+	src/gui/data/visual_worldstate.cpp
+    src/gui/entities/visual_entity.cpp
+	src/gui/entities/visual_player.cpp
+	src/gui/entities/user.cpp
+	src/gui/Items/visual_item.cpp
+	src/gui/Items/visual_item_consumable.cpp
+	src/gui/Items/visual_item_key.cpp
+	src/gui/Items/visual_item_weapon.cpp
+	src/gui/Items/visual_item_in_room.cpp
+	src/gui/rooms/room_manager.cpp
+	src/gui/rooms/visual_room.cpp
+	src/gui/animation.cpp
+	src/gui/game_camera.cpp
+	src/gui/utils/visual_utils.cpp
+	src/gui/HUD/TextBoxs/text_box_manager.cpp
+	src/gui/HUD/TextBoxs/text_box_interface.cpp
+	src/gui/HUD/TextBoxs/waiting_text_box.cpp
+	src/gui/HUD/TextBoxs/auto_text_box.cpp
+	src/gui/HUD/TextBoxs/item_pick_text_box.cpp
 	src/utils/files.cpp
 )
 
