@@ -6,10 +6,11 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:50 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/10 17:15:19 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 11:25:00 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "gui/Items/VisualItem.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "raylib.h"
 # include "gui/HUD/TextBoxs/DropItemTextBox.hpp"
@@ -102,7 +103,8 @@ int		ItemSubmenu::_updateItemIndex(size_t index, size_t vector_size) {
 }
 
 void	ItemSubmenu::_resetItemsIndex() {
-	_items_index = 0;
+	_usable_items_index = 0;
+	_toss_items_index = 0;
 	_key_items_index = 0;
 }
 
@@ -119,16 +121,21 @@ void	ItemSubmenu::getInventory() {
 	start = reply.find_first_of("[");
 	lenght = (reply.find("|")) - start;
 
-	_items.clear();
+	_usable_items.clear();
+	_toss_items.clear();
 	_key_items.clear();
     // std::cout << "DEBUG JSON = [" << reply.substr(start, lenght) << "\n";
 	for (auto item_data : json::parse(reply.substr(start, lenght))) {
 		// if this is not a dict
         if (item_data.is_object() == false) {
             if (item_data[1] == "consumable") {
-                _items.push_back(_data.getAddConsumable(item_data[0]));
+                _usable_items.push_back(_data.getAddConsumable(item_data[0]));
+                _toss_items.push_back(_data.getAddConsumable(item_data[0]));
             }
-            else if (item_data[1] == "key") {
+			if (item_data[1] == "weapon") {
+				_toss_items.push_back(_data.getAddConsumable(item_data[0]));
+			}
+            if (item_data[1] == "key") {
                 _key_items.push_back(_data.getAddKey(item_data[0]));
             }
         }
@@ -148,6 +155,8 @@ void	ItemSubmenu::_sendDrop() {
 
 void	ItemSubmenu::_reciveDrop() {
 	std::string reply;
+	std::string	id;
+	VisualItem 	*item;
 
 	reply = _link.getDropReply();
 	if (reply.find("OK dropped=") != 0) {
@@ -155,25 +164,29 @@ void	ItemSubmenu::_reciveDrop() {
 	};
 	_inventory_updated = false; // order on the next call to reset inventory
 	_resetItemsIndex();
-	std::cout << "DEBUG = " << _rooms << "\n";
-	//_rooms->isPlayerOut();
-	_rooms->addItemToCurrentRoom(reply.substr(reply.find("=") + 1) , "consumable", _user->getPos());
+
+	id = reply.substr(reply.find("=") + 1);
+	item = _data.searchItem(id); // Search if the unique item alredy exist, in normal gameplay, item already exist
+	if (item == nullptr) {
+		item = _data.getAddItem(id); // In case it don't already exist, we create an untyped item
+	}
+	_rooms->addItemToCurrentRoom(item, _user->getPos());
 	std::cout << "DROPPED [" << reply.substr(reply.find("=") + 1) << "]\n;";
 }
 
 // ======================= ACTIONS UPDATES ====================================
 
 void	ItemSubmenu::_updateUse() {
-	if (_items.size() <= 0) { return; }
-	_items_index = _updateItemIndex(_items_index, _items.size());
+	if (_usable_items.size() <= 0) { return; }
+	_usable_items_index = _updateItemIndex(_usable_items_index, _usable_items.size());
 }
 
 void	ItemSubmenu::_updateToss() {
-	if (_items.size() <= 0) { return; }
+	if (_usable_items.size() <= 0) { return; }
 
-	_items_index = _updateItemIndex(_items_index, _items.size());
+	_toss_items_index = _updateItemIndex(_toss_items_index, _toss_items.size());
 	if (IsKeyReleased(KEY_ENTER) and _item_to_drop.empty()) {
-		_item_to_drop = _items.at(_items_index)->getID();
+		_item_to_drop = _toss_items.at(_toss_items_index)->getID();
 		std::cout << "TRYING DROPPING " << _item_to_drop << "\n";
 		TextBoxManager::access().addTextBox<DropItemTextBox>("Drop " + _item_to_drop + " ?", _assets, &_dropped);
 	}
@@ -227,11 +240,11 @@ void    ItemSubmenu::_displayItemID(std::vector<VisualItem *> &items, size_t ind
 }
 
 void	ItemSubmenu::_drawUse() {
-	this->_displayItemID(_items, _items_index);
+	this->_displayItemID(_usable_items, _usable_items_index);
 }
 
 void	ItemSubmenu::_drawToss() {
-	this->_displayItemID(_items, _items_index);
+	this->_displayItemID(_toss_items, _toss_items_index);
 }
 
 void	ItemSubmenu::_drawKey() {

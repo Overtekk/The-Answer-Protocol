@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/10 16:09:20 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 11:11:06 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,9 +54,11 @@ class ItemSubmenu : public SubmenuInterface {
 		bool										_selected = false;
 
         // inventory variables
-        std::vector<VisualItem*>				    _items;
+        std::vector<VisualItem*>				    _usable_items;
+        std::vector<VisualItem*>				    _toss_items;
         std::vector<VisualItem*>				    _key_items;
-		size_t										_items_index = 0;
+		size_t										_usable_items_index = 0;
+		size_t										_toss_items_index = 0;
 		size_t										_key_items_index = 0;
 		bool									    _inventory_updated = false;
 

@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/19 09:34:47 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 13:45:24 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 10:28:06 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,6 +77,15 @@ VisualItemConsumable*	VisualWorldState::getAddConsumable(const std::string &id)
         this->items.emplace(id, std::make_unique<VisualItemConsumable>(id, this->assets));
 		return ((VisualItemConsumable *)this->items.at(id).get());
     }
+}
+
+VisualItem*             VisualWorldState::searchItem(const std::string &id) {
+    for (auto &item : this->items) {
+        if (item.first == id) {
+            return (item.second.get());
+        }
+    }
+    return (nullptr);
 }
 
 

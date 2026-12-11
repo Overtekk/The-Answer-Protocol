@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/19 09:35:42 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 13:44:48 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 10:24:14 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,6 +65,9 @@ class VisualWorldState
         VisualItemKey*			getAddKey(const std::string &id);
         // Create and return consumable item, if the item was already created, simply return its pointer
         VisualItemConsumable*	getAddConsumable(const std::string &id);
+
+		// Search an item by its id on all the items and return it as a VisualItem ptr. If Item does't exist, return nullptr
+        VisualItem*             searchItem(const std::string &id);
 
         //===============================================================================
         //=============================== ROOM GETER ====================================

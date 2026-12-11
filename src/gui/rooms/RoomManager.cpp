@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/10 17:16:10 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 10:32:02 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -144,11 +144,8 @@ void			RoomManager::syncItems(const json &data) {
 	}
 }
 
-void			RoomManager::addItemToCurrentRoom(const std::string &name, const std::string &type, const Vector2 &position) {
-	VisualItem	*unique_item;
-
-	unique_item = this->_createVisualItem(name, type);
-	this->_current_room->addItem(VisualItemInRoom(unique_item, 1.0f, position));
+void			RoomManager::addItemToCurrentRoom(VisualItem *item, const Vector2 &position) {
+	this->_current_room->addItem(VisualItemInRoom(item, 1.0f, position));
 }
 
 bool    		RoomManager::updateRoomState() {
