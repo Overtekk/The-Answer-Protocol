@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/03 10:51:53 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 15:41:06 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -171,7 +171,7 @@ const std::string	ServerLink::getMoveReply() {
 	// if the commande is not the move response
 	if (this->lines.front().find("OK room=") != 0) {
 		// and if there is no movement error msg
-		if (this->lines.front().find("ERR 404") == std::string::npos) { // <-- npos is the returned value when find() found nothing
+		if (this->lines.front().find("ERR 301 NO_EXIT") == std::string::npos) { // <-- npos is the returned value when find() found nothing
 			// this is not our message
 			return ("") ;
 		}
@@ -195,7 +195,7 @@ const std::string	ServerLink::getTakeReply() {
 	// if the commande is not the take response
 	if (this->lines.front().find("OK taken=") != 0) {
 		// and if there is no movement error msg
-		if (this->lines.front().find("ERR 408") == std::string::npos) {
+		if (this->lines.front().find("ERR 404 ITEM_NOT_FOUND") == std::string::npos) {
 			// this is not our message
 			return ("");
 		}

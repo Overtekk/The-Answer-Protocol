@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 17:08:36 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 15:39:32 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -181,7 +181,7 @@ void    		RoomManager::checkItemsPickedUp() {
 
 void		RoomManager::pickItems() {
 	std::string reply = _link.getTakeReply();
-	if (reply == "" or reply.find("ERR 408") == 0) { return ; }
+	if (reply == "" or reply.find("ERR 404") == 0) { return ; }
 	
 	_current_room->getItem(_itemPickedPanding.front())->pickItem();
 	_itemPickedPanding.pop();
