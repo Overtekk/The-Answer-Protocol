@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:27:45 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/10 15:33:26 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 14:54:59 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,10 +35,10 @@ class SubmenuInterface {
 		Rectangle					_heart_src = Rectangle{14, 399, 16, 16};
 
 		float						_scale;
-		float		                _text_scale = 40.0f;
-        float                       _font_height = (_text_scale * 15) / 40;
-        float                       _font_shift = (_text_scale * 11) / 40;
-		float                       _vertical_list_offset = 15; // vertical space between each text displayed on a list
+		float						_text_scale = 40.0f;
+		float						_font_height = (_text_scale * 15) / 40;
+		float						_font_shift = (_text_scale * 11) / 40;
+		float						_vertical_list_offset = 15; // vertical space between each text displayed on a list
 
 		SubmenuInterface(
 			VisualWorldState &data,

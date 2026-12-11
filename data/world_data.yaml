@@ -9,8 +9,8 @@ world:
       exits:
         west: "road_traffic"
         east: "carnival"
-      spawns: ["dummy", "virovirokun"]
-      items: ["sugar", "bandage_max", "ultimate_sword"]
+      spawns: ["dummy", "spamton"]
+      items: ["sugar", "trefoil", "trefoil"]
 
   # CITY ROAD TRAFFIC
     road_traffic:

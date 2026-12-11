@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+         #
+#    By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/09/14 10:15:36 by roandrie          #+#    #+#              #
-#    Updated: 2026/12/07 09:26:07 by roandrie         ###   ########.fr        #
+#    Updated: 2026/12/11 15:01:43 by nbuchy           ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
