@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 10:45:11 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 16:52:39 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 14:02:02 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,8 +66,8 @@ class VisualRoom
         // Draw the room and its items
 		void											    drawItems();
 
-        // Drawe room .... I think ?
-		void											    drawRoom();
+		// Check if the rectangle collide with on of the Tile map Object, return true if collision else false
+		bool		                                        checkMapCollision(const Rectangle &user_foot);
 
 		// Return the room tile map
 		TmxMap                                              *getTileMap();

@@ -111,7 +111,7 @@ set(GUI_SOURCES	${GUI_MAIN}	${COMMON_SOURCES}
 	src/gui/HUD/TextBoxs/WaitingTextBox.cpp
 	src/gui/HUD/TextBoxs/AutoTextBox.cpp
 	src/gui/HUD/TextBoxs/ItemPickTextBox.cpp
-	src/gui/HUD/TextBoxs/DropItemTextBox.cpp
+	src/gui/HUD/TextBoxs/yes_no_text_box.cpp
 	src/gui/HUD/MainHUD.cpp
 	src/gui/HUD/submenu/SubmenuInterface.cpp
 	src/gui/HUD/submenu/ItemSubmenu.cpp

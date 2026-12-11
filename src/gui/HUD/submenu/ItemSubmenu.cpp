@@ -6,14 +6,15 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:50 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/11 11:25:00 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 14:23:03 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "gui/Items/VisualItem.hpp"
+# include "gui/Items/VisualItem.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "raylib.h"
-# include "gui/HUD/TextBoxs/DropItemTextBox.hpp"
+# include "gui/HUD/TextBoxs/YesNoTextBox.hpp"
+# include "gui/HUD/TextBoxs/AutoTextBox.hpp"
 # include "gui/HUD/TextBoxs/TextBoxManager.hpp"
 # include "gui/HUD/submenu/ItemSubmenu.hpp"
 # include "gui/HUD/submenu/SubmenuInterface.hpp"
@@ -21,8 +22,6 @@
 # include "gui/data/VisualWorldState.hpp"
 # include "config/LoadedAssets.hpp"
 # include <algorithm>
-# include <cstddef>
-#include <linux/falloc.h>
 # include <string>
 # include <nlohmann/json.hpp>
 
@@ -124,7 +123,6 @@ void	ItemSubmenu::getInventory() {
 	_usable_items.clear();
 	_toss_items.clear();
 	_key_items.clear();
-    // std::cout << "DEBUG JSON = [" << reply.substr(start, lenght) << "\n";
 	for (auto item_data : json::parse(reply.substr(start, lenght))) {
 		// if this is not a dict
         if (item_data.is_object() == false) {
@@ -144,13 +142,18 @@ void	ItemSubmenu::getInventory() {
 }
 
 void	ItemSubmenu::_sendDrop() {
-	if (_item_to_drop.empty() == false and _dropped != -1) {
-		if (_dropped == true) {
+	if (_item_to_drop.empty() == true or _dropped == -1) { return; }
+
+	if (_dropped == true) {
+		if (_rooms->getCurrentRoom()->checkMapCollision({_user->getPos().x, _user->getPos().y, 1, 1})) {
+			TextBoxManager::access().addTextBox<AutoTextBox>("Can't drop item here !");
+		}
+		else {
 			_link.send_commande("DROP " + _item_to_drop, Commande::DROP);
 		}
-		_dropped = -1;
-		_item_to_drop = "";
 	}
+	_dropped = -1;
+	_item_to_drop = "";
 }
 
 void	ItemSubmenu::_reciveDrop() {
@@ -171,7 +174,6 @@ void	ItemSubmenu::_reciveDrop() {
 		item = _data.getAddItem(id); // In case it don't already exist, we create an untyped item
 	}
 	_rooms->addItemToCurrentRoom(item, _user->getPos());
-	std::cout << "DROPPED [" << reply.substr(reply.find("=") + 1) << "]\n;";
 }
 
 // ======================= ACTIONS UPDATES ====================================
@@ -182,13 +184,12 @@ void	ItemSubmenu::_updateUse() {
 }
 
 void	ItemSubmenu::_updateToss() {
-	if (_usable_items.size() <= 0) { return; }
+	if (_toss_items.size() <= 0) { return; }
 
 	_toss_items_index = _updateItemIndex(_toss_items_index, _toss_items.size());
 	if (IsKeyReleased(KEY_ENTER) and _item_to_drop.empty()) {
 		_item_to_drop = _toss_items.at(_toss_items_index)->getID();
-		std::cout << "TRYING DROPPING " << _item_to_drop << "\n";
-		TextBoxManager::access().addTextBox<DropItemTextBox>("Drop " + _item_to_drop + " ?", _assets, &_dropped);
+		TextBoxManager::access().addTextBox<YesNoTextBox>("Drop " + _item_to_drop + " ?", _assets, &_dropped);
 	}
 }
 
@@ -219,8 +220,8 @@ void    ItemSubmenu::_displayItemID(std::vector<VisualItem *> &items, size_t ind
             WHITE
         );
 
-		// Draw a heart on the current item
-		if (i == index and _selected == true) {
+		// Draw a heart on the current item if the action is selected and if there is no text box (_item_to_drop is empty when there is no YesNoTextBox)
+		if (i == index and _selected == true and _item_to_drop.empty()) {
             DrawTexturePro(_assets.sprites.at("HUD"),
             _heart_src,
             {(_items_draw_box.x + x_offset) - _offset_heart_text, (_items_draw_box.y + y_offset), _heart_src.width, _heart_src.height},

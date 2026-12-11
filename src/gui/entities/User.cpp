@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/25 11:07:51 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 16:05:52 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 13:48:33 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 # include "gui/entities/User.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "raylib.h"
-#include "raytmx.h"
 
 User::User(
 			const std::string id,
@@ -108,23 +107,6 @@ void User::update() {
     }
 };
 
-bool		User::checkMapCollision(Rectangle &user_foot) {
-    if (_room->getCurrentRoom()->getTileMap()->layersLength <= 1) { return false;} // used for a map with a bad structur
-
-    TmxLayer 	*object_layers = _room->getCurrentRoom()->getTileMap()->layers[3].layers; // we collect all the sub layer from the 3rd level
-	int32_t		nb_layers = _room->getCurrentRoom()->getTileMap()->layers[3].layersLength; // how many sub layer we have
-	int 		i = 0;
-
-	while (i < nb_layers) {
-        // exact allows you to select the layer type, here it's objectGroup used by Tiled for collisons
-        if (CheckCollisionTMXObjectGroupRec((object_layers + i)->exact.objectGroup, user_foot, nullptr) == 1) {
-            return (true);
-        }
-		i++;
-	}
-    return (false);
-}
-
 bool		User::checkOutOfMap(float x, float y) {
     (void)y;
     if (x < - 2 or x > this->_room->getCurrentRoom()->getWidth() + 2 or
@@ -151,7 +133,7 @@ bool		User::checkCollsions(float x, float y) {
         float(this->getWidth()),
         3.0f
     };
-    return (checkMapCollision(user_foot) or checkOutOfMap(x, y) or checkItemCollision(user_foot));
+    return (_room->getCurrentRoom()->checkMapCollision(user_foot) or checkOutOfMap(x, y) or checkItemCollision(user_foot));
 }
 
 void    User::giveRoomManager(RoomManager *room) {

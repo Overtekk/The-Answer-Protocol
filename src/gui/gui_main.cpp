@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 16:58:49 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 14:30:48 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,9 +75,8 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
 	InitWindow(800, 450, "raylib example - basic window");
     SetTargetFPS(60);
 	SetExitKey(KEY_DELETE);
-	// const float panSpeed = 150.0f;
 
-	ServerLink			connection(argc, argv, true);
+	ServerLink			connection(argc, argv);
 
 	LoadedAssets		assets;
 	LoadAssets(world_config, assets);

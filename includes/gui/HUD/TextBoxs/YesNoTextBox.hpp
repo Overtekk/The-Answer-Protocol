@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/09 11:45:40 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/09 17:15:06 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 11:50:05 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@
 # include <vector>
 
 
-class DropItemTextBox : public TextBoxInterface {
+class YesNoTextBox : public TextBoxInterface {
     protected:
 		LoadedAssets		&_assets;
 
@@ -29,14 +29,14 @@ class DropItemTextBox : public TextBoxInterface {
 
 		std::vector<int>	_choice_keys = {KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT};
 		int					_SELECT_KEY = KEY_ENTER;
-		bool				_choice;
+		bool				_choice = true;
 
 		int					*_result;
 
 		void	_updateChoice();
 
     public:
-        DropItemTextBox(const std::string &msg, int font_size, LoadedAssets &assets, int *result);
+        YesNoTextBox(const std::string &msg, int font_size, LoadedAssets &assets, int *result);
 
         // Skip the box when
         virtual void	skipTextBox() override;

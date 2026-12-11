@@ -1,23 +1,22 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   DropItemTextBox.cpp                                :+:      :+:    :+:   */
+/*   yes_no_textBox.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/09 11:43:15 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/09 17:22:43 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 11:56:50 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "raylib.h"
-# include "gui/HUD/TextBoxs/DropItemTextBox.hpp"
+# include "gui/HUD/TextBoxs/YesNoTextBox.hpp"
 # include "gui/HUD/TextBoxs/TextBoxInterface.hpp"
 # include <cmath>
-# include <iostream>
 
 
-DropItemTextBox::DropItemTextBox(const std::string &msg,
+YesNoTextBox::YesNoTextBox(const std::string &msg,
 	int font_size,
 	LoadedAssets &assets,
 	int	*result
@@ -27,7 +26,7 @@ DropItemTextBox::DropItemTextBox(const std::string &msg,
 	_result(result)
 {}
 
-void	DropItemTextBox::_updateChoice() {
+void	YesNoTextBox::_updateChoice() {
     for (int key: _choice_keys) {
 		if (IsKeyReleased(key)) {
 			_choice = not _choice;
@@ -35,7 +34,7 @@ void	DropItemTextBox::_updateChoice() {
 	}
 }
 
-void	DropItemTextBox::skipTextBox() {
+void	YesNoTextBox::skipTextBox() {
     _updateChoice();
 
 	if (IsKeyReleased(_SELECT_KEY)) {
@@ -45,12 +44,11 @@ void	DropItemTextBox::skipTextBox() {
 		else {
 			*_result = false;
 		}
-		std::cout << "I will die\n";
 		skipped = true;
 	}
 }
 
-void	DropItemTextBox::displayText(float x, float y, Font font) {
+void	YesNoTextBox::displayText(float x, float y, Font font) {
 	float	no_width = MeasureTextEx(font, "NO", FONT_SIZE, 5).x; // screen width of "no" text
 	Vector2	yes_coordinate = Vector2{x + (_perimeter_box / 4.0f), y + 80}; // coor of the "yes" text
 	Vector2	no_coordinate = Vector2{x + ((_perimeter_box / 4.0f) * 3) - no_width, y + 80};

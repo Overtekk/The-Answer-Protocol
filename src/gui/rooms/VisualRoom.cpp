@@ -6,21 +6,19 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 12:00:27 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 17:06:56 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 14:01:41 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <cstddef>
+# include <cstddef>
 # include <unordered_map>
 # include <string>
 # include <tuple>
-# include <iostream>
 
 # include "raytmx.h"
 
 # include "gui/rooms/VisualRoom.hpp"
 # include "gui/Items/VisualItemInRoom.hpp"
-#include "utils.h"
 
 
 VisualRoom::VisualRoom(
@@ -78,6 +76,23 @@ int												VisualRoom::getHeight() {
 	return (std::get<1>(this->size));
 }
 
+bool			                                VisualRoom::checkMapCollision(const Rectangle &user_foot) {
+    if (tile_map->layersLength <= 1) { return false;} // used for a map with a bad structur
+
+    TmxLayer 	*object_layers = tile_map->layers[3].layers; // we collect all the sub layer from the 3rd level
+	int32_t		nb_layers = tile_map->layers[3].layersLength; // how many sub layer we have
+	int 		i = 0;
+
+	while (i < nb_layers) {
+        // exact allows you to select the layer type, here it's objectGroup used by Tiled for collisons
+        if (CheckCollisionTMXObjectGroupRec((object_layers + i)->exact.objectGroup, user_foot, nullptr) == 1) {
+            return (true);
+        }
+		i++;
+	}
+    return (false);
+}
+
 TmxMap                                          *VisualRoom::getTileMap() {
     return (this->tile_map);
 }
@@ -86,8 +101,4 @@ void	VisualRoom::drawItems() {
     for (auto &item : this->items) {
         item.second.DrawInRoom();
     }
-}
-
-void    VisualRoom::drawRoom() {
-    pass;
 }
