@@ -6,13 +6,14 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 09:26:13 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/10 10:41:27 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 17:12:45 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <string>
 # include <vector>
 # include <cstddef>
+# include <nlohmann/json.hpp>
 
 # include "server/TCPEvent.hpp"
 # include "server/TCPSession.hpp"
@@ -202,26 +203,11 @@ void TCPEvent::TCP_death_event(TCPSession& session) {
 // === UTILS ===
 // * Retrieves the item type *
 std::string TCPEvent::getItemType(TCPSession& session, const std::string& item_name) {
-	std::string	start_delim = "type: ";
-	std::string	end_delim = " | ";
-	size_t		start = 0;
-	size_t		pos;
-	std::string	item_type = "";
-
-	// Get the item requested
 	std::string result = _manager.getItemStat(session.getUsername(), item_name, false);
 	if (result.empty())
 		return "";
 
-	size_t		pos_start_delim = result.find(start_delim);
-	if (pos_start_delim == std::string::npos)
-		return "";
-
-	std::string	token = result.substr(pos_start_delim + 6, pos_start_delim);
-	if ((pos = token.find(end_delim, start)) != std::string::npos)
-		item_type = token.substr(start, pos - start);
-
-	return item_type;
+	return nlohmann::json::parse(result).value("type", "");
 }
 
 

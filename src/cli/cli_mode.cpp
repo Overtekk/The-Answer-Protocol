@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 12:31:36 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 12:36:05 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 17:12:43 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ static const std::vector<std::string>	LOGIN_COMMANDS = {
 
 
 static const std::vector<std::string>	GAME_COMMANDS = {
-	"look", "who", "take", "drop", "inventory", "talk", "attack", "status", "quest", "quests", "equip", "item_info",	// game
+	"look", "who", "take", "drop", "inventory", "talk", "attack", "status", "quest", "quests", "equip", "item", "item info",	// game
 	"move", "move north", "move south", "move east", "move west",	// move
 	"group", "group create", "group invite", "group join", "group leave",	// group
 	"chat", "chat global", "chat room", "chat group",	// chat
@@ -40,7 +40,7 @@ static const std::vector<std::string>	COMBAT_COMMANDS = {
 
 
 static const std::vector<std::string>	SHOP_COMMANDS = {
-	"items", "item_info", "inventory", "buy",
+	"items", "item", "item info", "inventory", "buy",
 	"help", "quit"
 };
 

@@ -260,7 +260,7 @@ Shown when connecting with the username of a saved player.
 | `DROP <item id>` | Drop an item |
 | `INVENTORY [--details]` | Show your items, equipped weapon and money |
 | `EQUIP <item id>` | Equip a weapon |
-| `ITEM_INFO <item id>` | Describe an item |
+| `ITEM INFO <item id>` | Describe an item |
 | `TALK <npc id>` | Talk to an NPC, or open its shop |
 | `ATTACK <npc id>` | Start a combat |
 | `QUEST <quest id>` | Describe one of your quests |
@@ -298,7 +298,7 @@ Some enemies ask for a specific input:
 | :------ | :---------- |
 | `ITEMS` | List the items for sale and your money |
 | `BUY <item>` | Buy an item |
-| `ITEM_INFO <item id>` | Describe an item |
+| `ITEM INFO <item id>` | Describe an item |
 | `INVENTORY [--details]` | Show your inventory |
 | `HELP [command]` | List the commands or explain one |
 | `QUIT` | Leave the shop |

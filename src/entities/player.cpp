@@ -72,32 +72,6 @@ int	Player::getDefense() const { return _defense; }
 int	Player::getLuck() const { return _luck; }
 
 
-const std::string	Player::getItemStats(ItemID id) {
-	Item* item = getItem(id);
-	if (!item)
-		return "";
-
-	std::string result = "name: \"" + item->getName() + "\" | ";
-	result += "description: | \"" + item->getDescription() + "\" | ";
-	result += "type: " + item_type_to_string(item->getType()) + " | ";
-
-	if (item->getType() == ItemType::WEAPON) {
-		result += "damage: " + std::to_string(item->getDamage()) + " | ";
-		if (item->getBonusMin() > 0) {
-			result += "(bonus_min: " + std::to_string(item->getBonusMin()) + " | ";
-			result += "bonus_max: " + std::to_string(item->getBonusMax()) + ")";
-		}
-		else
-			result.pop_back();
-	}
-
-	else if (item->getType() == ItemType::CONSUMABLE)
-		result += "+ " + std::to_string(item->getHP()) + " HP";
-
-	return result;
-}
-
-
 int	Player::getMoney() const { return _money; }
 
 
