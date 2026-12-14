@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:11:01 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/14 14:43:05 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,7 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
     SetTargetFPS(60);
 	// const float panSpeed = 150.0f;
 
-	ServerLink			connection(argc, argv);
+	ServerLink			connection(argc, argv, true);
 
 	LoadedAssets		assets;
 	LoadAssets(world_config, assets);
@@ -85,7 +85,7 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 
 	// Setup the first room
 	connection.send_commande("LOOK --details", Commande::LOOK);
-	while (room.updateRoomState() == false) {
+	while (room.setFirstRoom() == false) {
 		connection.recive();
 	}
 
