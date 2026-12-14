@@ -225,6 +225,7 @@ std::string	Player::getConsumableInInventory() const {
 	return inventory;
 }
 
+
 Item*	Player::getEquippedWeapon() const { return _equipped_weapon; }
 
 

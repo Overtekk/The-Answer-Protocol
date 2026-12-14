@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:04:28 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 16:09:26 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 09:51:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -288,7 +288,7 @@ const std::string			GasterManager::useConsumableItem(const std::string &player_n
 	it->second.player->setHealth(std::clamp(it->second.player->getHealth() + hp_gained, 0, it->second.player->getMaxHealth()));
 	it->second.player->removeItemFromInventory(item->getUniqueID());
 	print_log("GasterManager", logCombatItemUsed(player_name, item_name, hp_gained));
-	return "You used " + item_name + ". You gained +" + std::to_string(hp_gained) + " HP.";
+	return logPlayerUseConsumable(item_name, hp_gained);
 }
 
 
