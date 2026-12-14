@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/17 16:05:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:15:31 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 14:23:20 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,12 +76,16 @@ class Player : public Entity {
 		void	setCurrentShop(const std::string& entity_id);
 
 		// --- INVENTORY SYSTEM ---
-		Item* 			addItemToInventory(Item* item);
-		Item* 			popItemFromInventory(ItemID id);
-		bool			removeItemFromInventory(ItemID id);
-		const Item*		getItem(ItemID id) const;
-		Item* 			getItem(ItemID id);
+		Item* 					addItemToInventory(Item* item);
+		Item* 					popItemFromInventory(ItemID id);
+		bool					removeItemFromInventory(ItemID id);
+		const Item*				getItem(ItemID id) const;
+		Item* 					getItem(ItemID id);
 		std::optional<ItemID>	getItemIdByName(const std::string& name) const;
+		int						getInventorySize();
+		bool 					checkItemInInventory(ItemID id) const;
+		std::string				getItemInInventory(bool add_details) const;
+		std::string				getConsumableInInventory() const;
 
 		Item*			getEquippedWeapon() const;
 		void			setEquippedWeapon(Item* new_weapon);
@@ -94,8 +98,4 @@ class Player : public Entity {
 		bool	isInGroup() const;
 		void	addToGroup(Groups& group);
 		void	removeFromGroup(Groups& group);
-
-		bool 			checkItemInInventory(ItemID id) const;
-		std::string		getItemInInventory(bool add_details) const;
-		std::string		getConsumableInInventory() const;
 };

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 09:52:00 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 14:25:27 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -289,6 +289,7 @@ inline std::string	errCantKillPlayer(const std::string& player_name) { return "c
 inline std::string	errCantGivePlayer(const std::string& player_name) { return "can't give to '" + player_name + "': player not found."; }
 inline std::string	errCantGiveItem(const std::string& item_id) { return "can't give '" + item_id + "': item doesn't exist."; }
 inline std::string	errCantGiveQuantity(const std::string& quantity, int max) { return "invalid quantity '" + quantity + "': expected a number from 1 to " + std::to_string(max) + "."; }
+inline std::string	errInventoryFull(const std::string& player_name) { return player_name + " Inventory full"; }
 
 // === ERRORS - TCP LOGS (same info as the TCP_responses.cpp errors) ===
 # define ERR_LOG_MISSING_USERNAME	"missing username."

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 10:30:28 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 11:40:40 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 14:26:33 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,7 @@ enum class CombatStatus {PLAYER_LOSE, ENTITY_LOSE, NOTHING};
 // ERRORS (GasterManager)
 enum class ReturnState {
 	VALID,
-	PLAYER_NOT_FOUND, ENTITY_NOT_FOUND, ROOM_NOT_FOUND, ITEM_NOT_FOUND, QUEST_NOT_FOUND,
+	PLAYER_NOT_FOUND, ENTITY_NOT_FOUND, ROOM_NOT_FOUND, ITEM_NOT_FOUND, QUEST_NOT_FOUND, INVENTORY_FULL,
 	ENTITY_NOT_IN_PLAYER_ROOM, ENTITY_NOT_ENEMY, ENTITY_ALREADY_IN_BATTLE, ENTITY_NOT_SHOP, ENTITY_SPARED,
 	ITEM_NOT_IN_PLAYER_ROOM, ITEM_NOT_IN_PLAYER_INVENTORY, ITEM_NOT_WEAPON,
 	NO_MONEY
