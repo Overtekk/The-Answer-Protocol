@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 10:51:47 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/10 16:43:59 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/14 10:58:11 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,12 +28,21 @@ EquipSubmenu::EquipSubmenu(VisualWorldState &data, ServerLink &link, LoadedAsset
 
 	_player_src = {0, 0, 19, 38};
 	_big_sword_src = {6, 301, 13, 18};
+	_swish_src = {30, 323, 10, 12};
 	_sword_src = {6, 323, 10, 12};
 	_shield_src = {42, 323, 10, 12};
 	_magic_src = {54, 323, 10, 12};
 
 	_player_start_pos.x = _background_dest.x + _background_dest.width / 5.8;
 	_player_start_pos.y = _background_dest.y + _background_dest.height / 10;
+
+	_stats_start_pos.x = _background_dest.width - 330;
+	_stats_start_pos.y = _background_dest.y - 15;
+	_icon_stats_start_pos.x = _stats_start_pos.x - 25;
+	_icon_stats_start_pos.y = _stats_start_pos.y - 3;
+
+	_stats = {"Health:", "Attack:","Defense:", "Magic:"};
+	_stats_icons = {_swish_src, _big_sword_src, _shield_src, _magic_src};
 
 	_main_weapon_start_pos.x = _background_dest.width / 2 + 170;
 	_main_weapon_start_pos.y = _background_dest.y - _background_dest.height / 2 + _font_height + 20;
@@ -78,9 +87,38 @@ void	EquipSubmenu::drawSubmenu() {
 	);
 
 	this->_drawWeapons();
+	this->_drawStats();
 }
 
 void	EquipSubmenu::getWeaponInventory() {
+	std::string	reply;
+	json		json_reply;
+	int			start;
+	int			end;
+	int			i = 0;
+
+	reply = _link.inventory();
+	if (reply == "")
+		return;
+
+	start = reply.find("[");
+	end = reply.find("|");
+	json_reply = json::parse(reply.substr(start, end - start));
+
+	_weapons.clear();
+	for (auto item_data : json_reply) {
+		if (i == 0) {
+			_main_weapon = item_data["Equipped"];
+			i++;
+		}
+
+		if (item_data.is_array() && item_data[1] == "weapon")
+			_weapons.push_back(_data.getAddWeapon(item_data[0]));
+	}
+	this->tmp = true;
+}
+
+void	EquipSubmenu::getPlayerStats() {
 	std::string	reply;
 	json		json_reply;
 	int			start;
@@ -165,6 +203,41 @@ void	EquipSubmenu::_drawWeapons() {
 			0.0f,
 			WHITE
 		);
+
+		y_offset += 30;
+	}
+}
+
+void	EquipSubmenu::_drawStats() {
+	float		y_offset = 10;
+
+	for (size_t i = 0; i < _stats.size(); i++) {
+		DrawTexturePro(
+			_assets.sprites.at("HUD"),
+			_stats_icons.at(i),
+			{_icon_stats_start_pos.x, _icon_stats_start_pos.y + y_offset, _big_sword_src.width + 5, _big_sword_src.height + 5},
+			{0, 0},
+			0.0f,
+			WHITE
+		);
+
+		DrawTextEx(
+			_assets.font,
+			_stats.at(i).c_str(),
+			{_stats_start_pos.x, _stats_start_pos.y + y_offset - _font_shift},
+			_text_scale,
+			_spacing,
+			WHITE
+		);
+
+		// DrawTextEx(
+		// 	_assets.font,
+		// 	_stats.at(i).c_str(),
+		// 	{_stats_start_pos.x, _stats_start_pos.y + y_offset - _font_shift},
+		// 	_text_scale,
+		// 	_spacing,
+		// 	WHITE
+		// );
 
 		y_offset += 30;
 	}
