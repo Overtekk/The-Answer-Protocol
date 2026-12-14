@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 15:01:39 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:48:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 11:43:08 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,8 @@ namespace {
 			case TCPErrorCode::NOT_YOUR_TURN:			return {501, "NOT_YOURN_TURN",			"It's not your turn. Be patient."};
 			case TCPErrorCode::ALREADY_IN_COMBAT:		return {502, "ALREADY_IN_COMBAT",		"This entity is already in a combat."};
 			case TCPErrorCode::NO_MONEY:				return {600, "NO_MONEY",				"You don't have enought money."};
+			case TCPErrorCode::EMPTY_CHAT_MESSAGE:		return {700, "EMPTY_CHAT_MESSAGE",		"Write a least 1 character. Empty message is not fun."};
+			case TCPErrorCode::INVALID_CHAT_SCOPE:		return {701, "INVALID_CHAT_SCOPE",		"Invalid scope. Valid scope: GLOBAL, ROOM, GROUP"};
 			case TCPErrorCode::CONNECTION_FAILED:		return {900, "CONNECTION_FAILED",		"Connection establishment failed."};
 			case TCPErrorCode::CONNEXION_ERROR:			return {900, "CONNEXION ERROR",			"You have been disconnected."};
 			case TCPErrorCode::SEND_FAILED:				return {901, "SEND_FAILED",				"Message transmission failed."};

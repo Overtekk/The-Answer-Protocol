@@ -6,12 +6,13 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 09:56:17 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:14:59 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <string>
 # include <tuple>
+# include <vector>
 
 # include "server/CommandHandler.hpp"
 # include "server/TCPEnumsType.hpp"
@@ -255,19 +256,29 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 }
 
 
-void	CommandHandler::commandStatus(TCPSession &session, std::string &argument) {
+void	CommandHandler::commandStatus(TCPSession &session, std::string &argument, bool details) {
 	std::ignore = argument;
 
-	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getPlayerStatus(session.getUsername())));
+	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getPlayerStatus(session.getUsername(), details)));
 }
 
 
-// TODO
 void	CommandHandler::commandChat(TCPSession &session, std::string &argument, CHAT_SCOPE scope) {
-	std::ignore = argument;
-	std::ignore = scope;
-	session.add_msg_to_buffer("Not implemented yet.");
-	return;
+	if (argument.empty()) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::EMPTY_CHAT_MESSAGE));
+		return;
+	}
+
+	std::tuple<std::string, std::vector<std::string>> result = _manager.sendChatMessage(session.getUsername(), argument, scope);
+
+	std::string message = std::get<0>(result);
+	std::vector<std::string> player_list = std::get<1>(result);
+
+	ChatMessages chat_message;
+	chat_message.message = message;
+	chat_message.player_list = player_list;
+
+	_chat_messages.push_back(chat_message);
 }
 
 

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:01:35 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:20:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include <string>
 # include <unordered_map>
 # include <tuple>
+# include <vector>
 
 # include "config/Enums.hpp"
 # include "server/TCPEnumsType.hpp"
@@ -26,10 +27,18 @@ class TCPSession;
 class TCPEvent;
 
 
+struct ChatMessages {
+	std::vector<std::string>	player_list;
+	std::string					message;
+};
+
+
 class CommandHandler {
 	private :
 		GasterManager&				_manager;
 		TCPEvent&					_evt_handler;
+
+		std::vector<ChatMessages>	_chat_messages;
 
 		// PARSING
 		std::string								clean_line(const std::string& raw_line);
@@ -70,7 +79,7 @@ class CommandHandler {
 		void	commandGroupLeave(TCPSession& session, std::string& argument);
 		void	commandTalk(TCPSession& session, std::string& argument);
 		void	commandAttack(TCPSession& session, std::string& argument);
-		void	commandStatus(TCPSession& session, std::string& argument);
+		void	commandStatus(TCPSession& session, std::string& argument, bool details = false);
 		void	commandQuest(TCPSession& session, std::string& argument);
 		void	commandUseItem(TCPSession& session, std::string& argument);
 		void	commandQuestInfo(TCPSession& session, std::string& argument);
@@ -117,4 +126,5 @@ class CommandHandler {
 		void	processAdminCommand(const std::string& cmd);
 		void	clearDisconnectedPlayer(TCPSession& session);
 		void	updateCombats(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
+		void	sendMessages(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
 };

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 15:22:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:44:44 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:10:31 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@ void	TCPServer::run() {
 	while (_is_running) {
 		// make the enemies play (before buildPollFds, so new messages are sent right away)
 		_cmd_handler.updateCombats(_sessions);
+		_cmd_handler.sendMessages(_sessions);
 		_evt_handler.updateEvents(_sessions);
 		buildPollFds();
 

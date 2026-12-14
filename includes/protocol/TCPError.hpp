@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   TCP_error.hpp                                      :+:      :+:    :+:   */
+/*   TCPError.hpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 14:52:14 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 11:41:34 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 11:38:36 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,9 @@ enum class TCPErrorCode {
 	NOT_YOUR_TURN,				// NOT THE CLIENT TURN
 	ALREADY_IN_COMBAT,			// ENTITY IS ALREADY IS A COMBAT
 	NO_MONEY,					// NOT ENOUGHT MONEY
-	ENTITY_SPARED				// ENTITY HAVE BEEN SPARED
+	ENTITY_SPARED,				// ENTITY HAVE BEEN SPARED
+	EMPTY_CHAT_MESSAGE,			// MESSAGE OF PLAYER IS EMPTY
+	INVALID_CHAT_SCOPE,			// SCOPE OF CHAT COMMAND IS INVALID
 };
 
 

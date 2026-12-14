@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 08:57:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 11:59:30 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 # include <chrono>
 # include <queue>
 # include <string>
+# include <tuple>
 # include <unordered_map>
 # include <vector>
 
@@ -27,6 +28,7 @@
 # include "core/DialogueManager.hpp"
 # include "core/ShopManager.hpp"
 # include "core/CombatManager.hpp"
+# include "server/TCPEnumsType.hpp"
 
 
 // Dialogue
@@ -137,7 +139,7 @@ class GasterManager {
 		ReturnState			dropItem(const std::string& player_name, const std::string& item_name);
 		ReturnState			equipNewWeapon(const std::string& player_name, const std::string& item_name);
 		const std::string	getItemStat(const std::string& player_name, const std::string& item_name, bool in_shop);
-		const std::string	getPlayerStatus(const std::string& player_name) const;
+		const std::string	getPlayerStatus(const std::string& player_name, bool details) const;
 		const std::string	useItem(const std::string& player_name, const std::string& item_name);
 
 		// --- DIALOGUE MANAGEMENT ---
@@ -177,6 +179,9 @@ class GasterManager {
 		// --- QUESTS ---
 		const std::string	getPlayerQuests(const std::string& player_name) const;
 		const std::string	getQuestDescription(const std::string& player_name, const std::string& quest_id) const;
+
+		// --- CHAT ---
+		std::tuple<std::string, std::vector<std::string>>	sendChatMessage(const std::string& player_name, const std::string& message, CHAT_SCOPE scope);
 
 		// --- CHECKER ---
 		bool	checkIfUserExist(const std::string& username) const;

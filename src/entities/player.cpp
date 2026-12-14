@@ -17,6 +17,7 @@
 # include "base_class/entities/Player.hpp"
 # include "base_class/items/Item.hpp"
 # include "config/Enums.hpp"
+# include "config/Groups.hpp"
 # include "utils/utils.h"
 
 
@@ -75,7 +76,15 @@ int	Player::getLuck() const { return _luck; }
 int	Player::getMoney() const { return _money; }
 
 
+int	Player::getMagicValue() const { return _magic; }
+
+
 const std::string	Player::getCurrentShop() const { return _current_shop_id; }
+
+
+Groups	Player::getGroup() const {
+	return _group;
+}
 
 
 // ============================================================================
@@ -102,6 +111,9 @@ void	Player::setLuck(int new_value) { _luck = std::max(0, new_value); }
 
 
 void	Player::setMoney(int new_value) { _money = std::max(0, new_value); }
+
+
+void	Player::setMagic(int new_value) { _magic = std::max(0, new_value); }
 
 
 void	Player::setCurrentShop(const std::string &entity_id) { _current_shop_id = entity_id; }
@@ -251,4 +263,35 @@ int 	Player::getDialogueIndex(const std::string& entity_id) const {
 		return 0;
 
 	return it->second;
+}
+
+
+// ============================================================================
+// ====================       GROUP SYSTEM      ===============================
+// ============================================================================
+bool	Player::isInGroup() const { return !_group.name.empty(); }
+
+
+void	Player::addToGroup(Groups& group) { group.members.push_back(this); }
+
+
+void	Player::removeFromGroup(Groups& group) {
+	// if member is leader
+	if (group.leader == this) {
+		// if group empty, remove
+		if (group.members.empty()) {
+			_group = Groups{};
+			return;
+		}
+
+		// leader become the first member in the list
+		else
+			group.leader = group.members.front();
+	}
+
+	// remove from group
+	auto it = std::remove(group.members.begin(), group.members.end(), this);
+	group.members.erase(it, group.members.end());
+
+	_group = Groups{};
 }

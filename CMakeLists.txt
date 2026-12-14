@@ -65,6 +65,7 @@ set(SERVER_SOURCES 	${SERVER_MAIN}	${COMMON_SOURCES}
 	src/server/manager/gaster_dialogues.cpp
 	src/server/manager/gaster_quests.cpp
 	src/server/manager/gaster_shop.cpp
+	src/server/manager/gaster_social.cpp
 	src/server/manager/gaster_world.cpp
 	src/server/tcp_event.cpp
 	src/server/tcp_socket.cpp
