@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:12:23 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 11:12:56 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 14:35:26 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,7 @@
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 # include "utils/utils.h"
+# include "config/config.hpp"
 
 
 const std::string	GasterManager::enterShop(const std::string &player_name, const std::string& entity_id) {
@@ -82,6 +83,10 @@ ReturnState			GasterManager::buyItem(const std::string &player_name, const std::
 	if (!_shop_manager.doesPlayerHaveMoney(npc_shop, player, item_id)) {
 		print_log_warn("GasterManager", logPlayerNoMoney(player_name, item_id));
 		return ReturnState::NO_MONEY;
+	}
+	if (player->getInventorySize() >= MAX_ITEMS_IN_INVENTORY) {
+		print_log_warn("GasterManager", errInventoryFull(player_name));
+		return ReturnState::INVENTORY_FULL;
 	}
 
 

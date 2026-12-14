@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:15:47 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 10:57:16 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 14:26:39 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,7 @@
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 # include "utils/utils.h"
+# include "config/config.hpp"
 
 
 // ==========
@@ -112,6 +113,11 @@ ReturnState			GasterManager::takeItem(const std::string& player_name, const std:
 	if (!item) {
 		print_log_warn("GasterManager", errItemNotInRoom(player_name, item_name));
 		return ReturnState::ITEM_NOT_IN_PLAYER_ROOM;
+	}
+
+	if (player->getInventorySize() >= MAX_ITEMS_IN_INVENTORY) {
+		print_log_warn("GasterManager",errInventoryFull(player_name));
+		return ReturnState::INVENTORY_FULL;
 	}
 
 	// Pop item from the room
