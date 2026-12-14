@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   server_link.cpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/10 10:18:42 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 11:17:09 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@
 # include <utility>
 
 # include "server/TCPSocket.hpp"
+# include "protocol/TCPError.hpp"
 # include "gui/connection/ServerLink.hpp"
 # include "utils/common.h"
 
@@ -171,7 +172,8 @@ const std::string	ServerLink::getMoveReply() {
 	// if the commande is not the move response
 	if (this->lines.front().find("OK room=") != 0) {
 		// and if there is no movement error msg
-		if (this->lines.front().find("ERR 404") == std::string::npos) { // <-- npos is the returned value when find() found nothing
+		std::string	err_msg = getTCP_error(TCPErrorCode::ROOM_NOT_FOUND);
+		if (this->lines.front() != err_msg.substr(0, err_msg.size() - 2)) { // <-- npos is the returned value when find() found nothing
 			// this is not our message
 			return ("") ;
 		}
@@ -195,7 +197,8 @@ const std::string	ServerLink::getTakeReply() {
 	// if the commande is not the take response
 	if (this->lines.front().find("OK taken=") != 0) {
 		// and if there is no movement error msg
-		if (this->lines.front().find("ERR 408") == std::string::npos) {
+		std::string	err_msg = getTCP_error(TCPErrorCode::ITEM_NOT_FOUND);
+		if (this->lines.front() != err_msg.substr(0, err_msg.size() - 2)) {
 			// this is not our message
 			return ("");
 		}
