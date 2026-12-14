@@ -64,6 +64,9 @@ class VisualWorldState
         // Create and return consumable item, if the item was already created, simply return its pointer
         VisualItemConsumable*	getAddConsumable(const std::string &id);
 
+		// Search an item by its id on all the items and return it as a VisualItem ptr. If Item does't exist, return nullptr
+        VisualItem*             searchItem(const std::string &id);
+
         //===============================================================================
         //=============================== ROOM GETER ====================================
         //===============================================================================

@@ -35,5 +35,8 @@ class VisualItem
 		// Return item id
 		const std::string	&getID() const;
 
+		// Return a copy of the id
+		std::string			getCopyID();
+
 		const Texture2D		&getChestSprite() const;
 };

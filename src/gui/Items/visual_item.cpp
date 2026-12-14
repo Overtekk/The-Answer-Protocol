@@ -27,6 +27,10 @@ const std::string	&VisualItem::getID() const {
     return (this->_id);
 }
 
+std::string	VisualItem::getCopyID() {
+    return (this->_id);
+}
+
 
 const Texture2D		&VisualItem::getChestSprite() const{
     return (this->_chest_sprit);

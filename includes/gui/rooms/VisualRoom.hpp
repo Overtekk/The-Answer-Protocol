@@ -67,8 +67,8 @@ class VisualRoom
         // Draw the room and its items
 		void											    drawItems();
 
-        // Drawe room .... I think ?
-		void											    drawRoom();
+		// Check if the rectangle collide with on of the Tile map Object, return true if collision else false
+		bool		                                        checkMapCollision(const Rectangle &user_foot);
 
 		// Return the room tile map
 		TmxMap                                              *getTileMap();

@@ -80,6 +80,15 @@ VisualItemConsumable*	VisualWorldState::getAddConsumable(const std::string &id)
     }
 }
 
+VisualItem*             VisualWorldState::searchItem(const std::string &id) {
+    for (auto &item : this->items) {
+        if (item.first == id) {
+            return (item.second.get());
+        }
+    }
+    return (nullptr);
+}
+
 
 VisualRoom*	            VisualWorldState::getRoom(const std::string &id)
 {

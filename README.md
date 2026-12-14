@@ -307,6 +307,7 @@ Some enemies ask for a specific input:
 | Command | Description |
 | :------ | :---------- |
 | `kill <username>` | Kill a player |
+| `give <username> <item_id> <quantity>` | Give an item from the world data to a connected player (quantity 1 to 100) |
 | `stop` / `quit` | Stop the server |
 
 ---

@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:34 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/25 14:06:19 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/11 15:03:59 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,8 @@ enum class Commande {
 	LOOK,
 	MOVE,
 	TAKE,
+	INVENTORY,
+	DROP,
 	QUIT
 };
 
@@ -61,8 +63,8 @@ class ServerLink
 	//=============================   GET   ===================================
 	//=========================================================================
 	const std::string				extractLine(Commande type);
-	
-	
+
+
 	const std::string				getConnectReply(const std::string &user_name);
 
 	// return server LOOK reply
@@ -71,9 +73,13 @@ class ServerLink
 	const std::string				getMoveReply();
 	// return server TAKE reply
 	const std::string				getTakeReply();
+	// return server INVENTORY reply
+	const std::string				getInventoryReply();
+	// return server DROP reply
+	const std::string				getDropReply();
 
 	bool							connect(const std::string &user_name, bool keep = true);
-	
+
 	// send LOOK commande on the first call and retrun the reply when it arrive.
 	// in the meantime, it returns an empty string
 	const std::string				look();
@@ -82,7 +88,17 @@ class ServerLink
 	// in the meantime, it returns an empty string
 	const std::string				move(const std::string &direction);
 
+	// send TAKE commande on the first call and retrun the reply when it arrive.
+	// in the meantime, it returns an empty string
 	const std::string				take(const std::string &item_id);
-	
+
+	// send INVENTOY commande on the first call and retrun the reply when it arrive.
+	// in the meantime, it returns an empty string
+	const std::string				inventory();
+
+	// send DROP commande on the first call and retrun the reply when it arrive.
+	// in the meantime, it returns an empty string
+	const std::string				drop(const std::string &item_id);
+
 	bool							isConnected() const;
 };

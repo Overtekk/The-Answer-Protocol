@@ -196,7 +196,7 @@ const std::string	ServerLink::getTakeReply() {
 
 	// if the commande is not the take response
 	if (this->lines.front().find("OK taken=") != 0) {
-		// and if there is no movement error msg
+		// and if there is no take error msg
 		std::string	err_msg = getTCP_error(TCPErrorCode::ITEM_NOT_FOUND);
 		if (this->lines.front() != err_msg.substr(0, err_msg.size() - 2)) {
 			// this is not our message
@@ -212,6 +212,49 @@ const std::string	ServerLink::getTakeReply() {
 
 	// remove the commande TAKE from the commande_log to recall it later if needed
 	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::TAKE), _commande_log.end());
+	return (line);
+}
+
+const std::string	ServerLink::getInventoryReply() {
+	if (this->lines.empty() == true) { return ("");}
+
+		// if the commande is not the inventory response
+		if (this->lines.front().find("OK Item in") != 0) {
+			// this is not our message
+			return ("");
+		}
+
+		if (this->debug == true) {std::cout << "[DEBUG] Inventory responce = [" << this->lines.front() << "]\n"; }
+
+		// get the command result ad pop it
+		std::string line = std::move(this->lines.front());
+		this->lines.pop();
+
+		// remove the commande INVENTORY from the commande_log to recall it later if needed
+		_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::INVENTORY), _commande_log.end());
+		return (line);
+}
+
+const std::string	ServerLink::getDropReply() {
+	if (this->lines.empty() == true) { return ("");}
+
+	// if the commande is not the drop response
+	if (this->lines.front().find("OK dropped=") != 0) {
+		// and if there is no drop error msg
+		if (this->lines.front().find("ERR 404 ITEM_NOT_IN_INVENTORY") == std::string::npos) {
+			// this is not our message
+			return ("");
+		}
+	}
+
+	if (this->debug == true) {std::cout << "[DEBUG] Drop responce = [" << this->lines.front() << "]\n"; }
+
+	// get the command result ad pop it
+	std::string line = std::move(this->lines.front());
+	this->lines.pop();
+
+	// remove the commande TAKE from the commande_log to recall it later if needed
+	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::DROP), _commande_log.end());
 	return (line);
 }
 
@@ -238,6 +281,22 @@ const std::string	ServerLink::take(const std::string &item_id) {
 		this->send_commande("TAKE " + item_id, Commande::TAKE);
 	}
 	return (this->getTakeReply());
+}
+
+const std::string	ServerLink::inventory() {
+	// if inventory was already sent by someone we will wait the next call
+	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::INVENTORY) <= 0) {
+		this->send_commande("INVENTORY --details", Commande::INVENTORY);
+	}
+	return (this->getInventoryReply());
+}
+
+const std::string	ServerLink::drop(const std::string &item_id) {
+	// if drop was already sent by someone we will wait the next call
+	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::DROP) <= 0) {
+		this->send_commande("DROP " + item_id, Commande::DROP);
+	}
+	return (this->getInventoryReply());
 }
 
 bool				ServerLink::isConnected() const

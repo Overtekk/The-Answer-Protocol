@@ -21,6 +21,7 @@
 
 # include "raylib.h"
 # include "gui/HUD/TextBoxs/TextBoxManager.hpp"
+# include "gui/HUD/MainHUD.hpp"
 # include "gui/connection/ServerLink.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "gui/data/VisualWorldState.hpp"
@@ -60,7 +61,7 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 {
 	InitWindow(800, 450, "raylib example - basic window");
     SetTargetFPS(60);
-	// const float panSpeed = 150.0f;
+	SetExitKey(KEY_DELETE);
 
 	ServerLink			connection(argc, argv);
 
@@ -70,12 +71,13 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 	RoomManager			room(data, connection, data.user.get());
 	// initiat the texture for the singleton TextBoxManager Class
 	TextBoxManager::access().loadAssets(assets);
-
+	
 	connection.send_commande("CONNECT Nomi", Commande::CONNECT);
-
+	
 	data.user->giveRoomManager(&room);
 	data.user->setPos(Vector2 {400, 225});
-
+	
+	MainHUD				hud(data, connection, assets);
 	GameCamera			camera(data.user.get(), data.user->getPos(), 2.0);
 
 	// Connect the player
@@ -100,7 +102,10 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 		room.updateRoom();
 		data.user->debug_orientation();
 		if (TextBoxManager::access().boxQueuEmpty()){
-			data.user->update();
+			if (hud.isEnable() == false) {
+				data.user->update();
+			}
+			hud.update();
 		}
 
         BeginDrawing();
@@ -114,6 +119,7 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 			}
 			EndMode2D();
 
+			hud.drawMainHUD();
 			TextBoxManager::access().drawTextBoxes();
 
         EndDrawing();

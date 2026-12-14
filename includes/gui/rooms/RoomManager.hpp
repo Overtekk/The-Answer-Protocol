@@ -48,7 +48,7 @@ class RoomManager
 		std::unordered_map<std::string, int>	_countItemByType(const json &data);
 
 		// Create (if the item doesn't already exist) and return a VisualItem of type "type" named "name"
-		VisualItem								*_createVisualItem(std::string &&name, std::string &&type) const;
+		VisualItem								*_createVisualItem(const std::string &name, const std::string &type) const;
 
     public:
         RoomManager(
@@ -65,6 +65,9 @@ class RoomManager
 		// Remove all items in the room that are not in the server response and add missing items from the reply
 		void		syncItems(const json &data);
 
+		// Add a VisualItemInRoom to the current room
+		void		addItemToCurrentRoom(VisualItem *item, const Vector2 &position);
+		
 		// get the look reply, call addItemsToRoom and set changing_room
 		// variable to false when the current room is correctly updated
         bool    	updateRoomState();

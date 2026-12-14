@@ -13,6 +13,7 @@
 # include <string>
 # include <unordered_map>
 # include <cstddef>
+# include <cctype>
 # include <tuple>
 
 # include "server/CommandHandler.hpp"
@@ -40,6 +41,38 @@ std::string								CommandHandler::clean_line(const std::string& raw_line) {
 	std::string cleaned_output = raw_line.substr(begin_index, (end_index - begin_index + 1));
 
 	return cleaned_output;
+}
+
+
+// * Remove the last word of 'text' and return it. *
+std::string								CommandHandler::pop_last_word(std::string& text) {
+	size_t	index = text.find_last_of(' ');
+	if (index == std::string::npos) {
+		std::string word = text;
+		text.clear();
+		return word;
+	}
+
+	std::string word = text.substr(index + 1);
+	text = clean_line(text.substr(0, index));
+	return word;
+}
+
+
+// * Convert a quantity, return 0 if it is not a number from 1 to 'max_value'. *
+int										CommandHandler::parse_quantity(const std::string& text, int max_value) {
+	int value = 0;
+
+	for (char c : text) {
+		if (!std::isdigit(static_cast<unsigned char>(c)))
+			return 0;
+		value = value * 10 + (c - '0');
+		// Checked at each digit so a huge number can't overflow the int
+		if (value > max_value)
+			return 0;
+	}
+
+	return value;
 }
 
 

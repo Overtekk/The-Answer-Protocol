@@ -229,7 +229,7 @@ void	TCPServer::handleStdinRead() {
 		return;
 	}
 	else if (command.rfind("kill", 0) == 0) {
-		_cmd_handler.processAdminCommand(command);
+		_cmd_handler.processAdminCommand(command, _sessions);
 
 		// Get the killed player name (after "kill ")
 		size_t	index_arg = command.find_first_of(' ');
@@ -246,6 +246,11 @@ void	TCPServer::handleStdinRead() {
 				session->add_msg_to_buffer(getTCP_OK_operation(ADMIN_KILL_CMD));
 			}
 		}
+		return;
+	}
+
+	else if (command.rfind("give", 0) == 0) {
+		_cmd_handler.processAdminCommand(command, _sessions);
 		return;
 	}
 

@@ -43,6 +43,8 @@ class CommandHandler {
 		// PARSING
 		std::string								clean_line(const std::string& raw_line);
 		std::tuple<std::string, std::string>	extract_command_and_args(std::string& raw_cmd);
+		std::string								pop_last_word(std::string& text);
+		int										parse_quantity(const std::string& text, int max_value);
 
 		bool	parseHandshakeCommand(const std::string& cmd_str, HandshakeCommand& cmd);
 		bool	parseGameCommand(const std::string& cmd_str, GameCommand& cmd);
@@ -123,7 +125,7 @@ class CommandHandler {
 		~CommandHandler() = default;
 
 		void	processCommand(TCPSession& session, const std::string& raw_line);
-		void	processAdminCommand(const std::string& cmd);
+		void	processAdminCommand(const std::string& cmd, std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
 		void	clearDisconnectedPlayer(TCPSession& session);
 		void	updateCombats(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
 		void	sendMessages(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);

@@ -44,8 +44,6 @@ class User : public VisualEntity {
 		// Update user position, orientation, and sprite
 		virtual void update() override;
 
-		// Check if the player collide with on of the Tile map Object, return true if collision else false
-		bool		checkMapCollision(Rectangle &user_foot);
 		// Check if the player go out the map, return true if he is out else false
 		bool		checkOutOfMap(float x, float y);
 		// Check if the player collide with an item on the current room, return true if collsision else false
@@ -55,6 +53,9 @@ class User : public VisualEntity {
 
 		// Dependency injection
 		void		giveRoomManager(RoomManager *room);
+
+		// Give an access to the roomManager to get the current room
+		RoomManager	*getRoomManager();
 
 		void		draw_foot();
 };

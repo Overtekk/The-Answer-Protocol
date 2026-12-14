@@ -26,6 +26,8 @@
 # include "config/config_messages.h"
 # include "utils/utils.h"
 
+# define MAX_GIVE_QUANTITY	100
+
 
 // ============================================================================
 // =========================       METHODS      ===============================
@@ -65,7 +67,7 @@ void	CommandHandler::processCommand(TCPSession& session, const std::string& raw_
 
 
 // * Handle the commands typed in the server console. *
-void	CommandHandler::processAdminCommand(const std::string& raw_line) {
+void	CommandHandler::processAdminCommand(const std::string& raw_line, std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions) {
 	std::string raw_command = clean_line(raw_line);
 
 	std::tuple<std::string, std::string> packed_cmd = extract_command_and_args(raw_command);
@@ -83,6 +85,38 @@ void	CommandHandler::processAdminCommand(const std::string& raw_line) {
 			print_log("Console", SuccessAdminKill(argument));
 		else
 			print_log_warn("Console", errCantKillPlayer(argument));
+	}
+	else if (command == "GIVE") {
+		// Read from the end: a player name can contain spaces, an item id can't
+		std::string player_name = argument;
+		std::string quantity_str = pop_last_word(player_name);
+		std::string item_id = pop_last_word(player_name);
+		if (player_name.empty()) {
+			print_log_warn("Console", ERR_GIVE_CMD);
+			return;
+		}
+
+		int quantity = parse_quantity(quantity_str, MAX_GIVE_QUANTITY);
+		if (quantity == 0) {
+			print_log_warn("Console", errCantGiveQuantity(quantity_str, MAX_GIVE_QUANTITY));
+			return;
+		}
+
+		lower_the_string(item_id);
+
+		ReturnState state = _manager.adminGive(player_name, item_id, quantity);
+		if (state == ReturnState::VALID) {
+			print_log("Console", SuccessAdminGive(player_name, item_id, quantity));
+			// Tell the player. An "EVT" line: the GUI skips it, an unexpected "OK" would block its reply queue
+			for (auto& it : sessions) {
+				if (it.second->getUsername() == player_name)
+					it.second->add_msg_to_buffer(GiveItemEvent(item_id, quantity));
+			}
+		}
+		else if (state == ReturnState::PLAYER_NOT_FOUND)
+			print_log_warn("Console", errCantGivePlayer(player_name));
+		else
+			print_log_warn("Console", errCantGiveItem(item_id));
 	}
 }
 
