@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 17:12:40 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 09:52:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,6 +120,9 @@ inline std::string	SuccessPlayerLeavedShop(const std::string& player_name) { ret
 // ==============
 // ==== LOGS ====
 // ==============
+# define ITEM_NO			"ITEM NO"
+# define ITEM_NO_INVENTORY	"ITEM NO INVENTORY"
+
 // === (commands / connections) ===
 inline std::string	logCommandEntered(const std::string& command) { return "entered command: \"" + command + "\"."; }
 inline std::string	logCommandRejected(const std::string& command) { return "rejected command: \"" + command + "\"."; }
@@ -132,9 +135,10 @@ inline std::string	logErasePlayer(const std::string& player_name) { return "play
 inline std::string	logReconnectPlayer(const std::string& player_name) { return "player \"" + player_name + "\" reconnected."; }
 
 // === SERVER (start / stop / console) ===
-inline std::string	logServerOpened(const std::string& ip, int port) { return "Server opened on \"" + ip + "/" + std::to_string(port) + "\"."; }
 # define LOG_SERVER_STOPPED			"Server stopped."
 # define LOG_SERVER_START_FAILED	"Server failed to start: "
+
+inline std::string	logServerOpened(const std::string& ip, int port) { return "Server opened on \"" + ip + "/" + std::to_string(port) + "\"."; }
 inline std::string	errSocketCreate(const std::string& reason) { return "can't create the listen socket: " + reason; }
 inline std::string	errSocketBind(const std::string& reason) { return "can't bind the listen socket: " + reason; }
 inline std::string	errSocketListen(const std::string& reason) { return "can't listen on the socket: " + reason; }
@@ -144,6 +148,7 @@ inline std::string	logUnknownConsoleCommand(const std::string& command) { return
 
 // === PLAYER (connection) ===
 # define LOG_JOINED_GAME			"joined the game."
+
 inline std::string	logUsernameAlreadyExist(const std::string& username) { return "username \"" + username + "\" already exists (waiting for keep / delete / change)."; }
 inline std::string	logKeepFailed(const std::string& username) { return "can't restore the saved player \"" + username + "\"."; }
 
@@ -154,6 +159,10 @@ inline std::string	logPlayerEquipped(const std::string& player_name, const std::
 inline std::string	logPlayerTalked(const std::string& player_name, const std::string& npc_name) { return "player \"" + player_name + "\" talked to \"" + npc_name + "\"."; }
 inline std::string	SuccessPlayerBought(const std::string& player_name, const std::string& item_id, const std::string& shop_id) { return "player \"" + player_name + "\" bought \"" + item_id + "\" from \"" + shop_id + "\"."; }
 inline std::string	logPlayerNoMoney(const std::string& player_name, const std::string& item_id) { return "player \"" + player_name + "\" doesn't have enough money to buy \"" + item_id + "\"."; }
+inline std::string	logPlayerUseConsumable(const std::string& item_id, int hp_gained) {return "You used " + item_id + ". You gained +" + std::to_string(hp_gained) + " HP."; }
+inline std::string	logPlayerUseWeapon(const std::string& item_id) {return "You try to eat " + item_id + " but it broke your teeth."; }
+inline std::string	logPlayerUseKey(const std::string& item_id) {return "Magically, + " + item_id + " has returned to your pocket."; }
+
 
 // === COMBAT ===
 inline std::string	logCombatPlayerHit(const std::string& player_name, const std::string& entity_name, int damage, int hp, int max_hp) { return "[combat] player \"" + player_name + "\" hit \"" + entity_name + "\" for " + std::to_string(damage) + " damage (" + std::to_string(hp) + "/" + std::to_string(max_hp) + " HP left)."; }

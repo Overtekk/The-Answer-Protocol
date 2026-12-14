@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:03:01 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 09:56:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -165,10 +165,28 @@ void	CommandHandler::commandQuestInfo(TCPSession& session, std::string& argument
 }
 
 
-// TODO
 void	CommandHandler::commandUseItem(TCPSession& session, std::string& argument) {
-	std::ignore = argument;
-	session.add_msg_to_buffer("Not implemented yet.");
+	lower_the_string(argument);
+
+	std::string result = _manager.useItem(session.getUsername(), argument);
+
+	if (result == "ITEM NO INVENTORY") {
+		session.add_msg_to_buffer((getTCP_error(TCPErrorCode::ITEM_NOT_IN_INVENTORY)));
+		return;
+	}
+
+	else if (result == "ITEM NO") {
+		session.add_msg_to_buffer((getTCP_error(TCPErrorCode::ITEM_NOT_FOUND)));
+		return;
+	}
+
+	else if (result.empty()) {
+		session.add_msg_to_buffer((getTCP_error(TCPErrorCode::PLAYER_NOT_FOUND)));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result));
+
 	return;
 }
 

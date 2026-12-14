@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 12:14:57 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 08:57:22 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -138,6 +138,7 @@ class GasterManager {
 		ReturnState			equipNewWeapon(const std::string& player_name, const std::string& item_name);
 		const std::string	getItemStat(const std::string& player_name, const std::string& item_name, bool in_shop);
 		const std::string	getPlayerStatus(const std::string& player_name) const;
+		const std::string	useItem(const std::string& player_name, const std::string& item_name);
 
 		// --- DIALOGUE MANAGEMENT ---
 		TalkResult			getDialogue(const std::string& player_name, const std::string& entity_id);
