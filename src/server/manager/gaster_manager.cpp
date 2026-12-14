@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 09:52:13 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 10:58:57 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -221,13 +221,16 @@ const std::string	GasterManager::getPlayerRoom(const std::string& player_name) c
 }
 
 
-const std::string	GasterManager::getPlayerStatus(const std::string &player_name) const {
+const std::string	GasterManager::getPlayerStatus(const std::string &player_name, bool details) const {
 	const Player* player = getPlayer(player_name);
 	if (!player)
 		return "";
 
-	std::string result = std::to_string(player->getHealth()) + "/" + std::to_string(player->getMaxHealth()) + " HP | ";
-	result += std::to_string(player->getDefense()) + " defense";
+	std::string result = "\"HP\": " + std::to_string(player->getHealth()) + "/" + std::to_string(player->getMaxHealth());
+	result += "\"Defense\": " +std::to_string(player->getDefense());
+
+	if (details)
+		result += "\"Magic\": " +std::to_string(player->getMagicValue());
 
 	return result;
 }

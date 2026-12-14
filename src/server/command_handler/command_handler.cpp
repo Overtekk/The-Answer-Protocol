@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:05:04 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:20:24 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -118,6 +118,26 @@ void	CommandHandler::updateCombats(std::unordered_map<int, std::unique_ptr<TCPSe
 			break;
 		}
 	}
+}
+
+
+void	CommandHandler::sendMessages(std::unordered_map<int, std::unique_ptr<TCPSession>> &sessions) {
+	if (_chat_messages.empty())
+		return;
+
+	for (auto& it : _chat_messages) {
+		for (const auto& player : it.player_list) {
+
+			for (auto& it_session : sessions) {
+				if (it_session.second->getUsername() != player)
+					continue;
+
+				it_session.second->add_msg_to_buffer(it.message);
+			}
+		}
+	}
+
+	_chat_messages.clear();
 }
 
 

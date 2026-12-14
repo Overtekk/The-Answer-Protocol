@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:15:47 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 17:12:36 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 10:57:16 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,37 @@
 # include "utils/utils.h"
 
 
+// ==========
+// = HELPER =
+// ==========
+// * Build the JSON description of an item (used for the shop and for a real item). *
+static nlohmann::ordered_json	item_to_json(
+	const std::string& name, const std::string& description, ItemType type,
+	int damage, int hp, int bonus_min, int bonus_max
+) {
+	nlohmann::ordered_json json;
+
+	json["name"] = name;
+	json["description"] = description;
+	json["type"] = item_type_to_string(type);
+
+	if (type == ItemType::WEAPON) {
+		json["damage"] = damage;
+		if (bonus_min > 0) {
+			json["bonus_min"] = bonus_min;
+			json["bonus_max"] = bonus_max;
+		}
+	}
+	else if (type == ItemType::CONSUMABLE)
+		json["hp"] = hp;
+
+	return json;
+}
+
+
+// ==========
+// = PUBLIC =
+// ==========
 ReturnState			GasterManager::movePlayer(const std::string& player_name, const Direction direction) {
 	// Get player
 	Player* player = getPlayer(player_name);
@@ -159,31 +190,6 @@ ReturnState			GasterManager::equipNewWeapon(const std::string &player_name, cons
 	player->addItemToInventory(old_player_item);
 
 	return ReturnState::VALID;
-}
-
-
-// * Build the JSON description of an item (used for the shop and for a real item). *
-static nlohmann::ordered_json	item_to_json(
-	const std::string& name, const std::string& description, ItemType type,
-	int damage, int hp, int bonus_min, int bonus_max
-) {
-	nlohmann::ordered_json json;
-
-	json["name"] = name;
-	json["description"] = description;
-	json["type"] = item_type_to_string(type);
-
-	if (type == ItemType::WEAPON) {
-		json["damage"] = damage;
-		if (bonus_min > 0) {
-			json["bonus_min"] = bonus_min;
-			json["bonus_max"] = bonus_max;
-		}
-	}
-	else if (type == ItemType::CONSUMABLE)
-		json["hp"] = hp;
-
-	return json;
 }
 
 
