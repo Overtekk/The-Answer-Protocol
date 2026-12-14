@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   VisualItem.hpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 11:42:22 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 14:43:44 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:11:09 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,21 +14,23 @@
 
 # include <string>
 
+# include "raylib.h"
 # include "config/LoadedAssets.hpp"
-#include "raylib.h"
+
 
 class VisualItem
 {
-    protected:
+	protected:
 		std::string					_id;
 		Texture2D					_chest_sprit;
+
 	public:
 
-        VisualItem(
+		VisualItem(
 			const std::string &id,
 			const LoadedAssets &assets);
 
-        virtual ~VisualItem() = default;
+		virtual ~VisualItem() = default;
 
 		// Return item id
 		const std::string	&getID() const;

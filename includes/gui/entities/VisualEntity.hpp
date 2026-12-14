@@ -3,22 +3,25 @@
 /*                                                        :::      ::::::::   */
 /*   VisualEntity.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/21 14:31:16 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/25 10:35:18 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:08:51 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #pragma once
 
 # include <tuple>
-# include "raylib.h"
 # include <string>
+
+# include "raylib.h"
 # include "gui/Animation.hpp"
+
 
 # define MAX_FRAME_SPEED 15
 # define MIN_FRAME_SPEED 1
+
 
 enum class EntityDirection
 {
@@ -29,10 +32,11 @@ enum class EntityDirection
 	RIGHT = 4
 };
 
+
 class VisualEntity {
 	private:
 		std::string				_id;
-	
+
 		// Texture
 		const Texture2D 		&_img; // Texture
 		std::tuple<int, int>	_sprite_dim;
@@ -76,11 +80,11 @@ class VisualEntity {
 
 		// Return entity orientation (UP DOWN LEFT RIGHT NONE)
 		EntityDirection getOrientation() const;
-		// Set entity orientation 
+		// Set entity orientation
 		void 		setOrientation(EntityDirection orientation);
-		
+
 		// Draw
-		
+
 		// Draw entity sprits
 		void 		onDraw();
 

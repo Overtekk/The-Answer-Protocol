@@ -3,28 +3,29 @@
 /*                                                        :::      ::::::::   */
 /*   RoomManager.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:44:56 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/02 16:49:27 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:12:02 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-# pragma  once
+# pragma once
 
-#include <cstddef>
-# include <nlohmann/json.hpp>
+# include <cstddef>
 # include <string>
 # include <queue>
-#include <unordered_map>
+# include <unordered_map>
 
-# include "config/Enums.hpp"
+# include <nlohmann/json.hpp>
+# include "raylib.h"
 # include "gui/rooms/VisualRoom.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "gui/connection/ServerLink.hpp"
 # include "gui/entities/User.hpp"
 # include "gui/GameCamera.hpp"
-# include "raylib.h"
+# include "config/Enums.hpp"
+
 
 using json = nlohmann::json;
 
@@ -60,28 +61,28 @@ class RoomManager
 
 		// return opposit coordinate for the new room based on the new room size
 		Vector2		getOppositCoordinates(Direction direction);
-		
+
 		// Remove all items in the room that are not in the server response and add missing items from the reply
 		void		syncItems(const json &data);
-		
+
 		// get the look reply, call addItemsToRoom and set changing_room
 		// variable to false when the current room is correctly updated
         bool    	updateRoomState();
-        
-		// Change current room, set the player coordinates to the opposite 
+
+		// Change current room, set the player coordinates to the opposite
 		// direction from the last room and set the changing_room
 		// variable to false
 		void		changeRoom(const std::string &room_id, Direction direction);
-		
+
 		// Update Items in room and their state
 		void		updateItems();
-		
+
 		// Check if a player took an item and sand the TAKE command
         void    	checkItemsPickedUp();
 
 		// Listen for TAKE reply and and calls the pickItem() function of the first picked item (from _itemPickedPanding)
 		void		pickItems();
-        
+
 		// Update current room state
 		void		updateRoom();
 		// Draw current room

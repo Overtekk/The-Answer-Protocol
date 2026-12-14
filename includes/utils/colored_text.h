@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/02 13:57:19 by roandrie          #+#    #+#             */
-/*   Updated: 2026/10/02 15:24:07 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/04 12:15:45 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,9 @@
 # define BMAG "\e[1;35m"
 # define BCYN "\e[1;36m"
 # define BWHT "\e[1;37m"
+
+// Medium Colors
+# define MRED "\e[1;38;5;160m"
 
 # define RESET "\e[0m"
 

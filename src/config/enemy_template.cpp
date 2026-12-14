@@ -6,11 +6,12 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 09:41:20 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/10 10:10:17 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 14:37:15 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <unordered_map>
+# include <string>
 
 # include "config/EnemyTemplate.hpp"
 # include "config/Enums.hpp"
@@ -19,7 +20,7 @@
 const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 	static const std::unordered_map<std::string, EnemyTemplate>	enemies_map {
 		// --- VIROVIROKUN ---
-		{ "virovirokun", { EnemyBehavior::VIROVIROKUN, 3, {
+		{ "virovirokun", { EnemyBehavior::VIROVIROKUN, 8, {
 			{ "encounter", "Virovirokun floated in!" },
 			{ "check_default", "The sick virus needs affordable healthcare." },
 			{ "neutral_1", "Virovirokun is sweating suspiciously." },
@@ -46,13 +47,13 @@ const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 			{ "neutral_6", "Smells like wood shavings." },
 			{ "act_1", "Press [(SPACE)] To Trap!!!" },
 			{ "act_result_failed", "Didn't catch anything..." },
-			{ "act_result_won", "Caught the enemy!" },
+			{ "act_result_won", "Maus caught " },
 			{ "low_hp", "Maus's clicking sounds more like splat noises." },
 			{ "can_spare", "Maus is squeaking cheerfully." }
 		} } },
 
 		// --- KAWKAW ---
-		{ "kawkaw", { EnemyBehavior::KAWKAW, 1, {
+		{ "kawkaw", { EnemyBehavior::KAWKAW, 5, {
 			{ "encounter", "Kawkaw wants to play! Help him!" },
 			{ "check_default", "It thinks battle is play. Loves scarecrows. " },
 			{ "neutral_1", "Kawkaw pecks the ground looking for treats." },
@@ -109,15 +110,17 @@ const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 			{ "check_3", "It's so excited that it thinks fighting is just play." },
 			{ "neutral_1", "Guard Dog is watching you intently." },
 			{ "neutral_2", "Guard Dog is waiting for your command." },
-			{ "neutral_3", "It smells like freshly-squeezed puppy juice." },
+			{ "neutral_3", "Guard Dog wants something in your pocket." },
 			{ "neutral_4", "Guard Dog is seeking affection." },
-			{ "act_pet_1", "Greater Dog is too far away to pet. You just pet the air." },
+			{ "act_pet_1", "Guard Dog is too far away to pet. You just pet the air." },
 			{ "act_pet_2", "You pet the dog." },
-			{ "act_play_1", "Greater Dog is not excited enough to play with." },
+			{ "act_play_1", "Guard Dog is not excited enough to play with." },
 			{ "act_play_2", "You play with the dog." },
+			{ "act_feed_1", "You give a treat."},
+			{ "act_feed_2", "Guard Dog doesn't want your food."},
 			{ "act_ignore", "You ignore the dog. His face looks sad." },
-			{ "low_hp", "Greater Dog is panting slowly." },
-			{ "can_spare", "Greater Dog is contented." },
+			{ "low_hp", "Guard Dog is panting slowly." },
+			{ "can_spare", "Guard Dog is contented." },
 			{ "killed", "I... just wanted the ball..." }
 		} } },
 

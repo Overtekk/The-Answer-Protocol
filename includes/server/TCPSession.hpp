@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:39:18 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/16 13:36:14 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:01:45 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 # include <cstdint>
 
 # include "server/TCPSocket.hpp"
-# include "server/TCP_EnumsType.hpp"
+# include "server/TCPEnumsType.hpp"
 
 
 // * Listen to a socket and respond. *
@@ -65,7 +65,7 @@ class TCPSession {
 		// --- NETWORK READER ---
 		OperationState				readData();
 		std::vector<std::string>	extractCompleteLines();
-		void						add_msg_to_buffer(const std::string& msg);
+		void						add_msg_to_buffer(const std::string& msg, bool log = true);
 		bool						hasDataToSend() const;
 		OperationState				sendPendingData();
 };

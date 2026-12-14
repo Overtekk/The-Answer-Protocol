@@ -6,86 +6,31 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:15:27 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 12:35:27 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <cstddef>
 # include <poll.h>
 # include <csignal>
 # include <iostream>
-# include <string.h>
+# include <string>
 # include <unistd.h>
 
+# include "linenoise.h"
+# include "cli/cli.hpp"
 # include "server/TCPSocket.hpp"
-# include "common.h"
 # include "config/config_messages.h"
-# include "utils/colored_text.h"
-
+# include "utils/common.h"
+# include "utils/utils.h"
 
 
 # define MAX_BUFFER_SIZE 1024
-using namespace std;
 
 
 static volatile sig_atomic_t cli_quit = 0;
 void on_sigint(int) { cli_quit = 1; }
 
-static std::string translate(const std::string &input){
-	size_t start = input.find_first_not_of(" \t\r");
-	size_t end = input.find_last_not_of(" \t\r");
-
-	if (start == string::npos)
-		return "";
-
-	return input.substr(start, end - start + 1);
-}
-
-// Print a line sent by the server: "[Server]" in blue, "OK" in green, "ERR 000 ERR_CODE" in red, the rest in white.
-// An empty line stays an empty line (without the "[Server]" tag).
-static void print_server_line(const std::string &line) {
-	if (line.empty()) {
-		std::cout << std::endl;
-		return;
-	}
-
-	// No color if the output is redirected to a file or a pipe
-	bool use_color = isatty(STDOUT_FILENO);
-	std::string blue = use_color ? BLU : "";
-	std::string green = use_color ? GRN : "";
-	std::string red = use_color ? RED : "";
-	std::string reset = use_color ? RESET : "";
-
-	std::cout << blue << "[Server]" << reset << " ";
-
-	if (line.rfind("OK", 0) == 0 && (line.size() == 2 || line[2] == ' ')) {
-		std::cout << green << "OK" << reset << line.substr(2);
-	}
-	else if (line.rfind("ERR ", 0) == 0) {
-		// "ERR 404 ROOM_NOT_FOUND : description": only the code part is red
-		size_t end = line.find(" : ");
-		if (end == std::string::npos)
-			end = line.size();
-		std::cout << red << line.substr(0, end) << reset << line.substr(end);
-	}
-	else {
-		std::cout << line;
-	}
-	std::cout << std::endl;
-}
-
-static bool send_line(int fd, std::string line){
-	line += '\n';
-	size_t off = 0;
-
-	while (off < line.size()){
-		ssize_t n = send(fd, line.c_str() + off, line.size() - off, MSG_NOSIGNAL);
-		if (n <= 0)
-			return false;
-
-		off += n;
-	}
-	return true;
-}
 
 int main(int argc, char** argv) {
 	// Connect the client to the server
@@ -93,14 +38,35 @@ int main(int argc, char** argv) {
 	if (client_fd == -1) {
 		return 1;
 	}
+
 	// Handles the signal
 	signal(SIGINT, on_sigint);
 
-	bool connect = true, quit = false;
+	bool connect = true;
+	bool quit = false;
+	bool clean_on_ok = false;
 
 	TCPSocket client_socket(client_fd);
 	std::string buff;
 	struct pollfd fds[2] = { {STDIN_FILENO, POLLIN, 0}, {client_fd, POLLIN, 0} };
+
+	// get the terminal in "edition mode" (with linenoise)
+	struct linenoiseState edit_state;
+	char buffer_actual_line[MAX_BUFFER_SIZE];
+
+	// boolean to check if client is human (terminal with linenoise if so)
+	bool interactive = isatty(STDIN_FILENO);
+	std::string input_buff;
+
+	// check if everything works
+	if (interactive && linenoiseEditStart(&edit_state, STDIN_FILENO, STDOUT_FILENO, buffer_actual_line, MAX_BUFFER_SIZE, "> ") == -1) {
+		print_error("Error initializing linenoise");
+		return 1;
+	}
+
+	// tab logic
+	linenoiseSetCompletionCallback(complete_command);
+
 	// Loop of the client/server communication
 	while (!cli_quit) {
 		if (poll(fds, 2, -1) < 0){ if (cli_quit) break; continue; }
@@ -108,43 +74,141 @@ int main(int argc, char** argv) {
 		// Checks what the server sends
 		if (fds[1].revents & (POLLIN | POLLHUP)){
 			char tmp[MAX_BUFFER_SIZE];
-			ssize_t n = client_socket.receiveData(tmp, sizeof tmp);
-			if (n <= 0){
+			ssize_t socket_response = client_socket.receiveData(tmp, sizeof tmp);
+
+			if (socket_response <= 0){
+				if (interactive)
+					linenoiseHide(&edit_state);
+
 				std::cout << CONNEXION_CLOSED;
 				connect = false;
 				break;
 			}
 
-			buff.append(tmp, n);
+			buff.append(tmp, socket_response);
+
 			size_t pos;
-			while ((pos = buff.find('\n')) != string::npos){
+			// hide the current line
+			if (interactive && !is_key_mode())
+				linenoiseHide(&edit_state);
+
+			while ((pos = buff.find('\n')) != std::string::npos) {
 				std::string line = buff.substr(0, pos);
 				buff.erase(0, pos + 1);
+
+				if (clean_on_ok && !line.empty()) {
+
+					if (line.rfind("OK", 0) == 0)
+						clear_screen();
+					clean_on_ok = false;
+				}
+
+				update_mode(line);
 				print_server_line(line);
+
 				if (line == CONNEXION_FAREWELL){
+					connect = false;
+					goto finish;
+				}
+			}
+
+			// empty the line and show the user line
+			std::cout << std::flush;
+			if (interactive && !is_key_mode())
+				linenoiseShow(&edit_state);
+		}
+
+		// combat mini game (read space)
+		if (interactive && is_key_mode() && (fds[0].revents & POLLIN)) {
+			char c;
+
+			int read_result = read(STDIN_FILENO, &c, 1);
+			// read failed
+			if (read_result <= 0)
+				break;
+			// ctrl + c
+			if (c == 3)
+				break;
+
+			if (c == ' ') {
+				bool send_result = send_line(client_fd, SPACE_CMD);
+				if (!send_result) {
+					connect = false;
+					break;
+				}
+			}
+		}
+
+		// Checks what the client sends
+		else if (interactive && (fds[0].revents & POLLIN)){
+			// get the line
+			char* read_state = linenoiseEditFeed(&edit_state);
+
+			// ctrl + c or ctrl + d
+			if (read_state == nullptr)
+				break;
+
+			// line is complete
+			if (read_state != linenoiseEditMore) {
+				linenoiseEditStop(&edit_state);
+
+				// get a copy of the string and free the ptr
+				std::string line_copy = read_state;
+				linenoiseFree(read_state);
+
+				// line not empty, store it to the history
+				if (!line_copy.empty())
+					linenoiseHistoryAdd(line_copy.c_str());
+
+				// get the command
+				if (!handle_line(client_fd, line_copy, quit, clean_on_ok)){
+					connect = false;
+					break;
+				}
+
+				// continue the editing
+				int linenoiseresult = linenoiseEditStart(&edit_state, STDIN_FILENO, STDOUT_FILENO, buffer_actual_line, MAX_BUFFER_SIZE, "> ");
+				if (linenoiseresult == -1) {
+					print_error("Error reading line with linenoise");
+					return 1;
+				}
+			}
+		}
+
+		// read the line without linenoise
+		else if (!interactive && (fds[0].revents & (POLLIN | POLLHUP))){
+			char tmp[MAX_BUFFER_SIZE];
+			ssize_t n = read(STDIN_FILENO, tmp, sizeof tmp);
+
+			// end of the input: ask the server to close, then stop watching stdin
+			if (n <= 0){
+				if (!quit)
+					send_line(client_fd, QUIT_CMD);
+				quit = true;
+				fds[0].fd = -1;
+				continue;
+			}
+
+			input_buff.append(tmp, n);
+			size_t pos;
+			while ((pos = input_buff.find('\n')) != std::string::npos) {
+				std::string line = input_buff.substr(0, pos);
+				input_buff.erase(0, pos + 1);
+
+				if (!handle_line(client_fd, line, quit, clean_on_ok)){
 					connect = false;
 					goto finish;
 				}
 			}
 		}
 
-		// Checks what the client sends
-		if (fds[0].revents & POLLIN){
-			std::string cmd;
-			if (!std::getline(std::cin, cmd))
-				break;
-
-			std::string line = translate(cmd);
-			if (line == QUIT_CMD)
-				quit = true;
-
-			if (!send_line(client_fd, line)){
-				connect = false;
-				break;
-			}
-		}
 	}
+
 	finish:
+
+	if (interactive)
+		linenoiseEditStop(&edit_state);
+
 	if (connect && !quit)
 		send_line(client_fd, QUIT_CMD);
 

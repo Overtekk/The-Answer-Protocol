@@ -1,0 +1,339 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   commands_game.cpp                                  :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
+/*   Updated: 2026/12/10 10:03:01 by roandrie         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+# include <string>
+# include <tuple>
+
+# include "server/CommandHandler.hpp"
+# include "server/TCPEnumsType.hpp"
+# include "server/TCPSession.hpp"
+# include "server/TCPEvent.hpp"
+# include "server/Logger.hpp"
+# include "server/manager/GasterManager.hpp"
+# include "protocol/TCPError.hpp"
+# include "config/config_messages.h"
+# include "config/Enums.hpp"
+# include "utils/utils.h"
+
+
+void	CommandHandler::commandLook(TCPSession& session, std::string& argument) {
+	lower_the_string(argument);
+
+	if (argument == "--details") {
+		session.add_msg_to_buffer(getTCP_OK_operation(_manager.getRoomData(session.getUsername(), true)));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getRoomData(session.getUsername(), false)));
+	return;
+}
+
+
+void	CommandHandler::commandMove(TCPSession& session, std::string& argument) {
+	// Lower the argument (case-insensitive)
+	lower_the_string(argument);
+
+	// Check if argument is either "NORTH", "SOUTH", "EAST" or "WEST"
+	if (argument != direction_to_string(Direction::NORTH) &&
+		argument != direction_to_string(Direction::SOUTH) &&
+		argument != direction_to_string(Direction::EAST) &&
+		argument != direction_to_string(Direction::WEST)) {
+			print_server_log_warning(session, ERR_LOG_BAD_DIRECTION);
+			session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NO_EXIT));
+			return;
+		}
+
+	const std::string prev_room = _manager.getPlayerRoom(session.getUsername());
+
+	// Check if player can move
+	ReturnState command_state = _manager.movePlayer(session.getUsername(), direction_str_to_enum(argument));
+	if (command_state != ReturnState::VALID) {
+		sendErrorToUser(session, command_state);
+		return;
+	}
+
+	// Move player
+	session.add_msg_to_buffer(getTCP_OK_operation(okRoom(_manager.getPlayerRoom(session.getUsername()))));
+
+	// Sends message that the player enters or leaves the room
+	_evt_handler.TCP_room_event(session, prev_room, true);
+	_evt_handler.TCP_room_event(session, _manager.getPlayerRoom(session.getUsername()), false);
+
+	return;
+}
+
+
+void	CommandHandler::commandWho(TCPSession& session, std::string& argument) {
+	std::ignore = argument;
+	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getListOfPlayers()));
+	return;
+}
+
+
+void	CommandHandler::commandTake(TCPSession& session, std::string& argument) {
+	// Lower the argument (case-insensitive)
+	lower_the_string(argument);
+
+	// Take item if possible
+	ReturnState command_state = _manager.takeItem(session.getUsername(), argument);
+	if (command_state != ReturnState::VALID) {
+		sendErrorToUser(session, command_state);
+		return;
+	}
+
+	print_server_log_message(session, logPlayerTook(session.getUsername(), argument));
+	session.add_msg_to_buffer(getTCP_OK_operation(okTaken(argument)));
+	_evt_handler.TCP_item_event(session, argument, "", true);
+	return;
+}
+
+
+void	CommandHandler::commandDrop(TCPSession& session, std::string& argument) {
+	// Lower the argument (case-insensitive)
+	lower_the_string(argument);
+
+	// Drop item if possible
+	std::string	item_type = _evt_handler.getItemType(session, argument);
+	ReturnState command_state =_manager.dropItem(session.getUsername(), argument);
+	if (command_state != ReturnState::VALID) {
+		sendErrorToUser(session, command_state);
+		return;
+	}
+
+	print_server_log_message(session, logPlayerDropped(session.getUsername(), argument));
+	session.add_msg_to_buffer(getTCP_OK_operation(okDropped(argument)));
+	_evt_handler.TCP_item_event(session, argument, item_type, false);
+	return;
+}
+
+
+void	CommandHandler::commandInventory(TCPSession& session, std::string& argument) {
+	lower_the_string(argument);
+
+	if (argument == "--details") {
+		session.add_msg_to_buffer(getTCP_OK_operation(_manager.getPlayerInventory(session.getUsername(), true)));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getPlayerInventory(session.getUsername(), false)));
+	return;
+}
+
+
+void	CommandHandler::commandItemStat(TCPSession &session, std::string& argument) {
+	lower_the_string(argument);
+
+	if (argument.empty()) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_ITEM));
+		return;
+	}
+
+	bool in_shop = session.getSubSessionState() == SubSessionState::IN_SHOP;
+
+	std::string result = _manager.getItemStat(session.getUsername(), argument, in_shop);
+	if (result.empty()) {
+		sendErrorToUser(session, ReturnState::ITEM_NOT_FOUND);
+		return;
+	}
+	session.add_msg_to_buffer(getTCP_OK_operation(result));
+	return;
+}
+
+
+void	CommandHandler::commandQuests(TCPSession& session, std::string& argument) {
+	std::ignore = argument;
+
+	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getPlayerQuests(session.getUsername())));
+	return;
+}
+
+
+void	CommandHandler::commandQuestInfo(TCPSession& session, std::string& argument) {
+	lower_the_string(argument);
+
+	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getQuestDescription(session.getUsername(), argument)));
+	return;
+}
+
+
+// TODO
+void	CommandHandler::commandUseItem(TCPSession& session, std::string& argument) {
+	std::ignore = argument;
+	session.add_msg_to_buffer("Not implemented yet.");
+	return;
+}
+
+
+void	CommandHandler::commandTalk(TCPSession& session, std::string& argument) {
+	lower_the_string(argument);
+
+	TalkResult result = _manager.getDialogue(session.getUsername(), argument);
+	if (result.status == TalkStatus::NOT_FOUND) {
+		print_server_log_warning(session, ERR_LOG_NPC_NOT_FOUND);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NPC_NOT_FOUND));
+		return;
+	}
+	else if (result.status == TalkStatus::NO_DIALOGUE) {
+		print_server_log_warning(session, ERR_LOG_NPC_NO_DIALOGUE);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NPC_NO_DIALOGUE));
+		return;
+	}
+	else if (result.status == TalkStatus::OPEN_SHOP) {
+		print_server_log_message(session, SuccessPlayerEnteredShop(session.getUsername(), result.entity_name));
+		session.add_msg_to_buffer(getTCP_OK_operation(logEnterShop(result.entity_name)));
+		session.add_msg_to_buffer(getTCP_OK_operation(_manager.enterShop(session.getUsername(), result.entity_id)));
+		session.setSubSessionState(SubSessionState::IN_SHOP);
+		return;
+	}
+
+	print_server_log_message(session, logPlayerTalked(session.getUsername(), result.entity_name));
+	session.add_msg_to_buffer(getTCP_OK_operation(okTalk(result.entity_name, result.text)));
+	return;
+}
+
+
+void	CommandHandler::commandEquip(TCPSession &session, std::string& argument) {
+	lower_the_string(argument);
+
+	ReturnState command_state = _manager.equipNewWeapon(session.getUsername(), argument);
+	if (command_state == ReturnState::VALID) {
+		print_server_log_message(session, logPlayerEquipped(session.getUsername(), argument));
+		session.add_msg_to_buffer(getTCP_OK_operation(okEquipped(argument)));
+	}
+	else
+		sendErrorToUser(session, command_state);
+	return;
+}
+
+
+void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
+	lower_the_string(argument);
+
+	if (argument.empty()) {
+		print_server_log_warning(session, ERR_LOG_MISSING_NPC);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_NPC));
+		return;
+	}
+
+	ReturnState command_state = _manager.isEnemyType(session.getUsername(), argument);
+	if (command_state == ReturnState::VALID) {
+		session.add_msg_to_buffer(getTCP_OK_operation(_manager.initCombat(session.getUsername())));
+		_evt_handler.TCP_combat_event(session, true);
+		commandCombatStatus(session, argument);
+		session.setSubSessionState(SubSessionState::IN_COMBAT);
+	}
+	else
+		sendErrorToUser(session, command_state);
+	return;
+}
+
+
+void	CommandHandler::commandStatus(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+
+	session.add_msg_to_buffer(getTCP_OK_operation(_manager.getPlayerStatus(session.getUsername())));
+}
+
+
+// TODO
+void	CommandHandler::commandChat(TCPSession &session, std::string &argument, CHAT_SCOPE scope) {
+	std::ignore = argument;
+	std::ignore = scope;
+	session.add_msg_to_buffer("Not implemented yet.");
+	return;
+}
+
+
+// TODO
+void	CommandHandler::commandGroupCreate(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+	session.add_msg_to_buffer("Not implemented yet.");
+	return;
+}
+
+
+// TODO
+void	CommandHandler::commandGroupInvite(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+	session.add_msg_to_buffer("Not implemented yet.");
+	return;
+}
+
+
+// TODO
+void	CommandHandler::commandGroupJoin(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+	session.add_msg_to_buffer("Not implemented yet.");
+	return;
+}
+
+
+// TODO
+void	CommandHandler::commandGroupLeave(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+	session.add_msg_to_buffer("Not implemented yet.");
+	return;
+}
+
+
+void	CommandHandler::commandGUIShowMoney(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+
+	session.add_msg_to_buffer(_manager.getPlayerMoneyForGUI(session.getUsername()));
+}
+
+
+void	CommandHandler::commandHelpGame(TCPSession &session, std::string &argument) {
+	// No argument: show the general list
+	if (argument.empty()) {
+		session.add_msg_to_buffer(getTCP_OK_operation(okHelpGameCommand));
+		return;
+	}
+
+	captalize_the_string(argument);
+
+	// Unknown command: show the general list
+	GameCommand	help_cmd;
+	if (!parseGameCommand(argument, help_cmd)) {
+		session.add_msg_to_buffer(getTCP_OK_operation(okHelpGameCommand));
+		return;
+	}
+
+	switch (help_cmd) {
+		case GameCommand::LOOK:			session.add_msg_to_buffer(getTCP_OK_operation(helpLookCommand));		break;
+		case GameCommand::MOVE:			session.add_msg_to_buffer(getTCP_OK_operation(helpMoveCommand));		break;
+		case GameCommand::CHAT_GLOBAL:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::CHAT_GROUP:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::CHAT_ROOM:	session.add_msg_to_buffer(getTCP_OK_operation(helpChatCommand));		break;
+		case GameCommand::WHO:			session.add_msg_to_buffer(getTCP_OK_operation(helpWhoCommand));			break;
+		case GameCommand::GROUP_CREATE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupCreateCommand));	break;
+		case GameCommand::GROUP_INVITE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupInviteCommand));	break;
+		case GameCommand::GROUP_JOIN:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupJoinCommand));	break;
+		case GameCommand::GROUP_LEAVE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupLeaveCommand));	break;
+		case GameCommand::USE_ITEM:		session.add_msg_to_buffer(getTCP_OK_operation(helpUseItemCommand));		break;
+		case GameCommand::TAKE:			session.add_msg_to_buffer(getTCP_OK_operation(helpTakeCommand));		break;
+		case GameCommand::DROP:			session.add_msg_to_buffer(getTCP_OK_operation(helpDropCommand));		break;
+		case GameCommand::INVENTORY:	session.add_msg_to_buffer(getTCP_OK_operation(helpInventoryCommand));	break;
+		case GameCommand::TALK:			session.add_msg_to_buffer(getTCP_OK_operation(helpTalkCommand));		break;
+		case GameCommand::ATTACK:		session.add_msg_to_buffer(getTCP_OK_operation(helpAttackCommand));		break;
+		case GameCommand::STATUS:		session.add_msg_to_buffer(getTCP_OK_operation(helpStatusCommand));		break;
+		case GameCommand::QUEST:		session.add_msg_to_buffer(getTCP_OK_operation(helpQuestCommand));		break;
+		case GameCommand::QUESTS:		session.add_msg_to_buffer(getTCP_OK_operation(helpQuestsCommand));		break;
+		case GameCommand::EQUIP:		session.add_msg_to_buffer(getTCP_OK_operation(helpEquipCommand));		break;
+		case GameCommand::ITEM_INFO:	session.add_msg_to_buffer(getTCP_OK_operation(helpInfoItemCommand));	break;
+		case GameCommand::HELP:			session.add_msg_to_buffer(getTCP_OK_operation(helpHelpCommand));		break;
+		case GameCommand::QUIT:			session.add_msg_to_buffer(getTCP_OK_operation(helpQuitCommand));		break;
+		// gui commands
+		case GameCommand::SHOWMYMONEYPLS:	break;
+	}
+	return;
+}

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   VisualWorldState.hpp                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/19 09:35:42 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 13:44:48 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:07:28 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,16 +15,14 @@
 # include <unordered_map>
 # include <memory>
 # include <tuple>
+# include <string>
 
 # include "raylib.h"
 # include "config/LoadedAssets.hpp"
-
 # include "gui/rooms/VisualRoom.hpp"
-
 # include "gui/entities/VisualEntity.hpp"
 # include "gui/entities/VisualPlayer.hpp"
 # include "gui/entities/User.hpp"
-
 # include "gui/Items/VisualItem.hpp"
 # include "gui/Items/VisualItemWeapon.hpp"
 # include "gui/Items/VisualItemKey.hpp"
@@ -52,7 +50,7 @@ class VisualWorldState
 			const LoadedAssets &assets
 		);
         ~VisualWorldState() = default;
-        
+
         //===============================================================================
         //=============================== ITEM GETER ====================================
         //===============================================================================
@@ -69,7 +67,7 @@ class VisualWorldState
         //===============================================================================
         //=============================== ROOM GETER ====================================
         //===============================================================================
-        
+
         // Return room's pointer
         VisualRoom*             getRoom(const std::string &id);
 };

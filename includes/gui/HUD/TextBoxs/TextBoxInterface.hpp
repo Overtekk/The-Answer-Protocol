@@ -3,17 +3,19 @@
 /*                                                        :::      ::::::::   */
 /*   TextBoxInterface.hpp                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 15:45:04 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/27 15:35:38 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:10:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
 
-# include "raylib.h"
 # include <string>
+
+# include "raylib.h"
+
 
 // Interface class, not mean to be used, only its children's
 class TextBoxInterface {

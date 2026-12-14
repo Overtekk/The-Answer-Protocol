@@ -56,7 +56,6 @@ class Player : public Entity {
 		QuestState					getQuestStatut(const std::string& quest_id) const;
 		int							getDefense() const;
 		int							getLuck() const;
-		const std::string			getItemStats(ItemID id);
 		int							getMoney() const;
 		const std::string			getCurrentShop() const;
 

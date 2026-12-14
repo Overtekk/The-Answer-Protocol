@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   config_messages.h                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/02 12:09:04 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/10 17:12:40 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,7 +49,13 @@
 # define SERVER_LISTENING_PORT		"Server listening on port "
 # define CONNEXION_DROPPED			"connection dropped (network error)."
 # define ERR_DISCONNECTED_MSG		"disconnected because of a network error."
+# define SERVER_HELLO				"hello proto=1"
 # define SERVER_ASK_USERNAME		"Use \"connect [USERNAME]\" to launch the game"
+# define COMBAT_MINIGAME_START		"- combat minigame started -"
+# define COMBAT_MINIGAME_END		"- combat minigame ended -"
+# define SPACE_CMD					"SPACE"
+
+# define MAUSE_GAME_START			"Mauses are coming! Press [SPACE] to avoid them!"
 
 inline std::string	userAlreadyExist(const std::string& player_name) {
 	return (
@@ -61,6 +67,8 @@ inline std::string	userAlreadyExist(const std::string& player_name) {
 // === EVENTS ===
 // ==============
 inline std::string	SpawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE ENTER: player " + player_name + " spawned \n" ;}
+inline std::string	DespawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: player " + player_name + " left to another universe \n" ;}
+
 inline std::string	EnterRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE ENTER: player " + player_name + " entered " + zone_name + "\n" ;}
 inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: player " + player_name + " left " + zone_name + "\n" ;}
 
@@ -76,6 +84,10 @@ inline std::string	StatsPlayersEvent(const std::string& player_count) { return N
 
 inline std::string	TakeItemEvent(const std::string& player_name, const std::string& item_name) { return NAME_EVENT "TAKE ITEM: player " + player_name + " took item " + item_name + "\n" ;}
 inline std::string	DropItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "DROP ITEM: player " + player_name + " dropped item " + item_name + " (" + item_type + ")\n" ;}
+
+inline std::string	StartFightEvent(const std::string& player_name) { return NAME_EVENT "START COMBAT: player " + player_name + " started a fight\n" ;}
+inline std::string	EndFightEvent(const std::string& player_name) { return NAME_EVENT "FINISH COMBAT: player " + player_name + " finished fighting\n" ;}
+inline std::string	DeathEvent(const std::string& player_name) { return NAME_EVENT "DEATH: player " + player_name + " died in combat\n" ;}
 
 
 // ==============
@@ -157,11 +169,11 @@ inline std::string	logCombatEnded(const std::string& player_name, const std::str
 
 // === OK REPLIES (sent to the clients) ===
 # define okHelpHandshakeCommand	"Available commands: \"CONNECT {username}\" | \"HELP {command}\" | \"QUIT\""
-# define okHelpGameCommand		"Available commands: \"LOOK\" | \"MOVE {direction}\" | \"WHO\" | \"TAKE {id}\" | \"DROP {id}\" | \"INVENTORY\" | "\
-								"\"TALK {id}\" | \"ATTACK {id}\" | \"STATUS\" | \"QUEST {id}\" | \"QUESTS\" | \"EQUIP {id}\" | \"ITEM_INFO {id}\" | "\
-								"\"CHAT {message}\" | \"GROUP_CREATE {name}\" | \"GROUP_INVITE {username}\" | \"GROUP_JOIN\" | \"GROUP_LEAVE\" | \"HELP {command}\" | \"QUIT\""
+# define okHelpGameCommand		"Available commands: \"LOOK\" | \"MOVE {direction}\" | \"WHO\" | \"TAKE {id}\" | \"DROP {id}\" | \"INVENTORY\" | \"USE ITEM {item}\" "\
+								"\"TALK {id}\" | \"ATTACK {id}\" | \"STATUS\" | \"QUEST {id}\" | \"QUESTS\" | \"EQUIP {id}\" | \"ITEM INFO {id}\" | "\
+								"\"CHAT {scope} {message}\" | \"GROUP CREATE {name}\" | \"GROUP INVITE {username}\" | \"GROUP JOIN\" | \"GROUP LEAVE\" | \"HELP {command}\" | \"QUIT\""
 # define okHelpCombatCommand	"Available commands: \"ATTACK\" | \"ACT {action}\" | \"ITEM {id}\" | \"SPARE\" | \"FLEE\" | \"STATUS\" | \"HELP {command}\""
-# define okHelpShopCommmand		"Available commands: \"ITEMS\" | \"BUY {item}\" | \"ITEM_INFO {id}\" | \"INVENTORY\" | \"QUIT\" | \"HELP {command}\""
+# define okHelpShopCommmand		"Available commands: \"ITEMS\" | \"BUY {item}\" | \"ITEM INFO {id}\" | \"INVENTORY\" | \"QUIT\" | \"HELP {command}\""
 # define okHelpLoggingCommand	"Available commands: \"KEEP\" | \"DELETE\" | \"change {username}\" | \"HELP {command}\" | \"QUIT\""
 
 # define helpConnectCommand		"CONNECT: Connect you to the game with the provided username."
@@ -180,12 +192,14 @@ inline std::string	logCombatEnded(const std::string& player_name, const std::str
 # define helpQuestCommand		"QUEST: show information about the requested quest."
 # define helpQuestsCommand		"QUESTS: show your current quests."
 # define helpEquipCommand		"EQUIP: equip the requested item if it's a weapon."
-# define helpInfoItemCommand	"INFO_ITEM: give information about the requested item."
-# define helpChatCommand		"CHAT: send a message to the other players."
-# define helpGroupCreateCommand	"GROUP_CREATE: create a group with the provided name."
-# define helpGroupInviteCommand	"GROUP_INVITE: invite the requested player to your group."
-# define helpGroupJoinCommand	"GROUP_JOIN: join the group based of your last invitation."
-# define helpGroupLeaveCommand	"GROUP_LEAVE: leave your current group."
+# define helpInfoItemCommand	"ITEM INFO: give information about the requested item."
+# define helpUseItemCommand		"USE ITEM: use an item"
+
+# define helpChatCommand		"CHAT {scope}: send a message to the other players. Valid scope GLOBAL | ROOM | GROUP"
+# define helpGroupCreateCommand	"GROUP CREATE: create a group with the provided name."
+# define helpGroupInviteCommand	"GROUP INVITE: invite the requested player to your group."
+# define helpGroupJoinCommand	"GROUP JOIN: join the group based of your last invitation."
+# define helpGroupLeaveCommand	"GROUP LEAVE: leave your current group."
 
 # define helpCombatAttackCommand	"ATTACK: attack the current enemy with your weapon."
 # define helpCombatActCommand		"ACT: show the list of action OR act with the requested action."
@@ -222,7 +236,7 @@ inline std::string	actPlayerBlocked(const std::string& entity_name) { return "Yo
 inline std::string	actDefaultActTalk(const std::string& entity_name) { return entity_name + " doesn't want to talk"; }
 
 // === SHOP MESSAGES (sent to the clients) ===
-# define logLeaveShop	"You've leaved the shop."
+# define logLeaveShop	"You've left the shop."
 
 inline std::string	logEnterShop(const std::string& entity_name) { return "You've entered - " + entity_name + "'s shop -"; }
 
@@ -264,11 +278,13 @@ inline std::string	errCantKillPlayer(const std::string& player_name) { return "c
 // === ERRORS - TCP LOGS (same info as the TCP_responses.cpp errors) ===
 # define ERR_LOG_MISSING_USERNAME	"missing username."
 # define ERR_LOG_INVALID_USERNAME	"invalid username (3 to 20 characters)."
-# define ERR_LOG_NAME_IN_USE	"username already used by a connected player."
-# define ERR_LOG_BAD_DIRECTION	"invalid movement direction (not north/south/east/west)."
-# define ERR_LOG_NPC_NOT_FOUND	"requested NPC is not in the room."
+# define ERR_LOG_NAME_IN_USE		"username already used by a connected player."
+# define ERR_LOG_NAME_INVALID_GASTER	"user can't use the name \"gaster\"."
+# define ERR_LOG_NAME_INVALID_SANS		"user can't use the name \"sans\"."
+# define ERR_LOG_BAD_DIRECTION		"invalid movement direction (not north/south/east/west)."
+# define ERR_LOG_NPC_NOT_FOUND		"requested NPC is not in the room."
 # define ERR_LOG_NPC_NO_DIALOGUE	"requested NPC has no dialogue."
-# define ERR_LOG_MISSING_NPC	"missing NPC argument."
+# define ERR_LOG_MISSING_NPC		"missing NPC argument."
 
 // === ERRORS - CLIENT CONNECTION ===
 # define ERR_CONNECTION_FAILED		"Connection have failed. Try to reconnect using the \"connect\" command."

@@ -3,18 +3,20 @@
 /*                                                        :::      ::::::::   */
 /*   VisualItemWeapon.hpp                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:36:16 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 11:27:49 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:11:40 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
 
 # include <string>
+
 # include "raylib.h"
 # include "gui/Items/VisualItem.hpp"
+
 
 class VisualItemWeapon: public VisualItem
 {

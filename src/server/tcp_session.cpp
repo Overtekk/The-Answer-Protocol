@@ -6,15 +6,22 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:39:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/01 17:02:14 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:45:43 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <unistd.h>
+# include <vector>
+# include <string>
+# include <cstdint>
+
 # include "server/TCPSession.hpp"
-# include "server/logger.hpp"
-#include "server/TCP_EnumsType.hpp"
+# include "server/Logger.hpp"
+# include "server/TCPEnumsType.hpp"
+
 
 # define DATA_SIZE 4096
+
 
 // --- CONSTRUCTOR ---
 TCPSession::TCPSession(TCPSocket&& socket, const std::string& ip, uint16_t port):
@@ -74,13 +81,14 @@ std::vector<std::string>	TCPSession::extractCompleteLines() {
 }
 
 // * Add the message in paramaters to the output buffer. Add a new line if there is not. *
-void	TCPSession::add_msg_to_buffer(const std::string& msg) {
+void	TCPSession::add_msg_to_buffer(const std::string& msg, bool log) {
 	if (msg.empty()) {
 		return;
 	}
 
 	// Log everything the server sends to this client
-	print_server_log_response(*this, msg);
+	if (log)
+		print_server_log_response(*this, msg);
 
 	_out_buffer += msg;
 	if (msg.back() != '\n') {
