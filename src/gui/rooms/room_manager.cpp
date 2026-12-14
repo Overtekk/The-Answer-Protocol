@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/14 11:18:39 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/14 14:50:58 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -139,6 +139,7 @@ void			RoomManager::syncItems(const json &data) {
 			unique_item = this->_createVisualItem(item_data[0], item_data[1]);
 			for (int i = 0; i < count; i++) {
 				creation_position = Vector2 {(float)(rand() % _current_room->getWidth()), (float)(rand() % (250 - 200 + 1) + 200)};
+				// creation_position = Vector2 {_current_room->getWidth() / 2.0f, _current_room->getHeight() / 2.0f};
 				this->_current_room->addItem(VisualItemInRoom(unique_item, 1.0f, creation_position));
 				items_count.at(item_data[0]) -= 1;
 			}
@@ -162,8 +163,23 @@ bool    		RoomManager::updateRoomState() {
 	return (true);
 }
 
+bool			RoomManager::setFirstRoom() {
+	std::string line = "";
+	json		room_data;
+
+	line = _link.getLookReply();
+	if (line.empty()) {return(false) ;}
+	room_data = json::parse(line.substr(3));
+
+	setCurrentRoom(room_data.at("room").at("id"));
+	this->_user->setPos(Vector2{_current_room->getWidth() / 2.0f, _current_room->getHeight() / 2.0f});
+	this->syncItems(room_data);
+
+	return (true);
+}
+
 void			RoomManager::changeRoom(const std::string &room_id, Direction direction) {
-	this->_current_room = this->_data.getRoom(room_id);
+	setCurrentRoom(room_id);
 
 	std::cout << "Current location = [" << room_id << "]\n";
 
@@ -254,6 +270,10 @@ void			RoomManager::isPlayerOut() {
 
 VisualRoom		*RoomManager::getCurrentRoom() {
 	return (this->_current_room);
+}
+
+void			RoomManager::setCurrentRoom(const std::string &room_id) {
+	this->_current_room = _data.getRoom(room_id);
 }
 
 void			RoomManager::drawRoom(GameCamera *camera) {

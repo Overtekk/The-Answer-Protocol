@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   RoomManager.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:44:56 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/10 10:12:02 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 14:46:47 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,6 +72,8 @@ class RoomManager
 		// variable to false when the current room is correctly updated
         bool    	updateRoomState();
 
+		bool		setFirstRoom();
+
 		// Change current room, set the player coordinates to the opposite
 		// direction from the last room and set the changing_room
 		// variable to false
@@ -97,6 +99,9 @@ class RoomManager
 
 		// Return a pointer to the current room
 		VisualRoom	*getCurrentRoom();
+
+		// Manually set the current room
+		void		setCurrentRoom(const std::string &room_id);
 
         void		shutUp() { std::ignore = this->_user; std::ignore = this->_data; }
 };
