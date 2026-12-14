@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   TCPError.hpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 14:52:14 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 14:27:35 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 15:56:54 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@ enum class TCPErrorCode {
 	EMPTY_CHAT_MESSAGE,			// MESSAGE OF PLAYER IS EMPTY
 	INVALID_CHAT_SCOPE,			// SCOPE OF CHAT COMMAND IS INVALID
 	INVENTORY_FULL,				// INVENTORY FULL
+	INVALID_ITEM				// INVALID_ITEM
 };
 
 

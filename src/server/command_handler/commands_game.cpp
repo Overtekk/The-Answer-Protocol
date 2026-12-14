@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   commands_game.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 13:14:59 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 15:59:43 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -177,7 +177,7 @@ void	CommandHandler::commandUseItem(TCPSession& session, std::string& argument) 
 	}
 
 	else if (result == "ITEM NO") {
-		session.add_msg_to_buffer((getTCP_error(TCPErrorCode::ITEM_NOT_FOUND)));
+		session.add_msg_to_buffer((getTCP_error(TCPErrorCode::INVALID_ITEM)));
 		return;
 	}
 

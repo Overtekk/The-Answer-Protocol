@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   gaster_manager.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 10:58:57 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 15:50:49 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -240,14 +240,19 @@ const std::string	GasterManager::useItem(const std::string &player_name, const s
 	Player* player = getPlayer(player_name);
 	if (!player)
 		return "";
+    std::optional<ItemID> item_id = player->getItemIdByName(item_name);
+    if (item_id == std::nullopt) {
+        // Not in the inventory: does this item exist in the game at all?
+        if (_world_data.items.find(item_name) == _world_data.items.end()) {
+            print_log_warn("GasterManager", errCantFindItem(item_name));
+            return ITEM_NO;
+        }
+        print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
+        return ITEM_NO_INVENTORY;
+    }
 
-	std::optional<ItemID> item_id = player->getItemIdByName(item_name);
-	if (item_id == std::nullopt) {
-		print_log_warn("GasterManager", errCantFindItem(item_name));
-		return ITEM_NO;
-	}
+    Item* item = player->getItem(*item_id);
 
-	Item* item = player->getItem(*item_id);
 
 	if (!player->checkItemInInventory(item->getUniqueID())) {
 		print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
