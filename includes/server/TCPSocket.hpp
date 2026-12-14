@@ -6,18 +6,16 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 11:13:36 by roandrie          #+#    #+#             */
-/*   Updated: 2026/10/07 13:23:05 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:02:11 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #pragma once
 
-# include <iostream>
 # include <unistd.h>
 # include <fcntl.h>
 # include <sys/socket.h>
-
-# include "protocol/TCP_error.hpp"
+# include <string>
 
 
 // * Network communication endpoint enabling the program to exchange

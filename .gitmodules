@@ -15,7 +15,10 @@
 	url = https://github.com/luphi/raytmx
 [submodule "libraries/hoxml"]
 	path = libraries/hoxml
-	url = git@github.com:luphi/hoxml.git
+	url = https://github.com/luphi/hoxml.git
 [submodule "libraries/linenoise"]
 	path = libraries/linenoise
-	url = https://github.com/antirez/linenoise
+	url = https://github.com/antirez/linenoise.git
+[submodule "hoxml"]
+	path = hoxml
+	url = https://github.com/luphi/hoxml.git

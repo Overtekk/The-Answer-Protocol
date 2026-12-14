@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Animation.hpp                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 14:12:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 12:06:47 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:12:21 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,19 +16,20 @@
 # include <tuple>
 # include "raylib.h"
 
+
 class Animation
 {
     private:
         Texture2D                   _img;
         std::tuple<float, float>    _frame_size; // width, height
-        
+
         int                         _frames_per_row;
         int                         _frames_number;
 
                                     // it doesn't alaways start at 0, depend if an img containe different animation
-        int                         _first_frame; 
+        int                         _first_frame;
         int                         _curent_frame;
-        
+
         float                       _speed;
         float                       _time_left;
         bool                        _loop;
@@ -51,7 +52,7 @@ class Animation
     // ===========================    ANIMATION   =================================
     // ============================================================================
 
-        // update _curent_frame attribut 
+        // update _curent_frame attribut
         void            updateFrame();
 
         // play animation and update _curent_frame
@@ -71,7 +72,7 @@ class Animation
             float width = -1.0f,
             float height = -1.0f
         );
-    
+
 
     // ============================================================================
     // ===========================      UTILS     =================================

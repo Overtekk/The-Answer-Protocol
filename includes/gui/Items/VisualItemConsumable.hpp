@@ -3,17 +3,19 @@
 /*                                                        :::      ::::::::   */
 /*   VisualItemConsumable.hpp                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:37:07 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/01 11:24:11 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:11:16 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
 
 # include <string>
+
 # include "gui/Items/VisualItem.hpp"
+
 
 class VisualItemConsumable: public VisualItem
 {

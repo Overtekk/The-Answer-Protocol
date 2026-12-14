@@ -6,50 +6,37 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/11 14:30:48 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/14 11:11:01 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-
-#include <string>
 # define HOXML_IMPLEMENTATION
 # define RAYTMX_IMPLEMENTATION
+# include "raytmx.h"
 
+# include <string>
 # include <poll.h>
 # include <csignal>
 # include <iostream>
 
 # include "raylib.h"
-# include "gui/rooms/RoomManager.hpp"
-# include "gui/GameCamera.hpp"
-# include "gui/data/VisualWorldState.hpp"
-# include "gui/entities/User.hpp"
 # include "gui/HUD/TextBoxs/TextBoxManager.hpp"
 # include "gui/HUD/MainHUD.hpp"
+# include "gui/connection/ServerLink.hpp"
+# include "gui/rooms/RoomManager.hpp"
+# include "gui/data/VisualWorldState.hpp"
+# include "gui/GameCamera.hpp"
+# include "gui/entities/User.hpp"
 # include "config/LoadedAssets.hpp"
 # include "config/config.hpp"
 # include "config/config_messages.h"
-# include "parser.h"
-# include "gui.h"
-
-# include "gui/connection/ServerLink.hpp"
-
-int 	gui_parser(WorldConfig& world_config);
-void 	graphic(WorldConfig& world_config, int argc, char** argv);
-void 	print_server_sends(ServerLink &lines);
+# include "utils/parser.h"
+# include "utils/gui.h"
 
 
-int main(int argc, char** argv) {
-	WorldConfig world_config;
-	if (gui_parser(world_config) == 0)
-	{
-		graphic(world_config, argc, argv);
-		return (0);
-	}
-	return (1);
-}
 
-int gui_parser(WorldConfig& world_data) {
+
+static int gui_parser(WorldConfig& world_data) {
 	YAML::Node root = load_file(DATA_PATH);
 	YAML::Node root_sounds = load_file(DATA_SOUNDS_PATH);
 	YAML::Node root_sprites = load_file(DATA_SPRITES_PATH);
@@ -70,7 +57,7 @@ int gui_parser(WorldConfig& world_data) {
 }
 
 
-void graphic(WorldConfig& world_config, int argc, char** argv)
+static void graphic(WorldConfig& world_config, int argc, char** argv)
 {
 	InitWindow(800, 450, "raylib example - basic window");
     SetTargetFPS(60);
@@ -142,10 +129,23 @@ void graphic(WorldConfig& world_config, int argc, char** argv)
     CloseWindow();
 }
 
-void print_server_sends(ServerLink &connection)
-{
-	while(connection.lines.empty() == false) {
-		std::cout << "--> " << connection.lines.front() << "\n";
-		connection.lines.pop();
+
+// static void print_server_sends(ServerLink &connection)
+// {
+// 	while(connection.lines.empty() == false) {
+// 		std::cout << "--> " << connection.lines.front() << "\n";
+// 		connection.lines.pop();
+// 	}
+// }
+
+
+int main(int argc, char** argv) {
+	WorldConfig world_config;
+	if (gui_parser(world_config) == 0)
+	{
+		graphic(world_config, argc, argv);
+		return (0);
 	}
+	return (1);
 }
+

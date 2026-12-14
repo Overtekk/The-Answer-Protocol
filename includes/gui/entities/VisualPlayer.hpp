@@ -3,18 +3,20 @@
 /*                                                        :::      ::::::::   */
 /*   VisualPlayer.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/21 14:48:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/10/15 16:12:52 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:09:18 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #pragma once
 
-# include <vector>
-# include <algorithm>
+# include <string>
+# include <tuple>
+
 # include "gui/entities/VisualEntity.hpp"
+
 
 class VisualPlayer : public VisualEntity {
 	public:

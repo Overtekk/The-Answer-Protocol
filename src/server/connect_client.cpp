@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 14:38:51 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/10 14:07:03 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/10 10:40:35 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,9 +18,7 @@
 
 # include "config/config.hpp"
 # include "config/config_messages.h"
-# include "utils.h"
-
-# define IP	"127.0.0.1"
+# include "utils/utils.h"
 
 
 int	connect_client_to_tcp(int argc, char **argv) {

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 10:46:40 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:20:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,19 +15,42 @@
 # include <memory>
 # include <string>
 # include <unordered_map>
+# include <tuple>
+# include <vector>
 
 # include "config/Enums.hpp"
-#include "server/TCP_EnumsType.hpp"
+# include "server/TCPEnumsType.hpp"
+
 
 class GasterManager;
 class TCPSession;
 class TCPEvent;
 
 
+struct ChatMessages {
+	std::vector<std::string>	player_list;
+	std::string					message;
+};
+
+
 class CommandHandler {
 	private :
 		GasterManager&				_manager;
 		TCPEvent&					_evt_handler;
+
+		std::vector<ChatMessages>	_chat_messages;
+
+		// PARSING
+		std::string								clean_line(const std::string& raw_line);
+		std::tuple<std::string, std::string>	extract_command_and_args(std::string& raw_cmd);
+		std::string								pop_last_word(std::string& text);
+		int										parse_quantity(const std::string& text, int max_value);
+
+		bool	parseHandshakeCommand(const std::string& cmd_str, HandshakeCommand& cmd);
+		bool	parseGameCommand(const std::string& cmd_str, GameCommand& cmd);
+		bool	parseCombatCommand(const std::string& cmd_str, CombatCommand& cmd);
+		bool	parseShopCommand(const std::string& cmd_str, ShopCommand& cmd);
+		bool	parseUsernameLoggingCommand(const std::string& cmd_str, UsernameLoggingCommand& cmd);
 
 		// GET COMMAND TYPE
 		void	handleHandshake(TCPSession& session, const std::string& raw_line);
@@ -58,12 +81,14 @@ class CommandHandler {
 		void	commandGroupLeave(TCPSession& session, std::string& argument);
 		void	commandTalk(TCPSession& session, std::string& argument);
 		void	commandAttack(TCPSession& session, std::string& argument);
-		void	commandStatus(TCPSession& session, std::string& argument);
+		void	commandStatus(TCPSession& session, std::string& argument, bool details = false);
 		void	commandQuest(TCPSession& session, std::string& argument);
+		void	commandUseItem(TCPSession& session, std::string& argument);
 		void	commandQuestInfo(TCPSession& session, std::string& argument);
 		void	commandEquip(TCPSession& session, std::string& argument);
 		void	commandItemStat(TCPSession& session, std::string& argument);
 		void	commandHelpGame(TCPSession& session, std::string& argument);
+
 		void	commandGUIShowMoney(TCPSession& session, std::string& argument);
 		// combats
 		void	commandCombatAttack(TCPSession& session, std::string& argument);
@@ -103,4 +128,5 @@ class CommandHandler {
 		void	processAdminCommand(const std::string& cmd, std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
 		void	clearDisconnectedPlayer(TCPSession& session);
 		void	updateCombats(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
+		void	sendMessages(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions);
 };

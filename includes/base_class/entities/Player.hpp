@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/17 16:05:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/18 12:22:24 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 11:15:31 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,8 @@
 # include "Entity.hpp"
 # include "base_class/items/Item.hpp"
 # include "config/Enums.hpp"
+# include "config/Groups.hpp"
+
 
 // PlayerID for the session
 using PlayerID = uint64_t;
@@ -36,11 +38,13 @@ class Player : public Entity {
 		// Information
 		std::unordered_map<std::string, int>	_dialogue_state;
 		std::string								_current_shop_id;
+		Groups									_group;
 
 		// Stats
 		int	_defense = 5;
 		int	_luck = 10;
 		int	_money = 20;
+		int _magic = 0;
 
 		inline static	PlayerID _id = 1;
 
@@ -56,9 +60,10 @@ class Player : public Entity {
 		QuestState					getQuestStatut(const std::string& quest_id) const;
 		int							getDefense() const;
 		int							getLuck() const;
-		const std::string			getItemStats(ItemID id);
 		int							getMoney() const;
 		const std::string			getCurrentShop() const;
+		int							getMagicValue() const;
+		Groups						getGroup() const;
 
 		// --- SETTER ---
 		void	addQuest(const std::string& quest_id);
@@ -67,6 +72,7 @@ class Player : public Entity {
 		void	setDefense(int new_value);
 		void	setLuck(int new_value);
 		void	setMoney(int new_value);
+		void	setMagic(int new_value);
 		void	setCurrentShop(const std::string& entity_id);
 
 		// --- INVENTORY SYSTEM ---
@@ -83,6 +89,11 @@ class Player : public Entity {
 		// --- DIALOGUE SYSTEM ---
 		void	setDialogueIndex(const std::string& entity_id, int new_index);
 		int		getDialogueIndex(const std::string& entity_id) const;
+
+		// --- GROUP SYSTEM ---
+		bool	isInGroup() const;
+		void	addToGroup(Groups& group);
+		void	removeFromGroup(Groups& group);
 
 		bool 			checkItemInInventory(ItemID id) const;
 		std::string		getItemInInventory(bool add_details) const;

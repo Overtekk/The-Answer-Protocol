@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/07 11:43:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 09:52:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,6 +51,11 @@
 # define ERR_DISCONNECTED_MSG		"disconnected because of a network error."
 # define SERVER_HELLO				"hello proto=1"
 # define SERVER_ASK_USERNAME		"Use \"connect [USERNAME]\" to launch the game"
+# define COMBAT_MINIGAME_START		"- combat minigame started -"
+# define COMBAT_MINIGAME_END		"- combat minigame ended -"
+# define SPACE_CMD					"SPACE"
+
+# define MAUSE_GAME_START			"Mauses are coming! Press [SPACE] to avoid them!"
 
 inline std::string	userAlreadyExist(const std::string& player_name) {
 	return (
@@ -117,6 +122,9 @@ inline std::string	SuccessPlayerLeavedShop(const std::string& player_name) { ret
 // ==============
 // ==== LOGS ====
 // ==============
+# define ITEM_NO			"ITEM NO"
+# define ITEM_NO_INVENTORY	"ITEM NO INVENTORY"
+
 // === (commands / connections) ===
 inline std::string	logCommandEntered(const std::string& command) { return "entered command: \"" + command + "\"."; }
 inline std::string	logCommandRejected(const std::string& command) { return "rejected command: \"" + command + "\"."; }
@@ -129,9 +137,10 @@ inline std::string	logErasePlayer(const std::string& player_name) { return "play
 inline std::string	logReconnectPlayer(const std::string& player_name) { return "player \"" + player_name + "\" reconnected."; }
 
 // === SERVER (start / stop / console) ===
-inline std::string	logServerOpened(const std::string& ip, int port) { return "Server opened on \"" + ip + "/" + std::to_string(port) + "\"."; }
 # define LOG_SERVER_STOPPED			"Server stopped."
 # define LOG_SERVER_START_FAILED	"Server failed to start: "
+
+inline std::string	logServerOpened(const std::string& ip, int port) { return "Server opened on \"" + ip + "/" + std::to_string(port) + "\"."; }
 inline std::string	errSocketCreate(const std::string& reason) { return "can't create the listen socket: " + reason; }
 inline std::string	errSocketBind(const std::string& reason) { return "can't bind the listen socket: " + reason; }
 inline std::string	errSocketListen(const std::string& reason) { return "can't listen on the socket: " + reason; }
@@ -141,6 +150,7 @@ inline std::string	logUnknownConsoleCommand(const std::string& command) { return
 
 // === PLAYER (connection) ===
 # define LOG_JOINED_GAME			"joined the game."
+
 inline std::string	logUsernameAlreadyExist(const std::string& username) { return "username \"" + username + "\" already exists (waiting for keep / delete / change)."; }
 inline std::string	logKeepFailed(const std::string& username) { return "can't restore the saved player \"" + username + "\"."; }
 
@@ -151,6 +161,10 @@ inline std::string	logPlayerEquipped(const std::string& player_name, const std::
 inline std::string	logPlayerTalked(const std::string& player_name, const std::string& npc_name) { return "player \"" + player_name + "\" talked to \"" + npc_name + "\"."; }
 inline std::string	SuccessPlayerBought(const std::string& player_name, const std::string& item_id, const std::string& shop_id) { return "player \"" + player_name + "\" bought \"" + item_id + "\" from \"" + shop_id + "\"."; }
 inline std::string	logPlayerNoMoney(const std::string& player_name, const std::string& item_id) { return "player \"" + player_name + "\" doesn't have enough money to buy \"" + item_id + "\"."; }
+inline std::string	logPlayerUseConsumable(const std::string& item_id, int hp_gained) {return "You used " + item_id + ". You gained +" + std::to_string(hp_gained) + " HP."; }
+inline std::string	logPlayerUseWeapon(const std::string& item_id) {return "You try to eat " + item_id + " but it broke your teeth."; }
+inline std::string	logPlayerUseKey(const std::string& item_id) {return "Magically, + " + item_id + " has returned to your pocket."; }
+
 
 // === COMBAT ===
 inline std::string	logCombatPlayerHit(const std::string& player_name, const std::string& entity_name, int damage, int hp, int max_hp) { return "[combat] player \"" + player_name + "\" hit \"" + entity_name + "\" for " + std::to_string(damage) + " damage (" + std::to_string(hp) + "/" + std::to_string(max_hp) + " HP left)."; }
@@ -166,11 +180,11 @@ inline std::string	logCombatEnded(const std::string& player_name, const std::str
 
 // === OK REPLIES (sent to the clients) ===
 # define okHelpHandshakeCommand	"Available commands: \"CONNECT {username}\" | \"HELP {command}\" | \"QUIT\""
-# define okHelpGameCommand		"Available commands: \"LOOK\" | \"MOVE {direction}\" | \"WHO\" | \"TAKE {id}\" | \"DROP {id}\" | \"INVENTORY\" | "\
-								"\"TALK {id}\" | \"ATTACK {id}\" | \"STATUS\" | \"QUEST {id}\" | \"QUESTS\" | \"EQUIP {id}\" | \"ITEM_INFO {id}\" | "\
-								"\"CHAT {scope} {message}\" | \"GROUP_CREATE {name}\" | \"GROUP_INVITE {username}\" | \"GROUP_JOIN\" | \"GROUP_LEAVE\" | \"HELP {command}\" | \"QUIT\""
+# define okHelpGameCommand		"Available commands: \"LOOK\" | \"MOVE {direction}\" | \"WHO\" | \"TAKE {id}\" | \"DROP {id}\" | \"INVENTORY\" | \"USE ITEM {item}\" "\
+								"\"TALK {id}\" | \"ATTACK {id}\" | \"STATUS\" | \"QUEST {id}\" | \"QUESTS\" | \"EQUIP {id}\" | \"ITEM INFO {id}\" | "\
+								"\"CHAT {scope} {message}\" | \"GROUP CREATE {name}\" | \"GROUP INVITE {username}\" | \"GROUP JOIN\" | \"GROUP LEAVE\" | \"HELP {command}\" | \"QUIT\""
 # define okHelpCombatCommand	"Available commands: \"ATTACK\" | \"ACT {action}\" | \"ITEM {id}\" | \"SPARE\" | \"FLEE\" | \"STATUS\" | \"HELP {command}\""
-# define okHelpShopCommmand		"Available commands: \"ITEMS\" | \"BUY {item}\" | \"ITEM_INFO {id}\" | \"INVENTORY\" | \"QUIT\" | \"HELP {command}\""
+# define okHelpShopCommmand		"Available commands: \"ITEMS\" | \"BUY {item}\" | \"ITEM INFO {id}\" | \"INVENTORY\" | \"QUIT\" | \"HELP {command}\""
 # define okHelpLoggingCommand	"Available commands: \"KEEP\" | \"DELETE\" | \"change {username}\" | \"HELP {command}\" | \"QUIT\""
 
 # define helpConnectCommand		"CONNECT: Connect you to the game with the provided username."
@@ -189,13 +203,14 @@ inline std::string	logCombatEnded(const std::string& player_name, const std::str
 # define helpQuestCommand		"QUEST: show information about the requested quest."
 # define helpQuestsCommand		"QUESTS: show your current quests."
 # define helpEquipCommand		"EQUIP: equip the requested item if it's a weapon."
-# define helpInfoItemCommand	"INFO_ITEM: give information about the requested item."
+# define helpInfoItemCommand	"ITEM INFO: give information about the requested item."
+# define helpUseItemCommand		"USE ITEM: use an item"
 
 # define helpChatCommand		"CHAT {scope}: send a message to the other players. Valid scope GLOBAL | ROOM | GROUP"
-# define helpGroupCreateCommand	"GROUP_CREATE: create a group with the provided name."
-# define helpGroupInviteCommand	"GROUP_INVITE: invite the requested player to your group."
-# define helpGroupJoinCommand	"GROUP_JOIN: join the group based of your last invitation."
-# define helpGroupLeaveCommand	"GROUP_LEAVE: leave your current group."
+# define helpGroupCreateCommand	"GROUP CREATE: create a group with the provided name."
+# define helpGroupInviteCommand	"GROUP INVITE: invite the requested player to your group."
+# define helpGroupJoinCommand	"GROUP JOIN: join the group based of your last invitation."
+# define helpGroupLeaveCommand	"GROUP LEAVE: leave your current group."
 
 # define helpCombatAttackCommand	"ATTACK: attack the current enemy with your weapon."
 # define helpCombatActCommand		"ACT: show the list of action OR act with the requested action."

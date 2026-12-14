@@ -3,14 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   AutoTextBox.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 15:45:52 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/11/27 15:36:06 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/10 10:09:35 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
+
+# include <string>
 
 # include "gui/HUD/TextBoxs/TextBoxInterface.hpp"
 
