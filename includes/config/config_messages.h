@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 09:52:00 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 15:46:29 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -165,6 +165,7 @@ inline std::string	logPlayerUseConsumable(const std::string& item_id, int hp_gai
 inline std::string	logPlayerUseWeapon(const std::string& item_id) {return "You try to eat " + item_id + " but it broke your teeth."; }
 inline std::string	logPlayerUseKey(const std::string& item_id) {return "Magically, + " + item_id + " has returned to your pocket."; }
 
+inline std::string	successGroupCreated(const std::string& group_name) { return "Group " + group_name + " successfully created!"; }
 
 // === COMBAT ===
 inline std::string	logCombatPlayerHit(const std::string& player_name, const std::string& entity_name, int damage, int hp, int max_hp) { return "[combat] player \"" + player_name + "\" hit \"" + entity_name + "\" for " + std::to_string(damage) + " damage (" + std::to_string(hp) + "/" + std::to_string(max_hp) + " HP left)."; }

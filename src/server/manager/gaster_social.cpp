@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 10:01:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 13:26:13 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 15:39:03 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,4 +74,34 @@ std::tuple<std::string, std::vector<std::string>>	GasterManager::sendChatMessage
 	player_list = _get_scope_players(scope, player, _world_state);
 
 	return std::make_tuple(format_msg, player_list);
+}
+
+// -- Group --
+const std::string	GasterManager::createGroup(const std::string &player_name, const std::string &group_name) {
+	Player* player = getPlayer(player_name);
+	if (!player)
+		return "";
+
+	Groups new_group;
+
+	if (group_name.empty())
+		new_group.name = player_name + "'s group";
+	else
+		new_group.name = group_name;
+
+	new_group.leader = player;
+	new_group.members.push_back(player);
+
+	return "Group " + new_group.name + " successfully created!";
+}
+
+const std::string	GasterManager::joinGroup(const std::string &player_name) {
+	Player* player = getPlayer(player_name);
+	if (!player)
+		return "";
+
+	if (!player->getGroup().name.empty())
+		return "ALREADY IN GROUP";
+
+	return
 }

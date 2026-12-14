@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:59:30 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 15:31:46 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -182,6 +182,12 @@ class GasterManager {
 
 		// --- CHAT ---
 		std::tuple<std::string, std::vector<std::string>>	sendChatMessage(const std::string& player_name, const std::string& message, CHAT_SCOPE scope);
+
+		// --- GROUPS ---
+		const std::string	createGroup(const std::string& player_name, const std::string& group_name);
+		const std::string	inviteToGroup(const std::string& player_name, const std::string& player_invited);
+		const std::string	joinGroup(const std::string& player_name);
+		const std::string	leaveGroup(const std::string& player_name);
 
 		// --- CHECKER ---
 		bool	checkIfUserExist(const std::string& username) const;
