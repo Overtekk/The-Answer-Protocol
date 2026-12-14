@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   TCP_EnumsType.hpp                                  :+:      :+:    :+:   */
+/*   TCPEnumsType.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 09:19:49 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 09:56:24 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ enum class GameCommand {
 	GROUP_INVITE, //todo
 	GROUP_JOIN, //todo
 	GROUP_LEAVE, //todo
-	USE_ITEM,	// todo
+	USE_ITEM,
 	TAKE,
 	DROP,
 	INVENTORY,
