@@ -82,9 +82,10 @@ int	Player::getMagicValue() const { return _magic; }
 const std::string	Player::getCurrentShop() const { return _current_shop_id; }
 
 
-Groups	Player::getGroup() const {
-	return _group;
-}
+Groups&			Player::getGroup() { return _group; }
+
+
+const Groups&	Player::getGroup() const { return _group; }
 
 
 // ============================================================================
@@ -272,7 +273,10 @@ int 	Player::getDialogueIndex(const std::string& entity_id) const {
 bool	Player::isInGroup() const { return !_group.name.empty(); }
 
 
-void	Player::addToGroup(Groups& group) { group.members.push_back(this); }
+void	Player::addToGroup(Groups& group) {
+	group.members.push_back(this);
+	_group = group;
+}
 
 
 void	Player::removeFromGroup(Groups& group) {
@@ -281,6 +285,7 @@ void	Player::removeFromGroup(Groups& group) {
 		// if group empty, remove
 		if (group.members.empty()) {
 			_group = Groups{};
+			print_log(this->_name, group.name + " is empty. Remove it.");
 			return;
 		}
 
@@ -294,4 +299,27 @@ void	Player::removeFromGroup(Groups& group) {
 	group.members.erase(it, group.members.end());
 
 	_group = Groups{};
+}
+
+
+void	Player::inviteToGroup(Groups &group) {
+	group.invitation.push_back(this);
+	_pending_invite = group;
+	_has_pending_invite = true;
+}
+
+
+bool	Player::hasGroupInvitation() const { return _has_pending_invite; }
+
+
+Groups&	Player::getInvitedGroup() { return _pending_invite; }
+
+
+void	Player::clearGroupInvitation() {
+	_has_pending_invite = false;
+
+	auto it = std::remove(_pending_invite.invitation.begin(), _pending_invite.members.end(), this);
+	_pending_invite.invitation.erase(it, _pending_invite.members.end());
+
+	_pending_invite = Groups{};
 }

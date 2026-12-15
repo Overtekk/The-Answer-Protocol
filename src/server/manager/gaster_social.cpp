@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 10:01:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 15:39:03 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 11:28:56 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,9 +15,11 @@
 # include <vector>
 
 # include "base_class/entities/Player.hpp"
+# include "config/Groups.hpp"
 # include "config/WorldState.hpp"
 # include "server/TCPEnumsType.hpp"
 # include "server/manager/GasterManager.hpp"
+# include "config/config_messages.h"
 
 
 // ==========
@@ -45,7 +47,7 @@ static std::vector<std::string>	_get_scope_players(CHAT_SCOPE scope, const Playe
 			}
 
 			else if (player.second->isInGroup()) {
-				if (ref_player->getGroup().name == player.second->getGroup().name)
+				if (ref_player->getGroup().leader == player.second->getGroup().leader)
 					player_list.push_back(player.second->getName());
 			}
 		}
@@ -77,31 +79,130 @@ std::tuple<std::string, std::vector<std::string>>	GasterManager::sendChatMessage
 }
 
 // -- Group --
-const std::string	GasterManager::createGroup(const std::string &player_name, const std::string &group_name) {
-	Player* player = getPlayer(player_name);
-	if (!player)
-		return "";
+GroupResultRetun	GasterManager::createGroup(const std::string &player_name, const std::string &group_name) {
+	GroupResultRetun result;
 
+	Player* player = getPlayer(player_name);
+	if (!player) {
+		result.result = GroupReturn::PLAYER_NO_EXIST;
+		return result;
+	}
+
+	// player in a group. Can't create a new one
+	if (player->isInGroup()) {
+		result.result = GroupReturn::IN_GROUP;
+		return result;
+	}
+
+	// Create the group
 	Groups new_group;
 
+	// group name is player name + "'s group" if not provided
 	if (group_name.empty())
 		new_group.name = player_name + "'s group";
 	else
 		new_group.name = group_name;
 
 	new_group.leader = player;
-	new_group.members.push_back(player);
+	player->addToGroup(new_group);
 
-	return "Group " + new_group.name + " successfully created!";
+	result.result = GroupReturn::SUCCESS;
+	result.success_msg = successGroupCreated(new_group.name);
+
+	return result;
 }
 
-const std::string	GasterManager::joinGroup(const std::string &player_name) {
+
+GroupResultRetun	GasterManager::inviteToGroup(const std::string &player_name, const std::string &player_invited) {
+	GroupResultRetun result;
+
 	Player* player = getPlayer(player_name);
-	if (!player)
-		return "";
+	if (!player) {
+		result.result = GroupReturn::PLAYER_NO_EXIST;
+		return result;
+	}
 
-	if (!player->getGroup().name.empty())
-		return "ALREADY IN GROUP";
+	// player not in a group. Can't invite someone in
+	if (!player->isInGroup()) {
+		result.result = GroupReturn::NOT_IN_GROUP;
+		return result;
+	}
 
-	return
+	// player invited do not exist
+	Player* player_invited_ptr = getPlayer(player_invited);
+	if (!player_invited_ptr) {
+		result.result = GroupReturn::PLAYER_NO_EXIST;
+		return result;
+	}
+
+	// player invited already in a group
+	if (player_invited_ptr->isInGroup()) {
+		result.result = GroupReturn::PLAYER_INVITED_IN_A_GROUP;
+		return result;
+	}
+
+	player_invited_ptr->inviteToGroup(player->getGroup());
+
+	result.result = GroupReturn::SUCCESS;
+	result.success_msg = successGroupInvited(player_invited);
+
+	return result;
+}
+
+
+GroupResultRetun	GasterManager::joinGroup(const std::string &player_name) {
+	GroupResultRetun result;
+
+	Player* player = getPlayer(player_name);
+	if (!player) {
+		result.result = GroupReturn::PLAYER_NO_EXIST;
+		return result;
+	}
+
+	// player in a group. Can´t join another
+	if (player->isInGroup()) {
+		result.result = GroupReturn::IN_GROUP;
+		return result;
+	}
+
+	if (!player->hasGroupInvitation()) {
+		result.result = GroupReturn::NO_INVITATION;
+		return result;
+	}
+
+	Groups invited_group = player->getInvitedGroup();
+
+	player->addToGroup(invited_group);
+
+	result.result = GroupReturn::SUCCESS;
+	result.success_msg = successGroupJoined(invited_group.name);
+
+	player->clearGroupInvitation();
+
+	return result;
+}
+
+
+GroupResultRetun	GasterManager::leaveGroup(const std::string &player_name) {
+	GroupResultRetun result;
+
+	Player* player = getPlayer(player_name);
+	if (!player) {
+		result.result = GroupReturn::PLAYER_NO_EXIST;
+		return result;
+	}
+
+	// player not in a group. Can't leave
+	if (!player->isInGroup()) {
+		result.result = GroupReturn::NOT_IN_GROUP;
+		return result;
+	}
+
+	Groups player_group = player->getGroup();
+	player->removeFromGroup(player_group);
+
+	result.result = GroupReturn::SUCCESS;
+	result.success_msg = SUCCESS_LEAVE_GROUP;
+
+	return result;
 }

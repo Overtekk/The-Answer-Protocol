@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 13:14:59 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 11:32:07 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -282,34 +282,98 @@ void	CommandHandler::commandChat(TCPSession &session, std::string &argument, CHA
 }
 
 
-// TODO
 void	CommandHandler::commandGroupCreate(TCPSession &session, std::string &argument) {
-	std::ignore = argument;
-	session.add_msg_to_buffer("Not implemented yet.");
+	GroupResultRetun result = _manager.createGroup(session.getUsername(), argument);
+
+	if (result.result == GroupReturn::PLAYER_NO_EXIST) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::PLAYER_NOT_FOUND));
+		return;
+	}
+
+	if (result.result == GroupReturn::IN_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::IN_A_GROUP));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
 	return;
 }
 
 
-// TODO
 void	CommandHandler::commandGroupInvite(TCPSession &session, std::string &argument) {
-	std::ignore = argument;
-	session.add_msg_to_buffer("Not implemented yet.");
+	if (argument.empty()) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_USERNAME));
+		return;
+	}
+
+	GroupResultRetun result = _manager.inviteToGroup(session.getUsername(), argument);
+
+	if (result.result == GroupReturn::PLAYER_NO_EXIST) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::PLAYER_NOT_FOUND));
+		return;
+	}
+
+	if (result.result == GroupReturn::NOT_IN_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NOT_IN_GROUP));
+		return;
+	}
+
+	if (result.result == GroupReturn::PLAYER_INVITED_IN_A_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::ALREADY_IN_GROUP));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
+	ChatMessages chat_message;
+	chat_message.message = messageGroupInvite(session.getUsername());
+	chat_message.player_list.push_back(argument);
+
+	_chat_messages.push_back(chat_message);
+
 	return;
 }
 
 
-// TODO
 void	CommandHandler::commandGroupJoin(TCPSession &session, std::string &argument) {
 	std::ignore = argument;
-	session.add_msg_to_buffer("Not implemented yet.");
+
+	GroupResultRetun result = _manager.joinGroup(session.getUsername());
+
+	if (result.result == GroupReturn::IN_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::IN_A_GROUP));
+		return;
+	}
+
+	if (result.result == GroupReturn::NO_INVITATION) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NO_GROUP_INVITATION));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
 	return;
 }
 
 
-// TODO
 void	CommandHandler::commandGroupLeave(TCPSession &session, std::string &argument) {
 	std::ignore = argument;
-	session.add_msg_to_buffer("Not implemented yet.");
+
+	GroupResultRetun result = _manager.leaveGroup(session.getUsername());
+
+	if (result.result == GroupReturn::PLAYER_NO_EXIST) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::PLAYER_NOT_FOUND));
+		return;
+	}
+
+	if (result.result == GroupReturn::NOT_IN_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NOT_IN_GROUP));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
 	return;
 }
 

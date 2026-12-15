@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:29:29 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 09:38:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,10 +37,10 @@ enum class GameCommand {
 	CHAT_ROOM,
 	CHAT_GROUP,
 	WHO,
-	GROUP_CREATE, //todo
-	GROUP_INVITE, //todo
-	GROUP_JOIN, //todo
-	GROUP_LEAVE, //todo
+	GROUP_CREATE,
+	GROUP_INVITE,
+	GROUP_JOIN,
+	GROUP_LEAVE,
 	USE_ITEM,
 	TAKE,
 	DROP,

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 15:31:46 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 11:05:59 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,6 +67,15 @@ struct CombatProgress {
 	bool									waiting_input = false;
 	std::chrono::milliseconds				input_time_limit{0};
 	std::chrono::steady_clock::time_point	deadline;
+};
+
+
+enum class GroupReturn { IN_GROUP, NOT_IN_GROUP, PLAYER_NO_EXIST, PLAYER_INVITED_IN_A_GROUP, NO_INVITATION, SUCCESS};
+
+// Group
+struct GroupResultRetun {
+	GroupReturn	result;
+	std::string	success_msg;
 };
 
 
@@ -184,10 +193,10 @@ class GasterManager {
 		std::tuple<std::string, std::vector<std::string>>	sendChatMessage(const std::string& player_name, const std::string& message, CHAT_SCOPE scope);
 
 		// --- GROUPS ---
-		const std::string	createGroup(const std::string& player_name, const std::string& group_name);
-		const std::string	inviteToGroup(const std::string& player_name, const std::string& player_invited);
-		const std::string	joinGroup(const std::string& player_name);
-		const std::string	leaveGroup(const std::string& player_name);
+		GroupResultRetun	createGroup(const std::string& player_name, const std::string& group_name);
+		GroupResultRetun	inviteToGroup(const std::string& player_name, const std::string& player_invited);
+		GroupResultRetun	joinGroup(const std::string& player_name);
+		GroupResultRetun	leaveGroup(const std::string& player_name);
 
 		// --- CHECKER ---
 		bool	checkIfUserExist(const std::string& username) const;

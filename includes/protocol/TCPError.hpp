@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 14:52:14 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:38:36 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 11:22:23 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@ enum class TCPErrorCode {
 	NAME_IN_USE,				// USERNAME ALREADY USED
 	NO_EXIT,					// NO EXIT IN THIS DIRECTION
 	NOT_IN_GROUP,				// CLIENT NOT IN A GROUP
+	IN_A_GROUP,					// PLAYER IS IN A GROUP
 	ALREADY_IN_GROUP,			// CLIENT ALREADY IN A GROUP
 	ITEM_NOT_FOUND,				// ITEM NOT FOUND
 	ITEM_NOT_IN_INVENTORY,		// ITEM NOT IN INVENTORY
@@ -47,6 +48,7 @@ enum class TCPErrorCode {
 	ENTITY_SPARED,				// ENTITY HAVE BEEN SPARED
 	EMPTY_CHAT_MESSAGE,			// MESSAGE OF PLAYER IS EMPTY
 	INVALID_CHAT_SCOPE,			// SCOPE OF CHAT COMMAND IS INVALID
+	NO_GROUP_INVITATION,
 };
 
 

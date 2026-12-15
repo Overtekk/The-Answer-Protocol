@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 15:46:29 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 11:31:41 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@
 // ==============
 # define NAME_EVENT	"EVT "
 
+
 // ==============
 // == ACTIONS ===
 // ==============
@@ -33,6 +34,7 @@
 # define ACT_FAILED_SPARE		"The spared act have failed. Entity can't be spared."
 
 # define ADMIN_KILL_CMD			"You have been killed by a god of an other world."
+
 
 // ==============
 // === SERVER ===
@@ -62,6 +64,9 @@ inline std::string	userAlreadyExist(const std::string& player_name) {
 		"\"" + player_name + "\" already exist. You can delete it with the \"delete\" command or keep the current progression with the \"keep\". "
 		"You can change the username with the command \"change [NEW_USERNAME]\".");
 }
+
+inline std::string	messageGroupInvite(const std::string& player_name) { return "You have been invited to the group of " + player_name; }
+
 
 // ==============
 // === EVENTS ===
@@ -98,6 +103,7 @@ inline std::string	GiveItemEvent(const std::string& item_id, int quantity) { ret
 # define LOG_INVALID_DATA	"Server aborting: invalid world data configuration."
 # define INVALID_DATA		"\n❌ Server aborting: invalid world data configuration.\n"
 
+
 // ===============
 // === SUCCESS ===
 // ===============
@@ -118,7 +124,6 @@ inline std::string	SuccessPlayerEnteredShop(const std::string& player_name, cons
 inline std::string	SuccessPlayerLeavedShop(const std::string& player_name) { return "player \"" + player_name + "\" left the shop."; }
 
 
-
 // ==============
 // ==== LOGS ====
 // ==============
@@ -131,10 +136,12 @@ inline std::string	logCommandRejected(const std::string& command) { return "reje
 inline std::string	logClientConnected(int socket_fd) { return "connected to server (socket " + std::to_string(socket_fd) + ")."; }
 inline std::string	logServerCommand(const std::string& command) { return "console command: \"" + command + "\"."; }
 
+
 // === MANAGER ===
 inline std::string	logDisconnectPlayer(const std::string& player_name) { return "player \"" + player_name + "\" has been disconnected and saved."; }
 inline std::string	logErasePlayer(const std::string& player_name) { return "player \"" + player_name + "\" has been erased from the server."; }
 inline std::string	logReconnectPlayer(const std::string& player_name) { return "player \"" + player_name + "\" reconnected."; }
+
 
 // === SERVER (start / stop / console) ===
 # define LOG_SERVER_STOPPED			"Server stopped."
@@ -148,11 +155,13 @@ inline std::string	errSocketAccept(const std::string& reason) { return "can't ac
 inline std::string	errPoll(const std::string& reason) { return "poll error: " + reason; }
 inline std::string	logUnknownConsoleCommand(const std::string& command) { return "unknown console command: \"" + command + "\"."; }
 
-// === PLAYER (connection) ===
+// ===
+//  PLAYER (connection) ===
 # define LOG_JOINED_GAME			"joined the game."
 
 inline std::string	logUsernameAlreadyExist(const std::string& username) { return "username \"" + username + "\" already exists (waiting for keep / delete / change)."; }
 inline std::string	logKeepFailed(const std::string& username) { return "can't restore the saved player \"" + username + "\"."; }
+
 
 // === PLAYER (items / dialogue) ===
 inline std::string	logPlayerTook(const std::string& player_name, const std::string& item_name) { return "player \"" + player_name + "\" took item \"" + item_name + "\"."; }
@@ -165,7 +174,12 @@ inline std::string	logPlayerUseConsumable(const std::string& item_id, int hp_gai
 inline std::string	logPlayerUseWeapon(const std::string& item_id) {return "You try to eat " + item_id + " but it broke your teeth."; }
 inline std::string	logPlayerUseKey(const std::string& item_id) {return "Magically, + " + item_id + " has returned to your pocket."; }
 
+# define SUCCESS_LEAVE_GROUP	"Successfully leave your group!"
+
 inline std::string	successGroupCreated(const std::string& group_name) { return "Group " + group_name + " successfully created!"; }
+inline std::string	successGroupInvited(const std::string& player_invited) { return player_invited + " was invited to your group."; }
+inline std::string	successGroupJoined(const std::string& group_name) { return "Successfully joined " + group_name + "."; }
+
 
 // === COMBAT ===
 inline std::string	logCombatPlayerHit(const std::string& player_name, const std::string& entity_name, int damage, int hp, int max_hp) { return "[combat] player \"" + player_name + "\" hit \"" + entity_name + "\" for " + std::to_string(damage) + " damage (" + std::to_string(hp) + "/" + std::to_string(max_hp) + " HP left)."; }
@@ -178,6 +192,7 @@ inline std::string	logCombatSpare(const std::string& player_name, const std::str
 inline std::string	logCombatWon(const std::string& player_name, const std::string& entity_name, const std::string& rewards) { return "[combat] player \"" + player_name + "\" won against \"" + entity_name + "\"" + (rewards.empty() ? "." : " (" + rewards + ")."); }
 inline std::string	logCombatLost(const std::string& player_name, const std::string& entity_name) { return "[combat] player \"" + player_name + "\" lost against \"" + entity_name + "\"."; }
 inline std::string	logCombatEnded(const std::string& player_name, const std::string& entity_name) { return "[combat] combat between player \"" + player_name + "\" and \"" + entity_name + "\" ended."; }
+
 
 // === OK REPLIES (sent to the clients) ===
 # define okHelpHandshakeCommand	"Available commands: \"CONNECT {username}\" | \"HELP {command}\" | \"QUIT\""
@@ -232,6 +247,7 @@ inline std::string	okDropped(const std::string& item) { return "dropped=" + item
 inline std::string	okRoom(const std::string& room) { return "room=" + room; }
 inline std::string	okEquipped(const std::string& item) { return item + " is now equipped!"; }
 inline std::string	okTalk(const std::string& entity_name, const std::string& text) { return entity_name + ": \"" + text + "\""; }
+
 
 // === COMBAT MESSAGES (sent to the clients) ===
 # define defaultActMessage	"But nothing happened..."
@@ -291,6 +307,7 @@ inline std::string	errCantGivePlayer(const std::string& player_name) { return "c
 inline std::string	errCantGiveItem(const std::string& item_id) { return "can't give '" + item_id + "': item doesn't exist."; }
 inline std::string	errCantGiveQuantity(const std::string& quantity, int max) { return "invalid quantity '" + quantity + "': expected a number from 1 to " + std::to_string(max) + "."; }
 
+
 // === ERRORS - TCP LOGS (same info as the TCP_responses.cpp errors) ===
 # define ERR_LOG_MISSING_USERNAME	"missing username."
 # define ERR_LOG_INVALID_USERNAME	"invalid username (3 to 20 characters)."
@@ -302,12 +319,14 @@ inline std::string	errCantGiveQuantity(const std::string& quantity, int max) { r
 # define ERR_LOG_NPC_NO_DIALOGUE	"requested NPC has no dialogue."
 # define ERR_LOG_MISSING_NPC		"missing NPC argument."
 
+
 // === ERRORS - CLIENT CONNECTION ===
 # define ERR_CONNECTION_FAILED		"Connection have failed. Try to reconnect using the \"connect\" command."
 
 inline std::string	errIncorrectPort() { return "Incorrect port. Use: " + std::to_string(SERVER_PORT); }
 inline std::string	errInvalidIp(const std::string& ip) { return "Invalid IP address: " + ip; }
 inline std::string	errConnectionFailed(const std::string& ip, int port) { return "Connection to server failed (" + ip + ":" + std::to_string(port) + ")."; }
+
 
 // === ERRORS - MANAGERS ===
 // -- GasterManager --
@@ -316,6 +335,7 @@ inline std::string	errQuestNotExist(const std::string& quest_id) { return "\"" +
 
 // --- ShopManager --
 inline std::string	errShopItemRemove(const std::string& entity_id, const std::string& item_id) { return "Can't delete \"" + item_id + "\" from \"" + entity_id + "\"."; }
+
 
 // === ERRORS - PARSER (server) ===
 # define STAGE_REASON_NOT_MAP			"not a map"
@@ -338,11 +358,13 @@ inline std::string	stageReasonNotPositive(int last_stage) { return std::to_strin
 inline std::string	stageReasonNotIncreasing(int last_stage, int previous) { return std::to_string(last_stage) + " must be greater than previous stage " + std::to_string(previous) + "."; }
 inline std::string	stageReasonMissingKey(int last_stage) { return "missing dialogue key: " + std::to_string(last_stage); }
 
+
 // === ERRORS - PARSER (gui) ===
 inline std::string	errMissingResource(const std::string& id, const std::string& kind) { return "'" + id + "' missing " + kind + "."; }
 inline std::string	errBadResourceExt(const std::string& id, const std::string& kind, const std::string& allowed) { return "'" + id + "' " + kind + " must be in " + allowed + "."; }
 inline std::string	errCantFindPlayerZone(const std::string& player_name) { return "can't find the zone of player '" + player_name + "'."; }
 inline std::string	errBadMovement(const std::string& player_name, const std::string& player_zone, const std::string& direction) { return "bad direction \"" + direction + "\" for player \"" + player_name + "\" in zone \"" + player_zone + "\"."; }
+
 
 // === ERRORS - OTHER ===
 inline std::string	errRandomGenerationBounds(int min, int max) { return std::to_string(min) + " superior to " + std::to_string(max); }

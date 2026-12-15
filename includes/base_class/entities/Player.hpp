@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/17 16:05:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:15:31 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 11:18:49 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,8 @@ class Player : public Entity {
 		std::unordered_map<std::string, int>	_dialogue_state;
 		std::string								_current_shop_id;
 		Groups									_group;
+		Groups									_pending_invite;
+		bool									_has_pending_invite = false;
 
 		// Stats
 		int	_defense = 5;
@@ -63,7 +65,8 @@ class Player : public Entity {
 		int							getMoney() const;
 		const std::string			getCurrentShop() const;
 		int							getMagicValue() const;
-		Groups						getGroup() const;
+		Groups&						getGroup();
+		const Groups&				getGroup() const;
 
 		// --- SETTER ---
 		void	addQuest(const std::string& quest_id);
@@ -82,6 +85,9 @@ class Player : public Entity {
 		const Item*		getItem(ItemID id) const;
 		Item* 			getItem(ItemID id);
 		std::optional<ItemID>	getItemIdByName(const std::string& name) const;
+		bool 			checkItemInInventory(ItemID id) const;
+		std::string		getItemInInventory(bool add_details) const;
+		std::string		getConsumableInInventory() const;
 
 		Item*			getEquippedWeapon() const;
 		void			setEquippedWeapon(Item* new_weapon);
@@ -94,8 +100,9 @@ class Player : public Entity {
 		bool	isInGroup() const;
 		void	addToGroup(Groups& group);
 		void	removeFromGroup(Groups& group);
+		void	inviteToGroup(Groups& group);
 
-		bool 			checkItemInInventory(ItemID id) const;
-		std::string		getItemInInventory(bool add_details) const;
-		std::string		getConsumableInInventory() const;
+		bool	hasGroupInvitation() const;
+		Groups&	getInvitedGroup();
+		void	clearGroupInvitation();
 };
