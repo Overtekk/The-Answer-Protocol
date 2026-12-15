@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 09:26:13 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/10 17:12:45 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:58:34 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,16 +80,16 @@ void TCPEvent::TCP_room_event(TCPSession& session, const std::string& zone_name,
 
 
 // * Handle Group Events. *
-// void TCPEvent::TCP_group_event(TCPSession& session, std::string& group_name) { // todo
-// 	// Player receives an invite
-// 	session.add_msg_to_buffer(GroupInviteEvent(session.getUsername(), group_name));
+void TCPEvent::TCP_group_event(TCPSession& session, std::string& group_name) { // todo
+	// Player receives an invite
+	session.add_msg_to_buffer(GroupInviteEvent(session.getUsername(), group_name));
 
-// 	// Player joins a group
-// 	session.add_msg_to_buffer(GroupJoinEvent(session.getUsername(), group_name));
+	// Player joins a group
+	session.add_msg_to_buffer(GroupJoinEvent(session.getUsername(), group_name));
 
-// 	// Player leaves a group
-// 	session.add_msg_to_buffer(GroupLeaveEvent(session.getUsername(), group_name));
-// }
+	// Player leaves a group
+	session.add_msg_to_buffer(GroupLeaveEvent(session.getUsername(), group_name));
+}
 
 // * Handles Stats Event. *
 std::string TCPEvent::TCP_stats_event(const std::string& player_name, const std::string& zone_name, bool spawn) {
