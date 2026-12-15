@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 13:20:17 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 11:44:31 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,6 +79,7 @@ class CommandHandler {
 		void	commandGroupInvite(TCPSession& session, std::string& argument);
 		void	commandGroupJoin(TCPSession& session, std::string& argument);
 		void	commandGroupLeave(TCPSession& session, std::string& argument);
+		void	commandGroupInfo(TCPSession& session, std::string& argument);
 		void	commandTalk(TCPSession& session, std::string& argument);
 		void	commandAttack(TCPSession& session, std::string& argument);
 		void	commandStatus(TCPSession& session, std::string& argument, bool details = false);

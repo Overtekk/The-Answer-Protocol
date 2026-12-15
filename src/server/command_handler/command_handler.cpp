@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 13:20:24 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:02:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -257,6 +257,7 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 		case GameCommand::GROUP_INVITE:	commandGroupInvite(session, argument);	break;
 		case GameCommand::GROUP_JOIN:	commandGroupJoin(session, argument);	break;
 		case GameCommand::GROUP_LEAVE:	commandGroupLeave(session, argument);	break;
+		case GameCommand::GROUP_INFO:	commandGroupInfo(session, argument);	break;
 		// for the GUI
 		case GameCommand::SHOWMYMONEYPLS: commandGUIShowMoney(session, argument);	break;
 		default:						commandUnknown(session, command);

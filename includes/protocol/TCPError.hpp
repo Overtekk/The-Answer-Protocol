@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 14:52:14 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 11:22:23 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:24:20 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,7 @@ enum class TCPErrorCode {
 	EMPTY_CHAT_MESSAGE,			// MESSAGE OF PLAYER IS EMPTY
 	INVALID_CHAT_SCOPE,			// SCOPE OF CHAT COMMAND IS INVALID
 	NO_GROUP_INVITATION,
+	ALREADY_INVITED,
 };
 
 

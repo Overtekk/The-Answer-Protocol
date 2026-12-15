@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 15:01:39 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 11:30:21 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:25:06 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,7 @@ namespace {
 			case TCPErrorCode::NO_GROUP_INVITATION:		return {400, "NO_GROUP_INVITATION",		"You have no invitation to join a group."};
 			case TCPErrorCode::NOT_IN_GROUP:			return {401, "NOT_IN_GROUP",			"Group operation requires group membership."};
 			case TCPErrorCode::ALREADY_IN_GROUP:		return {402, "ALREADY_IN_GROUP",		"Player already belongs to a group."};
+			case TCPErrorCode::ALREADY_INVITED:			return {402, "ALREADY_INVITED",			"Player have been invited into another group. Wait please."};
 			case TCPErrorCode::IN_A_GROUP:				return {402, "IN_A_GROUP",				"You already are in a group."};
 			case TCPErrorCode::ITEM_NOT_FOUND:			return {404, "ITEM_NOT_FOUND",			"Requested item not available in room."};
 			case TCPErrorCode::ITEM_NOT_IN_INVENTORY:	return {404, "ITEM_NOT_IN_INVENTORY",	"Requested item not in player inventory."};

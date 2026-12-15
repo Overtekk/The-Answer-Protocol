@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 09:38:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 11:33:49 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,7 @@ enum class GameCommand {
 	GROUP_INVITE,
 	GROUP_JOIN,
 	GROUP_LEAVE,
+	GROUP_INFO,
 	USE_ITEM,
 	TAKE,
 	DROP,

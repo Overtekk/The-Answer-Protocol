@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 09:27:15 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:00:04 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:27:38 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,4 +28,5 @@ struct WorldState {
 	std::unordered_map<ItemID, std::unique_ptr<Item>>			items;
 	std::unordered_map<std::string, std::unique_ptr<Player>>	players;
 	std::unordered_map<std::string, std::unique_ptr<Player>>	old_players;
+	std::unordered_map<std::string, std::unique_ptr<Groups>> 	_groups;
 };

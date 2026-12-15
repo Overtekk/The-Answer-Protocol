@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 10:58:57 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:42:24 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@
 # include "base_class/entities/Entity.hpp"
 # include "base_class/items/Item.hpp"
 # include "config/Enums.hpp"
+#include "config/Groups.hpp"
 # include "core/CombatManager.hpp"
 # include "core/QuestManager.hpp"
 # include "core/DialogueManager.hpp"
@@ -139,6 +140,9 @@ bool				GasterManager::disconnectPlayer(const std::string &player_name) {
 	// if in battle, stop it
 	if (_combat_lists.find(player_name) != _combat_lists.end())
 		finishCombat(player_name);
+
+	// if in group, remove from the group
+	removePlayerFromGroup(player);
 
 	// store the player (if he wants to reconnect later)
 	_world_state.old_players[player->getName()] = std::move(_world_state.players[player_name]);

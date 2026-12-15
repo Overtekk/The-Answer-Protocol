@@ -13,6 +13,11 @@
 # include <algorithm>
 # include <string>
 # include <utility>
+# include <chrono>
+# include <map>
+# include <optional>
+# include <unordered_map>
+# include <vector>
 
 # include "base_class/entities/Player.hpp"
 # include "base_class/items/Item.hpp"
@@ -82,10 +87,10 @@ int	Player::getMagicValue() const { return _magic; }
 const std::string	Player::getCurrentShop() const { return _current_shop_id; }
 
 
-Groups&			Player::getGroup() { return _group; }
+Groups*			Player::getGroup() { return _group; }
 
 
-const Groups&	Player::getGroup() const { return _group; }
+const Groups*	Player::getGroup() const { return _group; }
 
 
 // ============================================================================
@@ -270,56 +275,50 @@ int 	Player::getDialogueIndex(const std::string& entity_id) const {
 // ============================================================================
 // ====================       GROUP SYSTEM      ===============================
 // ============================================================================
-bool	Player::isInGroup() const { return !_group.name.empty(); }
+bool	Player::isInGroup() const { return _group != nullptr; }
 
 
-void	Player::addToGroup(Groups& group) {
-	group.members.push_back(this);
+void	Player::addToGroup(Groups* group) {
+	group->members.push_back(this);
 	_group = group;
 }
 
 
-void	Player::removeFromGroup(Groups& group) {
-	// if member is leader
-	if (group.leader == this) {
-		// if group empty, remove
-		if (group.members.empty()) {
-			_group = Groups{};
-			print_log(this->_name, group.name + " is empty. Remove it.");
-			return;
-		}
+void	Player::removeFromGroup(Groups* group) {
+	// remove this player from the members
+	auto it = std::remove(group->members.begin(), group->members.end(), this);
+	group->members.erase(it, group->members.end());
 
-		// leader become the first member in the list
-		else
-			group.leader = group.members.front();
-	}
+	// if the leader leaves and someone remains, the first remaining member becomes leader
+	if (group->leader == this && !group->members.empty())
+		group->leader = group->members.front();
 
-	// remove from group
-	auto it = std::remove(group.members.begin(), group.members.end(), this);
-	group.members.erase(it, group.members.end());
-
-	_group = Groups{};
+	_group = nullptr;
 }
 
 
-void	Player::inviteToGroup(Groups &group) {
-	group.invitation.push_back(this);
+void	Player::inviteToGroup(Groups* group) {
+	group->invitation.push_back(this);
 	_pending_invite = group;
 	_has_pending_invite = true;
+	_invite_expiry = std::chrono::steady_clock::now() + std::chrono::minutes(TIME_IN_MIN_BEFORE_GROUP_INVITE_EXPIRE);
 }
 
 
-bool	Player::hasGroupInvitation() const { return _has_pending_invite; }
+bool	Player::hasGroupInvitation() const { return _has_pending_invite && std::chrono::steady_clock::now() < _invite_expiry; }
 
 
-Groups&	Player::getInvitedGroup() { return _pending_invite; }
+Groups*	Player::getInvitedGroup() { return _pending_invite; }
 
 
 void	Player::clearGroupInvitation() {
+	if (!_pending_invite)
+		return;
+
 	_has_pending_invite = false;
 
-	auto it = std::remove(_pending_invite.invitation.begin(), _pending_invite.members.end(), this);
-	_pending_invite.invitation.erase(it, _pending_invite.members.end());
+	auto it = std::remove(_pending_invite->invitation.begin(), _pending_invite->invitation.end(), this);
+	_pending_invite->invitation.erase(it, _pending_invite->invitation.end());
 
-	_pending_invite = Groups{};
+	_pending_invite = nullptr;
 }

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 10:01:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 11:28:56 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:45:01 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ static std::vector<std::string>	_get_scope_players(CHAT_SCOPE scope, const Playe
 			}
 
 			else if (player.second->isInGroup()) {
-				if (ref_player->getGroup().leader == player.second->getGroup().leader)
+				if (ref_player->getGroup()->leader == player.second->getGroup()->leader)
 					player_list.push_back(player.second->getName());
 			}
 		}
@@ -79,8 +79,8 @@ std::tuple<std::string, std::vector<std::string>>	GasterManager::sendChatMessage
 }
 
 // -- Group --
-GroupResultRetun	GasterManager::createGroup(const std::string &player_name, const std::string &group_name) {
-	GroupResultRetun result;
+GroupResultReturn	GasterManager::createGroup(const std::string &player_name, const std::string &group_name) {
+	GroupResultReturn result;
 
 	Player* player = getPlayer(player_name);
 	if (!player) {
@@ -95,26 +95,29 @@ GroupResultRetun	GasterManager::createGroup(const std::string &player_name, cons
 	}
 
 	// Create the group
-	Groups new_group;
+	auto group = std::make_unique<Groups>();
+	Groups* group_ptr = group.get();
 
 	// group name is player name + "'s group" if not provided
 	if (group_name.empty())
-		new_group.name = player_name + "'s group";
+		group_ptr->name = player_name + "'s group";
 	else
-		new_group.name = group_name;
+		group_ptr->name = group_name;
 
-	new_group.leader = player;
-	player->addToGroup(new_group);
+	group_ptr->leader = player;
+
+	_world_state._groups[group_ptr->name] = std::move(group);
+	player->addToGroup(group_ptr);
 
 	result.result = GroupReturn::SUCCESS;
-	result.success_msg = successGroupCreated(new_group.name);
+	result.success_msg = successGroupCreated(group_ptr->name);
 
 	return result;
 }
 
 
-GroupResultRetun	GasterManager::inviteToGroup(const std::string &player_name, const std::string &player_invited) {
-	GroupResultRetun result;
+GroupResultReturn	GasterManager::inviteToGroup(const std::string &player_name, const std::string &player_invited) {
+	GroupResultReturn result;
 
 	Player* player = getPlayer(player_name);
 	if (!player) {
@@ -141,6 +144,11 @@ GroupResultRetun	GasterManager::inviteToGroup(const std::string &player_name, co
 		return result;
 	}
 
+	if (player->hasGroupInvitation()) {
+		result.result = GroupReturn::ALREADY_INVITED;
+		return result;
+	}
+
 	player_invited_ptr->inviteToGroup(player->getGroup());
 
 	result.result = GroupReturn::SUCCESS;
@@ -150,8 +158,8 @@ GroupResultRetun	GasterManager::inviteToGroup(const std::string &player_name, co
 }
 
 
-GroupResultRetun	GasterManager::joinGroup(const std::string &player_name) {
-	GroupResultRetun result;
+GroupResultReturn	GasterManager::joinGroup(const std::string &player_name) {
+	GroupResultReturn result;
 
 	Player* player = getPlayer(player_name);
 	if (!player) {
@@ -170,12 +178,12 @@ GroupResultRetun	GasterManager::joinGroup(const std::string &player_name) {
 		return result;
 	}
 
-	Groups invited_group = player->getInvitedGroup();
+	Groups* invited_group = player->getInvitedGroup();
 
 	player->addToGroup(invited_group);
 
 	result.result = GroupReturn::SUCCESS;
-	result.success_msg = successGroupJoined(invited_group.name);
+	result.success_msg = successGroupJoined(invited_group->name);
 
 	player->clearGroupInvitation();
 
@@ -183,8 +191,8 @@ GroupResultRetun	GasterManager::joinGroup(const std::string &player_name) {
 }
 
 
-GroupResultRetun	GasterManager::leaveGroup(const std::string &player_name) {
-	GroupResultRetun result;
+GroupResultReturn	GasterManager::leaveGroup(const std::string &player_name) {
+	GroupResultReturn result;
 
 	Player* player = getPlayer(player_name);
 	if (!player) {
@@ -198,11 +206,69 @@ GroupResultRetun	GasterManager::leaveGroup(const std::string &player_name) {
 		return result;
 	}
 
-	Groups player_group = player->getGroup();
-	player->removeFromGroup(player_group);
+	removePlayerFromGroup(player);
 
 	result.result = GroupReturn::SUCCESS;
 	result.success_msg = SUCCESS_LEAVE_GROUP;
 
 	return result;
+}
+
+
+GroupResultReturn	GasterManager::infoGroup(const std::string &player_name) {
+	GroupResultReturn result;
+
+	Player* player = getPlayer(player_name);
+	if (!player) {
+		result.result = GroupReturn::PLAYER_NO_EXIST;
+		return result;
+	}
+
+	// player not in a group
+	if (!player->isInGroup()) {
+		result.result = GroupReturn::NOT_IN_GROUP;
+		return result;
+	}
+
+	Groups* player_group = player->getGroup();
+
+	std::string message = "\"Group Name\": \"" + player_group->name + "\", ";
+	message += "\"Group Leader\": \"" + player_group->leader->getName() + "\", ";
+
+	message += "\"Group Members\" [";
+	for (const Player* member : player_group->members) {
+		message += "\"" + member->getName() + "\", ";
+	}
+
+	message.pop_back();
+	message.pop_back();
+	message += "]";
+
+	result.result = GroupReturn::SUCCESS;
+	result.success_msg = message;
+
+	return result;
+}
+
+
+// ===========
+// = PRIVATE =
+// ===========
+void	GasterManager::removePlayerFromGroup(Player* player) {
+	Groups* group = player->getGroup();
+	if (!group)
+		return;
+
+	std::string group_name = group->name;
+	player->removeFromGroup(group);
+
+	// last member left: delete the group
+	if (group->members.empty()) {
+
+		std::vector<Player*> invited = group->invitation;
+		for (Player* player : invited)
+			player->clearGroupInvitation();
+
+		_world_state._groups.erase(group_name);
+	}
 }
