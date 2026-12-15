@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 13:22:05 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:47:51 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,7 @@ inline std::string	userAlreadyExist(const std::string& player_name) {
 		"You can change the username with the command \"change [NEW_USERNAME]\".");
 }
 
-inline std::string	messageGroupInvite(const std::string& player_name) { return "You have been invited to the group of " + player_name; }
+inline std::string	messageGroupInvite(const std::string& player_name) { return "You have been invited to the group of " + player_name + " You have 2 minutes to accept."; }
 
 
 // ==============
@@ -177,7 +177,7 @@ inline std::string	logPlayerUseKey(const std::string& item_id) {return "Magicall
 # define SUCCESS_LEAVE_GROUP	"Successfully leave your group!"
 
 inline std::string	successGroupCreated(const std::string& group_name) { return "Group " + group_name + " successfully created!"; }
-inline std::string	successGroupInvited(const std::string& player_invited) { return player_invited + " was invited to your group. You have 2 minutes to accept."; }
+inline std::string	successGroupInvited(const std::string& player_invited) { return player_invited + " was invited to your group."; }
 inline std::string	successGroupJoined(const std::string& group_name) { return "Successfully joined " + group_name + "."; }
 
 
