@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/14 16:09:46 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/15 09:00:11 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -335,4 +335,17 @@ const std::string	ServerLink::useItem(const std::string &item_id) {
 bool				ServerLink::isConnected() const
 {
 	return (this->_connected);
+}
+
+const std::string	ServerLink::commandToString(const Commande &command) {
+	switch (command) {
+		case Commande::CONNECT: return "CONNECT";
+		case Commande::LOOK: return "LOOK";
+		case Commande::MOVE: return "MOVE";
+		case Commande::TAKE: return "TAKE";
+		case Commande::INVENTORY: return "INVENTORY";
+		case Commande::DROP: return "DROP";
+		case Commande::USE_ITEM: return "USE ITEM";
+		case Commande::QUIT: return "QUIT";
+	}
 }

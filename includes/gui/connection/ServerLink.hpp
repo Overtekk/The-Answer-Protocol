@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:34 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/14 16:07:25 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/15 08:55:57 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,4 +108,6 @@ class ServerLink
 	const std::string				useItem(const std::string &item_id);
 
 	bool							isConnected() const;
+
+	const std::string				commandToString(const Commande &command);
 };
