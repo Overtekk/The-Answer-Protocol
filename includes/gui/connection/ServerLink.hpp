@@ -6,12 +6,14 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:34 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/15 08:55:57 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/15 16:53:38 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # pragma once
 
+# include <algorithm>
+# include <deque>
 # include <poll.h>
 # include <csignal>
 # include <string>
@@ -19,6 +21,7 @@
 # include <vector>
 
 # include "server/TCPSocket.hpp"
+# include "protocol/TCPError.hpp"
 
 enum class Commande {
 	CONNECT,
@@ -41,73 +44,86 @@ class ServerLink
 		std::string				_buffer;
 		static constexpr int	RECIVE_SIZE = 1024;
 
-		std::vector<Commande>	_commande_log;
+		// extract the first line of the lines reply
+		const std::string				_extractLine();
+
+		// Return a list of TCPErrorCode based on the given command
+		const std::vector<TCPErrorCode>	_getCommandErrors(const Commande &command);
+
 	public:
+		std::deque<Commande>	commande_log;
 		std::queue<std::string>	lines;
 		bool					debug;
 
         ServerLink(int argc, char** argv, bool debug = false);
         ~ServerLink();
 
-		// send a specific commande manually
-		// \n is automatically added
-		void	send_commande(const std::string &commande, Commande type);
-
 		// recive all data sent by the server
-		void 	recive();
+		void 							recive();
 
 	//=========================================================================
 	//=============================   SEND   ==================================
 	//=========================================================================
 
+	// send a specific commande manually
+	// \n is automatically added
+	void							send_commande(const std::string &commande, Commande type);
+
 	//=========================================================================
 	//=============================   GET   ===================================
 	//=========================================================================
-	const std::string				extractLine(Commande type);
 
+	// send any type of command on the first call and retrun the reply when it arrive.
+	// in the meantime, it returns an empty string
+	template <typename... Args_type>
+	const std::string	getSend(const Commande &command, Args_type&... args) {
+		std::string line;
+		std::string space = " ";
 
-	const std::string				getConnectReply(const std::string &user_name);
+		// if commad was already sent we will wait the next call
+		if (std::count(commande_log.begin(), commande_log.end(), command) <= 0) {
+			line = (commandToString(command) + ... + (space + args)); // fold expression, apply a binary operation on all arguments of the variadic arg
+			send_commande(line, command);
+		}
 
-	// return server LOOK reply
-	const std::string				getLookReply();
-	// return server MOVE reply
-	const std::string				getMoveReply();
-	// return server TAKE reply
-	const std::string				getTakeReply();
-	// return server INVENTORY reply
-	const std::string				getInventoryReply();
-	// return server DROP reply
-	const std::string				getDropReply();
-	// return server USE ITEM reply
-	const std::string				getUseItemReply();
+		return (getReply(command));
+	}
 
+	// Return the right server reply based on who sended the command first
+	const std::string				getReply(const Commande &command);
+
+	// Connect user with user_name as its name, return true when connected
 	bool							connect(const std::string &user_name, bool keep = true);
 
-	// send LOOK commande on the first call and retrun the reply when it arrive.
+	// send LOOK command on the first call and retrun the reply when it arrive.
 	// in the meantime, it returns an empty string
 	const std::string				look();
 
-	// send MOVE commande on the first call and retrun the reply when it arrive.
+	// send MOVE command on the first call and retrun the reply when it arrive.
 	// in the meantime, it returns an empty string
 	const std::string				move(const std::string &direction);
 
-	// send TAKE commande on the first call and retrun the reply when it arrive.
+	// send TAKE command on the first call and retrun the reply when it arrive.
 	// in the meantime, it returns an empty string
 	const std::string				take(const std::string &item_id);
 
-	// send INVENTOY commande on the first call and retrun the reply when it arrive.
+	// send INVENTOY command on the first call and retrun the reply when it arrive.
 	// in the meantime, it returns an empty string
 	const std::string				inventory();
 
-	// send DROP commande on the first call and retrun the reply when it arrive.
+	// send DROP command on the first call and retrun the reply when it arrive.
 	// in the meantime, it returns an empty string
 	const std::string				drop(const std::string &item_id);
 
-	// send USE commande on the first call and retrun the reply when it arrive.
+	// send USE command on the first call and retrun the reply when it arrive.
 	// in the meantime, it returns an empty string
 	const std::string				useItem(const std::string &item_id);
 
+	// Return true if the client is connected
 	bool							isConnected() const;
 
+	// Convert a Command obj to a string
 	const std::string				commandToString(const Commande &command);
+
+	bool							isError(const std::string reply, const Commande &command);
 };

@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/21 13:45:19 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/14 14:50:58 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/15 16:50:53 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -154,7 +154,7 @@ void			RoomManager::addItemToCurrentRoom(VisualItem *item, const Vector2 &positi
 bool    		RoomManager::updateRoomState() {
 	std::string line = "";
 
-	line = _link.getLookReply();
+	line = _link.getReply(Commande::LOOK);
 	if (line.empty()) {return(false) ;}
 
 	this->syncItems(json::parse(line.substr(3)));
@@ -167,7 +167,7 @@ bool			RoomManager::setFirstRoom() {
 	std::string line = "";
 	json		room_data;
 
-	line = _link.getLookReply();
+	line = _link.getReply(Commande::LOOK);
 	if (line.empty()) {return(false) ;}
 	room_data = json::parse(line.substr(3));
 
@@ -203,8 +203,8 @@ void    		RoomManager::checkItemsPickedUp() {
 }
 
 void		RoomManager::pickItems() {
-	std::string reply = _link.getTakeReply();
-	if (reply == "" or reply.find("ERR 404") == 0) { return ; }
+	std::string reply = _link.getReply(Commande::TAKE);
+	if (reply.empty() or _link.isError(reply, Commande::TAKE)) { return ; }
 	
 	_current_room->getItem(_itemPickedPanding.front())->pickItem();
 	_itemPickedPanding.pop();
@@ -255,7 +255,7 @@ void			RoomManager::isPlayerOut() {
 	if (response.empty()) {
 		return ;
 	}
-	if (response.find("ERR") == 0) {
+	if (_link.isError(response, Commande::MOVE)) {
 		std:: cout << "DEBUG, NO PATH THIS WAY\n";
 		_last_wrong_direction = direction;
 		return;

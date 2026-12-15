@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:50 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/14 16:20:31 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/15 16:25:59 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -161,10 +161,10 @@ void	ItemSubmenu::_reciveDrop() {
 	std::string	id;
 	VisualItem 	*item;
 
-	reply = _link.getDropReply();
-	if (reply.find("OK dropped=") != 0) {
+	reply = _link.getReply(Commande::DROP);
+	if (reply.empty() or _link.isError(reply, Commande::DROP)) {
 		return ;
-	};
+	}
 	_inventory_updated = false; // order on the next call to reset inventory
 	_resetItemsIndex();
 
@@ -190,10 +190,10 @@ void	ItemSubmenu::_reciveUse() {
 	std::string reply;
 	std::string	id;
 
-	reply = _link.getUseItemReply();
-	if (reply.find("OK You used") != 0) {
+	reply = _link.getReply(Commande::USE_ITEM);
+	if (reply.empty() or _link.isError(reply, Commande::USE_ITEM)) {
 		return ;
-	};
+	}
 	TextBoxManager::access().addTextBox<AutoTextBox>(reply.substr(reply.find(".") + 2), 1.0f);
 	_inventory_updated = false; // order on the next call to reset inventory
 	_resetItemsIndex();
