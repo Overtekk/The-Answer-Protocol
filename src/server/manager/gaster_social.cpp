@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 10:01:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 13:45:01 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:52:22 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -144,10 +144,12 @@ GroupResultReturn	GasterManager::inviteToGroup(const std::string &player_name, c
 		return result;
 	}
 
-	if (player->hasGroupInvitation()) {
+	if (player_invited_ptr->hasGroupInvitation()) {
 		result.result = GroupReturn::ALREADY_INVITED;
 		return result;
 	}
+
+	player_invited_ptr->clearGroupInvitation();
 
 	player_invited_ptr->inviteToGroup(player->getGroup());
 
