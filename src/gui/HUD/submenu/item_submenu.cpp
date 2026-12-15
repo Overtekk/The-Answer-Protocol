@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ItemSubmenu.cpp                                    :+:      :+:    :+:   */
+/*   item_submenu.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:50 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/11 14:52:14 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/14 16:20:31 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -176,11 +176,38 @@ void	ItemSubmenu::_reciveDrop() {
 	_rooms->addItemToCurrentRoom(item, _user->getPos());
 }
 
+void	ItemSubmenu::_sendUse() {
+	if (_item_to_use.empty() == true or _used == -1) { return; }
+
+	if (_used == true) {
+		_link.send_commande("USE ITEM " + _item_to_use, Commande::DROP);
+	}
+	_used = -1;
+	_item_to_use = "";
+}
+
+void	ItemSubmenu::_reciveUse() {
+	std::string reply;
+	std::string	id;
+
+	reply = _link.getUseItemReply();
+	if (reply.find("OK You used") != 0) {
+		return ;
+	};
+	TextBoxManager::access().addTextBox<AutoTextBox>(reply.substr(reply.find(".") + 2), 1.0f);
+	_inventory_updated = false; // order on the next call to reset inventory
+	_resetItemsIndex();
+}
+
 // ======================= ACTIONS UPDATES ====================================
 
 void	ItemSubmenu::_updateUse() {
 	if (_usable_items.size() <= 0) { return; }
 	_usable_items_index = _updateItemIndex(_usable_items_index, _usable_items.size());
+	if (IsKeyReleased(KEY_ENTER) and _item_to_use.empty()) {
+		_item_to_use = _usable_items.at(_usable_items_index)->getID();
+		TextBoxManager::access().addTextBox<YesNoTextBox>("Use " + _item_to_use + " ?", _assets, &_used);
+	}
 }
 
 void	ItemSubmenu::_updateToss() {
@@ -279,7 +306,9 @@ int    ItemSubmenu::updateSubmodul() {
 	}
 
 	_reciveDrop();
+	_reciveUse();
 	_sendDrop();
+	_sendUse();
 	return (true);
 }
 

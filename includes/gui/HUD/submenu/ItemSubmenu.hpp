@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 10:49:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/11 14:54:01 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/14 16:22:46 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,11 +16,10 @@
 # include "gui/data/VisualWorldState.hpp"
 # include "config/LoadedAssets.hpp"
 # include "raylib.h"
-#include <cstddef>
+# include <cstddef>
 # include <string>
 # include <unordered_map>
 # include <vector>
-// # include "raylib.h"
 
 # pragma once
 
@@ -66,6 +65,10 @@ class ItemSubmenu : public SubmenuInterface {
 		std::string									_item_to_drop = "";
 		int											_dropped = -1; // return value of the YesNoTextBox, -1 = no answer, 0 = no, 1 = yes. used to drop an item
 
+        // use variable
+        std::string                                 _item_to_use = "";
+        int                                         _used = -1; // return value of the YesNoTextBox, -1 = no answer, 0 = no, 1 = yes. used to drop an item
+
 		void	_resetItemsIndex();
 
 		// Increase or decrease the _SUBEMNU index according to user inputs
@@ -82,6 +85,11 @@ class ItemSubmenu : public SubmenuInterface {
 
 		// recive server drop reply and order to update inventory
 		void	_reciveDrop();
+
+		void	_sendUse();
+
+		// recive server drop reply and order to update inventory
+		void	_reciveUse();
     public:
         ItemSubmenu(
             VisualWorldState &data,

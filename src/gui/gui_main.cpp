@@ -6,13 +6,12 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 14:43:05 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/14 16:22:59 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # define HOXML_IMPLEMENTATION
 # define RAYTMX_IMPLEMENTATION
-# include "raytmx.h"
 
 # include <string>
 # include <poll.h>
@@ -63,7 +62,7 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
     SetTargetFPS(60);
 	SetExitKey(KEY_DELETE);
 
-	ServerLink			connection(argc, argv, true);
+	ServerLink			connection(argc, argv);
 
 	LoadedAssets		assets;
 	LoadAssets(world_config, assets);

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   tcp_responses.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 15:01:39 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 14:28:39 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/14 15:59:25 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@ namespace {
 			case TCPErrorCode::PLAYER_NOT_FOUND:		return {404, "PLAYER_NOT_FOUND",		"The player can't be found."};
 			case TCPErrorCode::ROOM_NOT_FOUND:			return {404, "ROOM_NOT_FOUND",			"The room can't be found."};
 			case TCPErrorCode::QUEST_NOT_FOUND:			return {404, "QUEST_NOT_FOUND",			"The requested quest can't be found."};
+			case TCPErrorCode::INVALID_ITEM:			return {405, "INVALID_ITEM",			"Item doesn't exist."};
 			case TCPErrorCode::NPC_NOT_HOSTILE:			return {405, "NPC_NOT_HOSTILE",			"NPC cannot be attacked (not an enemy)."};
 			case TCPErrorCode::ENTITY_SPARED:			return {405, "ENTITY_SPARED",			"Entity have been spared. Cannot attack it."};
 			case TCPErrorCode::NPC_NOT_SHOP:			return {405, "NPC_NOT_SHOP",			"NPC is not a shop."};
