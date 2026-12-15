@@ -134,6 +134,7 @@ set(GUI_SOURCES	${GUI_MAIN}	${COMMON_SOURCES}
 	src/gui/HUD/submenu/submenu_interface.cpp
 	src/gui/HUD/submenu/item_submenu.cpp
 	src/gui/HUD/submenu/equip_submenu.cpp
+	src/gui/audio_system/audio_manager.cpp
 	src/utils/files.cpp
 )
 
