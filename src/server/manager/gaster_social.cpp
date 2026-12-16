@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 10:01:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 10:52:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:02:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,7 +71,13 @@ std::tuple<std::string, std::vector<std::string>>	GasterManager::sendChatMessage
 	if (!player)
 		return std::make_tuple("", player_list);
 
-	std::string format_msg = "<" + player_name + "> " + message;
+	std::string scope_name = "GLOBAL";
+	if (scope == ChatScope::LOCAL)
+		scope_name = "ROOM";
+	else if (scope == ChatScope::GROUP)
+		scope_name = "GROUP";
+
+	std::string format_msg = ChatEvent(scope_name, player_name, message);
 
 	player_list = _get_scope_players(scope, player, _world_state);
 

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 09:38:28 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:02:41 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -448,6 +448,12 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 	}
 
 	if (argument.length() < 3 || argument.length() > 20) {
+		print_server_log_warning(session, ERR_LOG_INVALID_USERNAME);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::INVALID_USERNAME));
+		return;
+	}
+
+	if (argument.find_first_of(" \t") != std::string::npos) {
 		print_server_log_warning(session, ERR_LOG_INVALID_USERNAME);
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::INVALID_USERNAME));
 		return;

@@ -193,7 +193,7 @@ All the RFC codes are defined with their original number and name. The RFC does 
 | Code | Name | Meaning |
 | :--: | :--- | :------ |
 | 127 | COMMAND_NOT_FOUND | Unknown command (same meaning as the shell exit status) |
-| 202 | INVALID_USERNAME | Username is not 3 to 20 characters long |
+| 202 | INVALID_USERNAME | Username is not 3 to 20 characters long, or contains a space |
 | 203 | MISSING_USERNAME | `CONNECT` without a username |
 | 204 | MISSING_NPC | Command sent without its NPC argument |
 | 205 | MISSING_ITEM | Command sent without its item argument |
@@ -240,6 +240,16 @@ All the RFC codes are defined with their original number and name. The RFC does 
 | `EVT GROUP JOIN: <player> has joined the group` | The other members of the group | After a successful `GROUP JOIN` |
 | `EVT GROUP LEAVE: <player> has left the group` | The remaining members of the group | After `GROUP LEAVE`, `QUIT`, or a lost connection |
 
+- Chat messages follow the RFC and are sent as events, one per scope:
+
+| Event | Sent to |
+| :---- | :------ |
+| `EVT GLOBAL CHAT <username> <message>` | Every connected player |
+| `EVT ROOM CHAT <username> <message>` | The players of the room of the sender |
+| `EVT GROUP CHAT <username> <message>` | The members of the group of the sender (only the sender if there is no group) |
+
+  The sender receives the event too. Everything after `<username>` is the message, which can contain spaces. That is why a username cannot contain a space (see `CONNECT`): the client can always find where the username ends.
+
 - `GROUP CREATE` accepts an optional name (the RFC has none). Group names are unique.
 - Only the leader can invite. A player who is already in a group cannot be invited.
 - An invitation expires after **2 minutes**. A player has only one pending invitation at a time, and a new one is accepted once the previous one has expired.
@@ -253,7 +263,7 @@ Commands are case-insensitive. The available commands depend on the current stat
 ### Before joining the game
 | Command | Description |
 | :------ | :---------- |
-| `CONNECT <username>` | Join the game (3 to 20 characters) |
+| `CONNECT <username>` | Join the game (3 to 20 characters, no space) |
 | `HELP [command]` | List the commands or explain one |
 | `QUIT` | Leave the server |
 
@@ -496,7 +506,10 @@ Start three clients: kris, frisk and a third player (`susie`).
 | frisk: `group join` | `OK`, kris receives `EVT GROUP JOIN` |
 | frisk: `group invite susie` | `ERR 402 NOT_GROUP_LEADER` |
 | kris: `group info` | Name, leader and the two members |
-| kris: `chat group hello` | frisk receives `<kris> hello`, susie receives nothing |
+| kris: `chat group hello` | kris and frisk receive `EVT GROUP CHAT kris hello`, susie receives nothing |
+| kris: `chat global hi all` | Everybody receives `EVT GLOBAL CHAT kris hi all` |
+| kris: `chat room hi` | Only the players of the room receive `EVT ROOM CHAT kris hi` |
+| Connect with `connect kris smith` | `ERR 202 INVALID_USERNAME` |
 | frisk: `group leave` | kris receives `EVT GROUP LEAVE` |
 | frisk: `group join` | `ERR 400 NO_GROUP_INVITATION` |
 | kris: `group invite frisk`, wait 2 minutes, frisk: `group join` | `ERR 400 NO_GROUP_INVITATION` (expired) |

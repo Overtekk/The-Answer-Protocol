@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 10:36:12 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:04:01 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,6 +78,7 @@ inline std::string	EnterRoomEvent(const std::string& player_name, const std::str
 inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: " + player_name + " left " + zone_name + "\n" ;}
 
 inline std::string	GroupInviteEvent(const std::string& player_name, const std::string& group_leader) { return NAME_EVENT "GROUP INVITE: " + player_name + " has received an invite to join your group by " + group_leader + "\n";}
+inline std::string	ChatEvent(const std::string& scope_name, const std::string& player_name, const std::string& message) { return NAME_EVENT + scope_name + " CHAT <" + player_name + "> " + message + "\n" ;}
 inline std::string	GroupJoinEvent(const std::string& player_join_name) { return NAME_EVENT "GROUP JOIN: " + player_join_name + " has joined the group \n" ;}
 inline std::string	GroupLeaveEvent(const std::string& player_left_name) { return NAME_EVENT "GROUP LEAVE: " + player_left_name + " has left the group \n" ;}
 
@@ -308,7 +309,7 @@ inline std::string	errCantGiveQuantity(const std::string& quantity, int max) { r
 
 // === ERRORS - TCP LOGS (same info as the TCP_responses.cpp errors) ===
 # define ERR_LOG_MISSING_USERNAME	"missing username."
-# define ERR_LOG_INVALID_USERNAME	"invalid username (3 to 20 characters)."
+# define ERR_LOG_INVALID_USERNAME	"invalid username (3 to 20 characters, no space)."
 # define ERR_LOG_NAME_IN_USE		"username already used by a connected player."
 # define ERR_LOG_NAME_INVALID_GASTER	"user can't use the name \"gaster\"."
 # define ERR_LOG_NAME_INVALID_SANS		"user can't use the name \"sans\"."
