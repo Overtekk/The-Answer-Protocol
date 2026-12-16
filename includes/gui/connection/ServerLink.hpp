@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:34 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/15 16:53:38 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/16 16:39:40 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,10 +18,12 @@
 # include <csignal>
 # include <string>
 # include <queue>
+# include <unordered_map>
 # include <vector>
 
 # include "server/TCPSocket.hpp"
 # include "protocol/TCPError.hpp"
+# include "server/TCPEnumsType.hpp"
 
 enum class Commande {
 	CONNECT,
@@ -51,9 +53,10 @@ class ServerLink
 		const std::vector<TCPErrorCode>	_getCommandErrors(const Commande &command);
 
 	public:
-		std::deque<Commande>	commande_log;
-		std::queue<std::string>	lines;
-		bool					debug;
+		std::deque<Commande>							commande_log;
+		std::queue<std::string>							lines;
+		std::unordered_map<EventType, std::deque<int>>	events;
+		bool											debug;
 
         ServerLink(int argc, char** argv, bool debug = false);
         ~ServerLink();

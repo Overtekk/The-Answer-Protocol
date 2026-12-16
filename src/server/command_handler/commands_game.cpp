@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   commands_game.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 11:09:44 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 16:29:07 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,6 +85,7 @@ void	CommandHandler::commandTake(TCPSession& session, std::string& argument) {
 	lower_the_string(argument);
 
 	// Take item if possible
+	std::string	item_type = _evt_handler.getItemType(session, argument);
 	ReturnState command_state = _manager.takeItem(session.getUsername(), argument);
 	if (command_state != ReturnState::VALID) {
 		sendErrorToUser(session, command_state);
@@ -93,7 +94,7 @@ void	CommandHandler::commandTake(TCPSession& session, std::string& argument) {
 
 	print_server_log_message(session, logPlayerTook(session.getUsername(), argument));
 	session.add_msg_to_buffer(getTCP_OK_operation(okTaken(argument)));
-	_evt_handler.tcpItemEvent(session, argument, "", true);
+	_evt_handler.tcpItemEvent(session, argument, item_type, true);
 	return;
 }
 
