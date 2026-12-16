@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 09:34:30 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 10:44:45 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -263,7 +263,7 @@ void	CommandHandler::commandStatus(TCPSession &session, std::string &argument, b
 }
 
 
-void	CommandHandler::commandChat(TCPSession &session, std::string &argument, CHAT_SCOPE scope) {
+void	CommandHandler::commandChat(TCPSession &session, std::string &argument, ChatScope scope) {
 	if (argument.empty()) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::EMPTY_CHAT_MESSAGE));
 		return;
@@ -292,6 +292,11 @@ void	CommandHandler::commandGroupCreate(TCPSession &session, std::string &argume
 
 	if (result.result == GroupReturn::IN_GROUP) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::IN_A_GROUP));
+		return;
+	}
+
+	if (result.result == GroupReturn::GROUP_NAME_TAKEN) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::GROUP_NAME_TAKEN));
 		return;
 	}
 
@@ -329,13 +334,14 @@ void	CommandHandler::commandGroupInvite(TCPSession &session, std::string &argume
 		return;
 	}
 
+	if (result.result == GroupReturn::NOT_LEADER) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NOT_GROUP_LEADER));
+		return;
+	}
+
 	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
 
-	ChatMessages chat_message;
-	chat_message.message = messageGroupInvite(session.getUsername());
-	chat_message.player_list.push_back(argument);
-
-	_chat_messages.push_back(chat_message);
+	_evt_handler.tcpGroupEvent(session, GroupEventType::INVITE, result.members_list, argument);
 
 	return;
 }
@@ -358,6 +364,8 @@ void	CommandHandler::commandGroupJoin(TCPSession &session, std::string &argument
 
 	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
 
+	_evt_handler.tcpGroupEvent(session, GroupEventType::JOIN, result.members_list);
+
 	return;
 }
 
@@ -378,6 +386,8 @@ void	CommandHandler::commandGroupLeave(TCPSession &session, std::string &argumen
 	}
 
 	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
+	_evt_handler.tcpGroupEvent(session, GroupEventType::LEAVE, result.members_list);
 
 	return;
 }

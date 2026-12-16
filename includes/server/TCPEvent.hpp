@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 10:22:19 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/16 09:35:10 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 10:34:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include <unordered_map>
 # include <memory>
 
+# include "server/TCPEnumsType.hpp"
 # include "server/manager/GasterManager.hpp"
 # include "server/TCPSession.hpp"
 
@@ -45,7 +46,7 @@ class TCPEvent {
 
 		void		tcpRoomEvent(TCPSession& session, const std::string& zone_name, bool leave);
 		void		tcpGlobalEvent(TCPSession& session);
-		void		tcpGroupEvent(TCPSession& session, std::string& group_name);
+		void		tcpGroupEvent(TCPSession& client, GroupEventType type, const std::vector<std::string>& members_list, const std::string& invited_player = "");
 
 		std::string	tcpStatsEvent(const std::string& player_name, const std::string& zone_name, bool spawn);
 

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 13:47:51 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 10:36:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,28 +71,25 @@ inline std::string	messageGroupInvite(const std::string& player_name) { return "
 // ==============
 // === EVENTS ===
 // ==============
-inline std::string	SpawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE ENTER: player " + player_name + " spawned \n" ;}
-inline std::string	DespawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: player " + player_name + " left to another universe \n" ;}
+inline std::string	SpawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE ENTER: " + player_name + " joined the game \n" ;}
+inline std::string	DespawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: " + player_name + " left to another universe \n" ;}
 
-inline std::string	EnterRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE ENTER: player " + player_name + " entered " + zone_name + "\n" ;}
-inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: player " + player_name + " left " + zone_name + "\n" ;}
+inline std::string	EnterRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE ENTER: " + player_name + " entered " + zone_name + "\n" ;}
+inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: " + player_name + " left " + zone_name + "\n" ;}
 
-inline std::string	RoomChatEvent(const std::string& player_name, const std::string& message) { return NAME_EVENT "ROOM CHAT: player " + player_name + ": \"" + message + "\"\n" ;}
-inline std::string	GroupChatEvent(const std::string& player_name, const std::string& group_name, const std::string& message) { return NAME_EVENT "GROUP CHAT: player " + player_name + " (" + group_name + "): \"" + message + "\"\n" ;}
-inline std::string	GlobalChatEvent(const std::string& player_name, const std::string& zone_name, const std::string& message) { return NAME_EVENT "GLOBAL CHAT: player " + player_name + " (" + zone_name + "): \"" + message + "\"\n" ;}
-
-inline std::string	GroupInviteEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP INVITE: player " + player_name + " has received an invite to join " + group_name + "\n" ;}
-inline std::string	GroupJoinEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP JOIN: player " + player_name + " has joined " + group_name + "\n" ;}
-inline std::string	GroupLeaveEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP LEAVE: player " + player_name + " has left " + group_name + "\n" ;}
+inline std::string	GroupInviteEvent(const std::string& player_name, const std::string& group_leader) { return NAME_EVENT "GROUP INVITE: " + player_name + " has received an invite to join your group by " + group_leader + "\n";}
+inline std::string	GroupJoinEvent(const std::string& player_join_name) { return NAME_EVENT "GROUP JOIN: " + player_join_name + " has joined the group \n" ;}
+inline std::string	GroupLeaveEvent(const std::string& player_left_name) { return NAME_EVENT "GROUP LEAVE: " + player_left_name + " has left the group \n" ;}
 
 inline std::string	StatsPlayersEvent(const std::string& player_count) { return NAME_EVENT "STATS players=" + player_count + "\n" ;}
 
-inline std::string	TakeItemEvent(const std::string& player_name, const std::string& item_name) { return NAME_EVENT "TAKE ITEM: player " + player_name + " took item " + item_name + "\n" ;}
-inline std::string	DropItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "DROP ITEM: player " + player_name + " dropped item " + item_name + " (" + item_type + ")\n" ;}
+inline std::string	TakeItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "TAKE ITEM: " + player_name + " took item " + item_name + "\n" + " (\"type\" " + item_type + ")\n" ;}
+inline std::string	DropItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "DROP ITEM: " + player_name + " dropped item " + item_name + " (\"type\" " + item_type + ")\n" ;}
 
-inline std::string	StartFightEvent(const std::string& player_name) { return NAME_EVENT "START COMBAT: player " + player_name + " started a fight\n" ;}
-inline std::string	EndFightEvent(const std::string& player_name) { return NAME_EVENT "FINISH COMBAT: player " + player_name + " finished fighting\n" ;}
-inline std::string	DeathEvent(const std::string& player_name) { return NAME_EVENT "DEATH: player " + player_name + " died in combat\n" ;}
+inline std::string	StartFightEvent(const std::string& player_name) { return NAME_EVENT "START COMBAT: " + player_name + " started a fight\n" ;}
+inline std::string	EndFightEvent(const std::string& player_name) { return NAME_EVENT "FINISH COMBAT: " + player_name + " finished fighting\n" ;}
+inline std::string	DeathEvent(const std::string& player_name) { return NAME_EVENT "DEATH: " + player_name + " died\n" ;}
+
 inline std::string	GiveItemEvent(const std::string& item_id, int quantity) { return NAME_EVENT "GIVE ITEM: you received " + std::to_string(quantity) + "x " + item_id + "\n" ;}
 
 

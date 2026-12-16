@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 13:40:21 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 10:43:11 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,12 +70,14 @@ struct CombatProgress {
 };
 
 
-enum class GroupReturn { IN_GROUP, NOT_IN_GROUP, PLAYER_NO_EXIST, PLAYER_INVITED_IN_A_GROUP, ALREADY_INVITED, NO_INVITATION, SUCCESS};
+enum class GroupReturn { IN_GROUP, NOT_LEADER, NOT_IN_GROUP, PLAYER_NO_EXIST, PLAYER_INVITED_IN_A_GROUP, ALREADY_INVITED, NO_INVITATION, GROUP_NAME_TAKEN, SUCCESS};
 
 // Group
 struct GroupResultReturn {
-	GroupReturn	result;
-	std::string	success_msg;
+	GroupReturn					result;
+	std::string					success_msg;
+	std::string					group_name;
+	std::vector<std::string>	members_list;
 };
 
 
@@ -193,7 +195,7 @@ class GasterManager {
 		const std::string	getQuestDescription(const std::string& player_name, const std::string& quest_id) const;
 
 		// --- CHAT ---
-		std::tuple<std::string, std::vector<std::string>>	sendChatMessage(const std::string& player_name, const std::string& message, CHAT_SCOPE scope);
+		std::tuple<std::string, std::vector<std::string>>	sendChatMessage(const std::string& player_name, const std::string& message, ChatScope scope);
 
 		// --- GROUPS ---
 		GroupResultReturn	createGroup(const std::string& player_name, const std::string& group_name);
@@ -201,6 +203,7 @@ class GasterManager {
 		GroupResultReturn	joinGroup(const std::string& player_name);
 		GroupResultReturn	leaveGroup(const std::string& player_name);
 		GroupResultReturn	infoGroup(const std::string& player_name);
+		std::vector<std::string>	getGroupMates(const std::string& player_name);
 
 		// --- CHECKER ---
 		bool	checkIfUserExist(const std::string& username) const;

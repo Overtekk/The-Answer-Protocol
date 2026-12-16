@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 09:26:13 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/16 09:36:35 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 10:52:50 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include <unordered_map>
 # include <nlohmann/json.hpp>
 
+# include "server/TCPEnumsType.hpp"
 # include "server/TCPEvent.hpp"
 # include "server/TCPSession.hpp"
 # include "server/manager/GasterManager.hpp"
@@ -34,7 +35,7 @@ TCPEvent::TCPEvent(GasterManager& manager): _manager(manager) {}
 // =========================       PUBLIC      ================================
 // ============================================================================
 // * Updates the list of players *
-void TCPEvent::updateEvents(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions) {
+void		TCPEvent::updateEvents(std::unordered_map<int, std::unique_ptr<TCPSession>>& sessions) {
 	_sessions_list.clear();
 
 	for (auto& it : sessions) {
@@ -51,7 +52,7 @@ void TCPEvent::updateEvents(std::unordered_map<int, std::unique_ptr<TCPSession>>
 
 
 // * Handles Room Events. *
-void TCPEvent::tcpRoomEvent(TCPSession& session, const std::string& zone_name, bool leave) {
+void		TCPEvent::tcpRoomEvent(TCPSession& session, const std::string& zone_name, bool leave) {
 	std::string	event;
 
 	// Retrieve the event
@@ -76,27 +77,45 @@ void TCPEvent::tcpRoomEvent(TCPSession& session, const std::string& zone_name, b
 	}
 }
 
-// * Handles Global Event. *
-// void TCPEvent::tcpGlobalEvent(TCPSession& session) { // todo
-// 	;
-// }
-
 
 // * Handle Group Events. *
-void TCPEvent::tcpGroupEvent(TCPSession& session, std::string& group_name) { // todo
-	// Player receives an invite
-	session.add_msg_to_buffer(GroupInviteEvent(session.getUsername(), group_name));
+void		TCPEvent::tcpGroupEvent(TCPSession& client, GroupEventType type, const std::vector<std::string>& members_list, const std::string& invited_player) {
+	for (const SessionDetails& session : _sessions_list) {
 
-	// Player joins a group
-	session.add_msg_to_buffer(GroupJoinEvent(session.getUsername(), group_name));
+		switch (type) {
+			case (GroupEventType::INVITE):
 
-	// Player leaves a group
-	session.add_msg_to_buffer(GroupLeaveEvent(session.getUsername(), group_name));
+				if (invited_player != session.player_name)
+					continue;
+
+				else
+					session.player_session->add_msg_to_buffer(GroupInviteEvent(session.player_name, client.getUsername()));
+
+				break;
+
+			case (GroupEventType::JOIN):
+
+				for (const auto& member_name : members_list) {
+					if (member_name == session.player_name)
+						session.player_session->add_msg_to_buffer(GroupJoinEvent(client.getUsername()));
+				}
+
+				break;
+
+			case (GroupEventType::LEAVE):
+
+				for (const auto& member_name : members_list) {
+					if (member_name == session.player_name)
+						session.player_session->add_msg_to_buffer(GroupLeaveEvent(client.getUsername()));
+				}
+
+				break;
+		}
+	}
 }
 
 
-// * Handles Stats Event. *
-std::string TCPEvent::tcpStatsEvent(const std::string& player_name, const std::string& zone_name, bool spawn) {
+std::string	TCPEvent::tcpStatsEvent(const std::string& player_name, const std::string& zone_name, bool spawn) {
 	int	count = 0;
 
 	// Counts the players in the same room
@@ -115,14 +134,13 @@ std::string TCPEvent::tcpStatsEvent(const std::string& player_name, const std::s
 }
 
 
-// * Handles Item Events *
-void TCPEvent::tcpItemEvent(TCPSession& session, const std::string& item_name, std::string item_type, bool take) {
+void		TCPEvent::tcpItemEvent(TCPSession& session, const std::string& item_name, std::string item_type, bool take) {
 	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
 
 	std::string	event;
 	// Retrieve the event
 	if (take == true)
-		event = TakeItemEvent(session.getUsername(), item_name);
+		event = TakeItemEvent(session.getUsername(), item_name, item_type);
 	else
 		event = DropItemEvent(session.getUsername(), item_name, item_type);
 
@@ -139,8 +157,7 @@ void TCPEvent::tcpItemEvent(TCPSession& session, const std::string& item_name, s
 }
 
 
-// * Handles Spawn Event. *
-void TCPEvent::tcpSpawnEvent(const std::string& player_name, const std::string& player_zone, bool spawn) {
+void		TCPEvent::tcpSpawnEvent(const std::string& player_name, const std::string& player_zone, bool spawn) {
 	std::string	stats = tcpStatsEvent(player_name, player_zone, spawn);
 	std::string	event;
 
@@ -167,8 +184,7 @@ void TCPEvent::tcpSpawnEvent(const std::string& player_name, const std::string& 
 }
 
 
-// * Handles Combat Events. *
-void TCPEvent::tcpCombatEvent(TCPSession& session, bool start) {
+void		TCPEvent::tcpCombatEvent(TCPSession& session, bool start) {
 	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
 	std::string	event;
 
@@ -191,8 +207,7 @@ void TCPEvent::tcpCombatEvent(TCPSession& session, bool start) {
 }
 
 
-// * Handles Death Event. *
-void TCPEvent::tcpDeathEvent(TCPSession& session) {
+void		TCPEvent::tcpDeathEvent(TCPSession& session) {
 	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
 	std::string	event = DeathEvent(session.getUsername());
 
@@ -210,8 +225,7 @@ void TCPEvent::tcpDeathEvent(TCPSession& session) {
 
 
 // === UTILS ===
-// * Retrieves the item type *
-std::string TCPEvent::getItemType(TCPSession& session, const std::string& item_name) {
+std::string	TCPEvent::getItemType(TCPSession& session, const std::string& item_name) {
 	std::string result = _manager.getItemStat(session.getUsername(), item_name, false);
 	if (result.empty())
 		return "";
@@ -224,7 +238,7 @@ std::string TCPEvent::getItemType(TCPSession& session, const std::string& item_n
 // =========================       PRIVATE      ===============================
 // ============================================================================
 // * Makes a list of players included for the event message. *
-std::vector<std::string> TCPEvent::getServerPlayers() {
+std::vector<std::string>	TCPEvent::getServerPlayers() {
 	std::string					raw_list = _manager.getListOfPlayers();
 	std::vector<std::string>	player_list;
 	std::string					delim = ", ";

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 13:42:24 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 10:49:18 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,6 @@
 # include "base_class/entities/Player.hpp"
 # include "base_class/entities/Entity.hpp"
 # include "base_class/items/Item.hpp"
-# include "config/Enums.hpp"
 #include "config/Groups.hpp"
 # include "core/CombatManager.hpp"
 # include "core/QuestManager.hpp"
@@ -239,44 +238,6 @@ const std::string	GasterManager::getPlayerStatus(const std::string &player_name,
 	return result;
 }
 
-
-const std::string	GasterManager::useItem(const std::string &player_name, const std::string &item_name) {
-	Player* player = getPlayer(player_name);
-	if (!player)
-		return "";
-
-	std::optional<ItemID> item_id = player->getItemIdByName(item_name);
-	if (item_id == std::nullopt) {
-		print_log_warn("GasterManager", errCantFindItem(item_name));
-		return ITEM_NO;
-	}
-
-	Item* item = player->getItem(*item_id);
-
-	if (!player->checkItemInInventory(item->getUniqueID())) {
-		print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
-		return ITEM_NO_INVENTORY;
-	}
-
-	std::string result_message = "";
-
-	if (item->getType() == ItemType::WEAPON)
-		result_message = logPlayerUseWeapon(item_name);
-
-	else if (item->getType() == ItemType::KEY)
-		result_message = logPlayerUseKey(item_name);
-
-
-	else {
-		int hp_gained = item->getHP();
-		player->setHealth(std::clamp(player->getHealth() + hp_gained, 0, player->getMaxHealth()));
-		print_log("GasterManager", logCombatItemUsed(player_name, item_name, hp_gained));
-		result_message = logPlayerUseConsumable(item_name, hp_gained);
-		player->removeItemFromInventory(item->getUniqueID());
-	}
-
-	return result_message;
-}
 
 
 // ===========
