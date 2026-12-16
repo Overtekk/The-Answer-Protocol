@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 15:22:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 13:10:31 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:41:44 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,16 +27,14 @@
 // ============================================================================
 // =====================       CONSTRUCTOR      ===============================
 // ============================================================================
-TCPServer::TCPServer(std::uint16_t port, CommandHandler& cmd_handler, TCPEvent& evt_handler, bool save_log) :
+TCPServer::TCPServer(std::uint16_t port, CommandHandler& cmd_handler, TCPEvent& evt_handler) :
 	_listen_socket(-1),
 	_cmd_handler(cmd_handler),
 	_evt_handler(evt_handler),
-	_is_running(false),
-	_save_log_in_file(save_log)
-{
-	init(port);
-	std::ignore=_save_log_in_file; //todo with the logger
-}
+	_is_running(false)
+	{
+		init(port);
+	}
 
 // ============================================================================
 // =========================       PUBLIC      ================================
@@ -101,6 +99,7 @@ void	TCPServer::run() {
 	}
 }
 
+
 // * Stop the server. *
 void	TCPServer::stop() { _is_running = false; }
 
@@ -152,6 +151,7 @@ void	TCPServer::init(std::uint16_t port) {
 	_listen_socket = TCPSocket(fd);
 }
 
+
 // -- HANDLE NETWORK ---
 // * Populate the pollfd vector with descriptors and monitored events. *
 void	TCPServer::buildPollFds() {
@@ -185,6 +185,7 @@ void	TCPServer::buildPollFds() {
 
 }
 
+
 // * Connect a client to the server. *
 void	TCPServer::handleNewConnection() {
 	struct sockaddr_in client_addr;
@@ -209,6 +210,7 @@ void	TCPServer::handleNewConnection() {
 	_sessions[client_fd]->add_msg_to_buffer(getTCP_OK_operation(SERVER_HELLO));
 	_sessions[client_fd]->add_msg_to_buffer(SERVER_ASK_USERNAME);
 }
+
 
 // * Handle standard input from console. *
 void	TCPServer::handleStdinRead() {
@@ -257,6 +259,7 @@ void	TCPServer::handleStdinRead() {
 	print_log_warn("Console", logUnknownConsoleCommand(command));
 }
 
+
 // * Read incoming data from a client. *
 void	TCPServer::handleClientRead(int fd) {
 	// Find the client
@@ -284,6 +287,7 @@ void	TCPServer::handleClientRead(int fd) {
 	}
 }
 
+
 // * Empty the buffer of the client when socket is ready to be written (POLLOUT). *
 void	TCPServer::handleClientWrite(int fd) {
 	// Find the client
@@ -307,6 +311,7 @@ void	TCPServer::handleClientWrite(int fd) {
 		return;
 	}
 }
+
 
 // * Disconnect a client. *
 void	TCPServer::disconnectedClient(int fd) {

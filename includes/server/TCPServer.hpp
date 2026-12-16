@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   TCPServer.hpp                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 15:22:18 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 10:21:06 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/16 11:41:48 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,6 @@ class TCPServer {
 		std::vector<struct pollfd>	_poll_fds;
 
 		bool	_is_running;
-		bool	_save_log_in_file = false;
 
 		// --- INIT SOCKET ---
 		void	init(std::uint16_t port);
@@ -53,7 +52,7 @@ class TCPServer {
 
 	public :
 		// --- CONSTRUCTOR ---
-		explicit TCPServer(std::uint16_t port, CommandHandler& cmd_handler, TCPEvent& evt_handler, bool save_log = false);
+		explicit TCPServer(std::uint16_t port, CommandHandler& cmd_handler, TCPEvent& evt_handler);
 		// --- DESTRUCTOR ---
 		~TCPServer() = default;
 
