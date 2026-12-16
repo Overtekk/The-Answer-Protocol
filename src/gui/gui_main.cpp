@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 16:22:59 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/15 16:54:05 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -127,15 +127,6 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 	UnloadAssets(assets);
     CloseWindow();
 }
-
-
-// static void print_server_sends(ServerLink &connection)
-// {
-// 	while(connection.lines.empty() == false) {
-// 		std::cout << "--> " << connection.lines.front() << "\n";
-// 		connection.lines.pop();
-// 	}
-// }
 
 
 int main(int argc, char** argv) {

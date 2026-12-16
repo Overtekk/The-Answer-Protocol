@@ -6,11 +6,10 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/14 16:09:46 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/15 16:51:55 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-# include <algorithm>
 # include <iostream>
 # include <poll.h>
 # include <csignal>
@@ -19,6 +18,7 @@
 # include <queue>
 # include <string>
 # include <utility>
+# include <vector>
 
 # include "server/TCPSocket.hpp"
 # include "protocol/TCPError.hpp"
@@ -81,13 +81,13 @@ void	ServerLink::recive() {
 	}
 }
 
-const std::string	ServerLink::extractLine(Commande type) {
+const std::string	ServerLink::_extractLine() {
 	// get the commande result and pop it
 	std::string line = std::move(this->lines.front());
 	this->lines.pop();
 
 	// remove the commande from the commande_log to recall it later if needed
-	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), type), _commande_log.end());
+	commande_log.pop_front();
 
 	return (line);
 }
@@ -96,31 +96,11 @@ const std::string	ServerLink::extractLine(Commande type) {
 //============================= CONNECT  ======================================
 //=============================================================================
 
-const std::string	ServerLink::getConnectReply(const std::string &user_name) {
-	if (this->lines.empty() == true) { return ("");}
-
-	// if the commande is not the success connect response
-	if (this->lines.front().find("OK connected") != 0) {
-		// and if it's not the keep or delet option
-		if (this->lines.front().find("\"" + user_name + "\" already exist.") != 0){
-			// this is not our msg
-			return ("");
-		}
-	}
-
-	if (this->debug == true) {std::cout << "[DEBUG] Look responce = [" << this->lines.front() << "]\n"; }
-
-	return (this->extractLine(Commande::CONNECT));
-}
-
 bool				ServerLink::connect(const std::string &user_name, bool keep) {
 	std::string line;
-	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::CONNECT) <= 0) {
-		// std::cout << "COMMAND_LOG BEFOR SENDING = [" << this->_commande_log.size() << "]\n";
-		this->send_commande("CONNECT " + user_name, Commande::CONNECT);
-	}
 
-	line = this->getConnectReply(user_name);
+	line = getSend(Commande::CONNECT, user_name);
+
 	// handle the case where the name was arlready used
 	if (line.find("\"" + user_name + "\" already exist.") == 0) {
 		std::cout << "== PLAYER ALREADY USED ==\n";
@@ -143,196 +123,89 @@ bool				ServerLink::connect(const std::string &user_name, bool keep) {
 void				ServerLink::send_commande(const std::string &commande, Commande type)
 {
 	this->_sock.sendData(commande + "\n");
-	this->_commande_log.push_back(type);
+	this->commande_log.push_back(type);
 }
 
 //=============================================================================
 //=============================   GET   =======================================
 //=============================================================================
 
-const std::string	ServerLink::getLookReply() {
-	if (this->lines.empty() == true) { return (""); }
-	if (this->lines.front().find("OK { \"room\"") != 0) { return (""); }
+const std::string	ServerLink::getReply(const Commande &command){
+	if (this->lines.empty() == true or this->commande_log.front() != command) { return (""); }
 
-	if (this->debug == true) {std::cout << "[DEBUG] Look responce = [" << this->lines.front() << "]\n"; }
-
-	// get the commande result and pop it
-	std::string line = std::move(this->lines.front());
-	this->lines.pop();
-
-	// remove the commande LOOK from the commande_log to recall it later if needed
-	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::LOOK), _commande_log.end());
-
-	return (line);
-}
-
-const std::string	ServerLink::getMoveReply() {
-	if (this->lines.empty() == true) { return ("");}
-
-	// if the commande is not the move response
-	if (this->lines.front().find("OK room=") != 0) {
-		// and if there is no movement error msg
-		std::string	err_msg = getTCP_error(TCPErrorCode::ROOM_NOT_FOUND);
-		if (this->lines.front() != err_msg.substr(0, err_msg.size() - 2)) { // <-- npos is the returned value when find() found nothing
-			// this is not our message
-			return ("") ;
-		}
-	}
-
-	if (this->debug == true) {std::cout << "[DEBUG] Move responce = [" << this->lines.front() << "]\n"; }
-
-	// get the commande result and pop it
-	std::string line = std::move(this->lines.front());
-	this->lines.pop();
-
-	// remove the commande MOVE from the commande_log to recall it later if needed
-	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::MOVE), _commande_log.end());
-
-	return (line);
-}
-
-const std::string	ServerLink::getTakeReply() {
-	if (this->lines.empty() == true) { return ("");}
-
-	// if the commande is not the take response
-	if (this->lines.front().find("OK taken=") != 0) {
-		// and if there is no take error msg
-		std::string	err_msg = getTCP_error(TCPErrorCode::ITEM_NOT_FOUND);
-		if (this->lines.front() != err_msg.substr(0, err_msg.size() - 2)) {
-			// this is not our message
-			return ("");
-		}
-	}
-
-	if (this->debug == true) {std::cout << "[DEBUG] Take responce = [" << this->lines.front() << "]\n"; }
-
-	// get the command result ad pop it
-	std::string line = std::move(this->lines.front());
-	this->lines.pop();
-
-	// remove the commande TAKE from the commande_log to recall it later if needed
-	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::TAKE), _commande_log.end());
-	return (line);
-}
-
-const std::string	ServerLink::getInventoryReply() {
-	if (this->lines.empty() == true) { return ("");}
-
-		// if the commande is not the inventory response
-		if (this->lines.front().find("OK Item in") != 0) {
-			// this is not our message
-			return ("");
-		}
-
-		if (this->debug == true) {std::cout << "[DEBUG] Inventory responce = [" << this->lines.front() << "]\n"; }
-
-		// get the command result ad pop it
-		std::string line = std::move(this->lines.front());
-		this->lines.pop();
-
-		// remove the commande INVENTORY from the commande_log to recall it later if needed
-		_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::INVENTORY), _commande_log.end());
-		return (line);
-}
-
-const std::string	ServerLink::getDropReply() {
-	if (this->lines.empty() == true) { return ("");}
-
-	// if the commande is not the drop response
-	if (this->lines.front().find("OK dropped=") != 0) {
-		// and if there is no drop error msg
-		if (this->lines.front().find("ERR 404 ITEM_NOT_IN_INVENTORY") == std::string::npos) {
-			// this is not our message
-			return ("");
-		}
-	}
-
-	if (this->debug == true) {std::cout << "[DEBUG] Drop responce = [" << this->lines.front() << "]\n"; }
-
-	// get the command result ad pop it
-	std::string line = std::move(this->lines.front());
-	this->lines.pop();
-
-	// remove the commande TAKE from the commande_log to recall it later if needed
-	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::DROP), _commande_log.end());
-	return (line);
-}
-
-const std::string	ServerLink::getUseItemReply() {
-	if (this->lines.empty() == true) { return ("");}
-
-	// if the commande is not the use item response
-	if (this->lines.front().find("OK You used") != 0) {
-		// and if there is no use item error msg
-		std::string	err_msg1 = getTCP_error(TCPErrorCode::ITEM_NOT_IN_INVENTORY);
-		std::string	err_msg2 = getTCP_error(TCPErrorCode::INVALID_ITEM);
-		if (this->lines.front() != err_msg1.substr(0, err_msg1.size() - 2) and this->lines.front() != err_msg2.substr(0, err_msg2.size() - 2)) {
-			// this is not our message
-			return ("");
-		}
-	}
-
-	if (this->debug == true) {std::cout << "[DEBUG] Use Item responce = [" << this->lines.front() << "]\n"; }
-
-	// get the command result ad pop it
-	std::string line = std::move(this->lines.front());
-	this->lines.pop();
-
-	// remove the commande TAKE from the commande_log to recall it later if needed
-	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::USE_ITEM), _commande_log.end());
-	return (line);
+	if (this->debug == true) {std::cout << "[DEBUG] " << commandToString(command) << " responce = [" << this->lines.front() << "]\n"; }
+	return (_extractLine());
 }
 
 const std::string	ServerLink::look() {
-	// if look was already sent by someone we will wait the next call
-	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::LOOK) <= 0) {
-		// std::cout << "COMMAND_LOG BEFOR SENDING = [" << this->_commande_log.size() << "]\n";
-		this->send_commande("LOOK --details", Commande::LOOK);
-	}
-	return (this->getLookReply());
+	return (getSend(Commande::LOOK, "--details"));
 }
 
 const std::string	ServerLink::move(const std::string &direction) {
-	// if move was already sent by someone we will wait the next call
-	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::MOVE) <= 0) {
-		this->send_commande("MOVE " + direction, Commande::MOVE);
-	}
-	return (this->getMoveReply());
+	return (getSend(Commande::MOVE, direction));
 }
 
 const std::string	ServerLink::take(const std::string &item_id) {
-	// if take was already sent by someone we will wait the next call
-	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::TAKE) <= 0) {
-		this->send_commande("TAKE " + item_id, Commande::TAKE);
-	}
-	return (this->getTakeReply());
+	return (getSend(Commande::TAKE, item_id));
 }
 
 const std::string	ServerLink::inventory() {
-	// if inventory was already sent by someone we will wait the next call
-	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::INVENTORY) <= 0) {
-		this->send_commande("INVENTORY --details", Commande::INVENTORY);
-	}
-	return (this->getInventoryReply());
+	return (getSend(Commande::INVENTORY, "--details"));
 }
 
 const std::string	ServerLink::drop(const std::string &item_id) {
-	// if drop was already sent by someone we will wait the next call
-	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::DROP) <= 0) {
-		this->send_commande("DROP " + item_id, Commande::DROP);
-	}
-	return (this->getDropReply());
+	return (getSend(Commande::DROP, item_id));
 }
 
 const std::string	ServerLink::useItem(const std::string &item_id) {
-	// if use item was already sent by someone we will wait the next call
-	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::USE_ITEM) <= 0) {
-		this->send_commande("USE ITEM " + item_id, Commande::USE_ITEM);
-	}
-	return (this->getUseItemReply());
+	return (getSend(Commande::USE_ITEM, item_id));
 }
+
+//=============================================================================
+//============================   UTILS   ======================================
+//=============================================================================
 
 bool				ServerLink::isConnected() const
 {
 	return (this->_connected);
+}
+
+const std::string	ServerLink::commandToString(const Commande &command) {
+	switch (command) {
+		case Commande::CONNECT: return ("CONNECT");
+		case Commande::LOOK: return ("LOOK");
+		case Commande::MOVE: return ("MOVE");
+		case Commande::TAKE: return ("TAKE");
+		case Commande::INVENTORY: return ("INVENTORY");
+		case Commande::DROP: return ("DROP");
+		case Commande::USE_ITEM: return ("USE ITEM");
+		case Commande::QUIT: return ("QUIT");
+	}
+	return ("");
+}
+
+const std::vector<TCPErrorCode>	ServerLink::_getCommandErrors(const Commande &command) {
+	std::vector<TCPErrorCode>	result = {};
+	switch (command) {
+		case Commande::CONNECT: result = {TCPErrorCode::NAME_IN_USE, TCPErrorCode::INVALID_USERNAME, TCPErrorCode::MISSING_USERNAME}; break;
+		case Commande::LOOK: result = {}; break;
+		case Commande::MOVE: result = {TCPErrorCode::ROOM_NOT_FOUND}; break;
+		case Commande::TAKE: result = {TCPErrorCode::ITEM_NOT_FOUND}; break;
+		case Commande::INVENTORY: result = {}; break;
+		case Commande::DROP: result = {TCPErrorCode::ITEM_NOT_IN_INVENTORY}; break;
+		case Commande::USE_ITEM: result = {TCPErrorCode::ITEM_NOT_IN_INVENTORY, TCPErrorCode::INVALID_ITEM}; break;
+		case Commande::QUIT: result = {}; break;
+	}
+	return result;
+}
+
+bool							ServerLink::isError(const std::string reply, const Commande &command) {
+	std::vector<TCPErrorCode>	errors = _getCommandErrors(command);
+	std::string					str;
+
+	for (auto &error : errors) {
+		str = getTCP_error(error);
+		if (str.substr(0, str.size() - 2) == reply) { return (true); }
+	}
+	return (false);
 }
