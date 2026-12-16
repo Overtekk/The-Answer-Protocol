@@ -6,10 +6,11 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:39:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:45:43 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 14:25:20 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <chrono>
 # include <unistd.h>
 # include <vector>
 # include <string>
@@ -18,6 +19,7 @@
 # include "server/TCPSession.hpp"
 # include "server/Logger.hpp"
 # include "server/TCPEnumsType.hpp"
+# include "config/config.hpp"
 
 
 # define DATA_SIZE 4096
@@ -27,6 +29,7 @@
 TCPSession::TCPSession(TCPSocket&& socket, const std::string& ip, uint16_t port):
 	_socket(std::move(socket)), _ip(ip), _port(port) {}
 
+
 // --- GETTER ---
 std::string		TCPSession::getIP() const { return _ip; }
 uint16_t		TCPSession::getPort() const { return _port; }
@@ -35,6 +38,7 @@ SessionState	TCPSession::getSessionState() const { return _state; }
 SubSessionState	TCPSession::getSubSessionState() const { return _sub_state; }
 std::string		TCPSession::getUsername() const { return _username; }
 std::string		TCPSession::getTmpUsername() const { return _tmp_username; }
+
 // --- SETTER ---
 void			TCPSession::setSessionState(SessionState new_state) { _state = new_state; }
 
@@ -42,6 +46,7 @@ void			TCPSession::setSubSessionState(SubSessionState new_state) { _sub_state = 
 
 void			TCPSession::setUsername(const std::string& username) { _username = username; }
 void			TCPSession::setTmpUsername(const std::string &username) {_tmp_username = username; }
+
 
 // --- NETWORK READER ---
 // * Read what's on the socket and add it to the buffer. *
@@ -64,6 +69,7 @@ OperationState	TCPSession::readData() {
 	return OperationState::SUCCESS;
 }
 
+
 // * Get a complete line and return it.
 //   A complete line is finished by a '\n' like the protocol RFC 42TAP say so. *
 std::vector<std::string>	TCPSession::extractCompleteLines() {
@@ -79,6 +85,7 @@ std::vector<std::string>	TCPSession::extractCompleteLines() {
 
 	return lines_list;
 }
+
 
 // * Add the message in paramaters to the output buffer. Add a new line if there is not. *
 void	TCPSession::add_msg_to_buffer(const std::string& msg, bool log) {
@@ -96,8 +103,10 @@ void	TCPSession::add_msg_to_buffer(const std::string& msg, bool log) {
 	}
 }
 
+
 // * Check if the output buffer is empty (false) or contains something (true). *
 bool	TCPSession::hasDataToSend() const { return !_out_buffer.empty(); }
+
 
 // * Send the output buffer to the socket. *
 OperationState	TCPSession::sendPendingData() {
@@ -121,4 +130,14 @@ OperationState	TCPSession::sendPendingData() {
 	}
 
 	return OperationState::SUCCESS;
+}
+
+
+bool			TCPSession::isFlooding() {
+	const auto now = std::chrono::steady_clock::now();
+
+	while (!_times_point.empty() && _times_point.front() == _times_point.pop_front()) {
+		long time = std::chrono::duration_cast<std::chrono::milliseconds>(now - _times_point.front()).count();
+			if (time > FLOOD_WINDOW_MS)
+	}
 }

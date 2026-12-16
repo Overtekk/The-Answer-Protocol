@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:39:18 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:01:45 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 14:01:09 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 
 # include <vector>
 # include <cstdint>
+# include <deque>
+# include <chrono>
 
 # include "server/TCPSocket.hpp"
 # include "server/TCPEnumsType.hpp"
@@ -38,6 +40,10 @@ class TCPSession {
 		// Client ID
 		std::string	_tmp_username = "";	// temp name used when in logging stage
 		std::string	_username = "";		// username of the client
+
+		// Flood
+		std::deque<std::chrono::steady_clock::time_point>	_times_point;
+		int													_warn = 0;
 
 	public :
 		// --- CONSTRUCTOR ---
@@ -68,4 +74,5 @@ class TCPSession {
 		void						add_msg_to_buffer(const std::string& msg, bool log = true);
 		bool						hasDataToSend() const;
 		OperationState				sendPendingData();
+		bool						isFlooding();
 };

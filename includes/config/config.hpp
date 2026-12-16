@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 10:04:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 11:42:50 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 13:56:42 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,8 @@
 
 
 // === FLOOD ===
-# define MAX_MESSAGES_PER_MS	20
+# define FLOOD_MAX_MESSAGES	20
+# define FLOOD_WINDOW_MS	1000
 
 
 // === LOGS ===
