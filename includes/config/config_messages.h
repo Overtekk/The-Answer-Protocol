@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 14:25:27 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:08:01 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@
 // ==============
 # define NAME_EVENT	"EVT "
 
+
 // ==============
 // == ACTIONS ===
 // ==============
@@ -33,6 +34,7 @@
 # define ACT_FAILED_SPARE		"The spared act have failed. Entity can't be spared."
 
 # define ADMIN_KILL_CMD			"You have been killed by a god of an other world."
+
 
 // ==============
 // === SERVER ===
@@ -63,31 +65,32 @@ inline std::string	userAlreadyExist(const std::string& player_name) {
 		"You can change the username with the command \"change [NEW_USERNAME]\".");
 }
 
+inline std::string	messageGroupInvite(const std::string& player_name) { return "You have been invited to the group of " + player_name + " You have 2 minutes to accept."; }
+
+
 // ==============
 // === EVENTS ===
 // ==============
-inline std::string	SpawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE ENTER: player " + player_name + " spawned \n" ;}
-inline std::string	DespawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: player " + player_name + " left to another universe \n" ;}
+inline std::string	SpawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE ENTER: " + player_name + " joined the game \n" ;}
+inline std::string	DespawnEvent(const std::string& player_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: " + player_name + " left to another universe \n" ;}
 
-inline std::string	EnterRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE ENTER: player " + player_name + " entered " + zone_name + "\n" ;}
-inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: player " + player_name + " left " + zone_name + "\n" ;}
+inline std::string	EnterRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE ENTER: " + player_name + " entered " + zone_name + "\n" ;}
+inline std::string	LeaveRoomEvent(const std::string& player_name, const std::string& zone_name) { return NAME_EVENT "ROOM PRESENCE LEAVE: " + player_name + " left " + zone_name + "\n" ;}
 
-inline std::string	RoomChatEvent(const std::string& player_name, const std::string& message) { return NAME_EVENT "ROOM CHAT: player " + player_name + ": \"" + message + "\"\n" ;}
-inline std::string	GroupChatEvent(const std::string& player_name, const std::string& group_name, const std::string& message) { return NAME_EVENT "GROUP CHAT: player " + player_name + " (" + group_name + "): \"" + message + "\"\n" ;}
-inline std::string	GlobalChatEvent(const std::string& player_name, const std::string& zone_name, const std::string& message) { return NAME_EVENT "GLOBAL CHAT: player " + player_name + " (" + zone_name + "): \"" + message + "\"\n" ;}
-
-inline std::string	GroupInviteEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP INVITE: player " + player_name + " has received an invite to join " + group_name + "\n" ;}
-inline std::string	GroupJoinEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP JOIN: player " + player_name + " has joined " + group_name + "\n" ;}
-inline std::string	GroupLeaveEvent(const std::string& player_name, const std::string& group_name) { return NAME_EVENT "GROUP LEAVE: player " + player_name + " has left " + group_name + "\n" ;}
+inline std::string	GroupInviteEvent(const std::string& player_name, const std::string& group_leader) { return NAME_EVENT "GROUP INVITE: " + player_name + " has received an invite to join your group by " + group_leader + "\n";}
+inline std::string	ChatEvent(const std::string& scope_name, const std::string& player_name, const std::string& message) { return NAME_EVENT + scope_name + " CHAT <" + player_name + "> " + message + "\n" ;}
+inline std::string	GroupJoinEvent(const std::string& player_join_name) { return NAME_EVENT "GROUP JOIN: " + player_join_name + " has joined the group \n" ;}
+inline std::string	GroupLeaveEvent(const std::string& player_left_name) { return NAME_EVENT "GROUP LEAVE: " + player_left_name + " has left the group \n" ;}
 
 inline std::string	StatsPlayersEvent(const std::string& player_count) { return NAME_EVENT "STATS players=" + player_count + "\n" ;}
 
-inline std::string	TakeItemEvent(const std::string& player_name, const std::string& item_name) { return NAME_EVENT "TAKE ITEM: player " + player_name + " took item " + item_name + "\n" ;}
-inline std::string	DropItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "DROP ITEM: player " + player_name + " dropped item " + item_name + " (" + item_type + ")\n" ;}
+inline std::string	TakeItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "TAKE ITEM: " + player_name + " took item " + item_name + "\n" + " (\"type\" " + item_type + ")\n" ;}
+inline std::string	DropItemEvent(const std::string& player_name, const std::string& item_name, const std::string& item_type) { return NAME_EVENT "DROP ITEM: " + player_name + " dropped item " + item_name + " (\"type\" " + item_type + ")\n" ;}
 
-inline std::string	StartFightEvent(const std::string& player_name) { return NAME_EVENT "START COMBAT: player " + player_name + " started a fight\n" ;}
-inline std::string	EndFightEvent(const std::string& player_name) { return NAME_EVENT "FINISH COMBAT: player " + player_name + " finished fighting\n" ;}
-inline std::string	DeathEvent(const std::string& player_name) { return NAME_EVENT "DEATH: player " + player_name + " died in combat\n" ;}
+inline std::string	StartFightEvent(const std::string& player_name) { return NAME_EVENT "START COMBAT: " + player_name + " started a fight\n" ;}
+inline std::string	EndFightEvent(const std::string& player_name) { return NAME_EVENT "FINISH COMBAT: " + player_name + " finished fighting\n" ;}
+inline std::string	DeathEvent(const std::string& player_name) { return NAME_EVENT "DEATH: " + player_name + " died\n" ;}
+
 inline std::string	GiveItemEvent(const std::string& item_id, int quantity) { return NAME_EVENT "GIVE ITEM: you received " + std::to_string(quantity) + "x " + item_id + "\n" ;}
 
 
@@ -97,6 +100,7 @@ inline std::string	GiveItemEvent(const std::string& item_id, int quantity) { ret
 # define LOAD_FILE_FAILED	"Failed to load the world data file."
 # define LOG_INVALID_DATA	"Server aborting: invalid world data configuration."
 # define INVALID_DATA		"\n❌ Server aborting: invalid world data configuration.\n"
+
 
 // ===============
 // === SUCCESS ===
@@ -118,7 +122,6 @@ inline std::string	SuccessPlayerEnteredShop(const std::string& player_name, cons
 inline std::string	SuccessPlayerLeavedShop(const std::string& player_name) { return "player \"" + player_name + "\" left the shop."; }
 
 
-
 // ==============
 // ==== LOGS ====
 // ==============
@@ -131,10 +134,12 @@ inline std::string	logCommandRejected(const std::string& command) { return "reje
 inline std::string	logClientConnected(int socket_fd) { return "connected to server (socket " + std::to_string(socket_fd) + ")."; }
 inline std::string	logServerCommand(const std::string& command) { return "console command: \"" + command + "\"."; }
 
+
 // === MANAGER ===
 inline std::string	logDisconnectPlayer(const std::string& player_name) { return "player \"" + player_name + "\" has been disconnected and saved."; }
 inline std::string	logErasePlayer(const std::string& player_name) { return "player \"" + player_name + "\" has been erased from the server."; }
 inline std::string	logReconnectPlayer(const std::string& player_name) { return "player \"" + player_name + "\" reconnected."; }
+
 
 // === SERVER (start / stop / console) ===
 # define LOG_SERVER_STOPPED			"Server stopped."
@@ -148,11 +153,13 @@ inline std::string	errSocketAccept(const std::string& reason) { return "can't ac
 inline std::string	errPoll(const std::string& reason) { return "poll error: " + reason; }
 inline std::string	logUnknownConsoleCommand(const std::string& command) { return "unknown console command: \"" + command + "\"."; }
 
-// === PLAYER (connection) ===
+// ===
+//  PLAYER (connection) ===
 # define LOG_JOINED_GAME			"joined the game."
 
 inline std::string	logUsernameAlreadyExist(const std::string& username) { return "username \"" + username + "\" already exists (waiting for keep / delete / change)."; }
 inline std::string	logKeepFailed(const std::string& username) { return "can't restore the saved player \"" + username + "\"."; }
+
 
 // === PLAYER (items / dialogue) ===
 inline std::string	logPlayerTook(const std::string& player_name, const std::string& item_name) { return "player \"" + player_name + "\" took item \"" + item_name + "\"."; }
@@ -164,6 +171,12 @@ inline std::string	logPlayerNoMoney(const std::string& player_name, const std::s
 inline std::string	logPlayerUseConsumable(const std::string& item_id, int hp_gained) {return "You used " + item_id + ". You gained +" + std::to_string(hp_gained) + " HP."; }
 inline std::string	logPlayerUseWeapon(const std::string& item_id) {return "You try to eat " + item_id + " but it broke your teeth."; }
 inline std::string	logPlayerUseKey(const std::string& item_id) {return "Magically, + " + item_id + " has returned to your pocket."; }
+
+# define SUCCESS_LEAVE_GROUP	"Successfully leave your group!"
+
+inline std::string	successGroupCreated(const std::string& group_name) { return "Group " + group_name + " successfully created!"; }
+inline std::string	successGroupInvited(const std::string& player_invited) { return player_invited + " was invited to your group."; }
+inline std::string	successGroupJoined(const std::string& group_name) { return "Successfully joined " + group_name + "."; }
 
 
 // === COMBAT ===
@@ -178,11 +191,12 @@ inline std::string	logCombatWon(const std::string& player_name, const std::strin
 inline std::string	logCombatLost(const std::string& player_name, const std::string& entity_name) { return "[combat] player \"" + player_name + "\" lost against \"" + entity_name + "\"."; }
 inline std::string	logCombatEnded(const std::string& player_name, const std::string& entity_name) { return "[combat] combat between player \"" + player_name + "\" and \"" + entity_name + "\" ended."; }
 
+
 // === OK REPLIES (sent to the clients) ===
 # define okHelpHandshakeCommand	"Available commands: \"CONNECT {username}\" | \"HELP {command}\" | \"QUIT\""
 # define okHelpGameCommand		"Available commands: \"LOOK\" | \"MOVE {direction}\" | \"WHO\" | \"TAKE {id}\" | \"DROP {id}\" | \"INVENTORY\" | \"USE ITEM {item}\" "\
 								"\"TALK {id}\" | \"ATTACK {id}\" | \"STATUS\" | \"QUEST {id}\" | \"QUESTS\" | \"EQUIP {id}\" | \"ITEM INFO {id}\" | "\
-								"\"CHAT {scope} {message}\" | \"GROUP CREATE {name}\" | \"GROUP INVITE {username}\" | \"GROUP JOIN\" | \"GROUP LEAVE\" | \"HELP {command}\" | \"QUIT\""
+								"\"CHAT {scope} {message}\" | \"GROUP CREATE {name}\" | \"GROUP INVITE {username}\" | \"GROUP JOIN\" | \"GROUP LEAVE\" | \"GROUP INFO\" | \"HELP {command}\" | \"QUIT\""
 # define okHelpCombatCommand	"Available commands: \"ATTACK\" | \"ACT {action}\" | \"ITEM {id}\" | \"SPARE\" | \"FLEE\" | \"STATUS\" | \"HELP {command}\""
 # define okHelpShopCommmand		"Available commands: \"ITEMS\" | \"BUY {item}\" | \"ITEM INFO {id}\" | \"INVENTORY\" | \"QUIT\" | \"HELP {command}\""
 # define okHelpLoggingCommand	"Available commands: \"KEEP\" | \"DELETE\" | \"change {username}\" | \"HELP {command}\" | \"QUIT\""
@@ -211,6 +225,7 @@ inline std::string	logCombatEnded(const std::string& player_name, const std::str
 # define helpGroupInviteCommand	"GROUP INVITE: invite the requested player to your group."
 # define helpGroupJoinCommand	"GROUP JOIN: join the group based of your last invitation."
 # define helpGroupLeaveCommand	"GROUP LEAVE: leave your current group."
+# define helpGroupInfoCommand	"GROUP INFO: get information about your current group."
 
 # define helpCombatAttackCommand	"ATTACK: attack the current enemy with your weapon."
 # define helpCombatActCommand		"ACT: show the list of action OR act with the requested action."
@@ -231,6 +246,7 @@ inline std::string	okDropped(const std::string& item) { return "dropped=" + item
 inline std::string	okRoom(const std::string& room) { return "room=" + room; }
 inline std::string	okEquipped(const std::string& item) { return item + " is now equipped!"; }
 inline std::string	okTalk(const std::string& entity_name, const std::string& text) { return entity_name + ": \"" + text + "\""; }
+
 
 // === COMBAT MESSAGES (sent to the clients) ===
 # define defaultActMessage	"But nothing happened..."
@@ -291,9 +307,10 @@ inline std::string	errCantGiveItem(const std::string& item_id) { return "can't g
 inline std::string	errCantGiveQuantity(const std::string& quantity, int max) { return "invalid quantity '" + quantity + "': expected a number from 1 to " + std::to_string(max) + "."; }
 inline std::string	errInventoryFull(const std::string& player_name) { return player_name + " Inventory full"; }
 
+
 // === ERRORS - TCP LOGS (same info as the TCP_responses.cpp errors) ===
 # define ERR_LOG_MISSING_USERNAME	"missing username."
-# define ERR_LOG_INVALID_USERNAME	"invalid username (3 to 20 characters)."
+# define ERR_LOG_INVALID_USERNAME	"invalid username (3 to 20 characters, no space)."
 # define ERR_LOG_NAME_IN_USE		"username already used by a connected player."
 # define ERR_LOG_NAME_INVALID_GASTER	"user can't use the name \"gaster\"."
 # define ERR_LOG_NAME_INVALID_SANS		"user can't use the name \"sans\"."
@@ -302,12 +319,14 @@ inline std::string	errInventoryFull(const std::string& player_name) { return pla
 # define ERR_LOG_NPC_NO_DIALOGUE	"requested NPC has no dialogue."
 # define ERR_LOG_MISSING_NPC		"missing NPC argument."
 
+
 // === ERRORS - CLIENT CONNECTION ===
 # define ERR_CONNECTION_FAILED		"Connection have failed. Try to reconnect using the \"connect\" command."
 
 inline std::string	errIncorrectPort() { return "Incorrect port. Use: " + std::to_string(SERVER_PORT); }
 inline std::string	errInvalidIp(const std::string& ip) { return "Invalid IP address: " + ip; }
 inline std::string	errConnectionFailed(const std::string& ip, int port) { return "Connection to server failed (" + ip + ":" + std::to_string(port) + ")."; }
+
 
 // === ERRORS - MANAGERS ===
 // -- GasterManager --
@@ -316,6 +335,7 @@ inline std::string	errQuestNotExist(const std::string& quest_id) { return "\"" +
 
 // --- ShopManager --
 inline std::string	errShopItemRemove(const std::string& entity_id, const std::string& item_id) { return "Can't delete \"" + item_id + "\" from \"" + entity_id + "\"."; }
+
 
 // === ERRORS - PARSER (server) ===
 # define STAGE_REASON_NOT_MAP			"not a map"
@@ -338,11 +358,13 @@ inline std::string	stageReasonNotPositive(int last_stage) { return std::to_strin
 inline std::string	stageReasonNotIncreasing(int last_stage, int previous) { return std::to_string(last_stage) + " must be greater than previous stage " + std::to_string(previous) + "."; }
 inline std::string	stageReasonMissingKey(int last_stage) { return "missing dialogue key: " + std::to_string(last_stage); }
 
+
 // === ERRORS - PARSER (gui) ===
 inline std::string	errMissingResource(const std::string& id, const std::string& kind) { return "'" + id + "' missing " + kind + "."; }
 inline std::string	errBadResourceExt(const std::string& id, const std::string& kind, const std::string& allowed) { return "'" + id + "' " + kind + " must be in " + allowed + "."; }
 inline std::string	errCantFindPlayerZone(const std::string& player_name) { return "can't find the zone of player '" + player_name + "'."; }
 inline std::string	errBadMovement(const std::string& player_name, const std::string& player_zone, const std::string& direction) { return "bad direction \"" + direction + "\" for player \"" + player_name + "\" in zone \"" + player_zone + "\"."; }
+
 
 // === ERRORS - OTHER ===
 inline std::string	errRandomGenerationBounds(int min, int max) { return std::to_string(min) + " superior to " + std::to_string(max); }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   commands_game.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 15:59:43 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/16 11:09:44 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,8 +66,8 @@ void	CommandHandler::commandMove(TCPSession& session, std::string& argument) {
 	session.add_msg_to_buffer(getTCP_OK_operation(okRoom(_manager.getPlayerRoom(session.getUsername()))));
 
 	// Sends message that the player enters or leaves the room
-	_evt_handler.TCP_room_event(session, prev_room, true);
-	_evt_handler.TCP_room_event(session, _manager.getPlayerRoom(session.getUsername()), false);
+	_evt_handler.tcpRoomEvent(session, prev_room, true);
+	_evt_handler.tcpRoomEvent(session, _manager.getPlayerRoom(session.getUsername()), false);
 
 	return;
 }
@@ -93,7 +93,7 @@ void	CommandHandler::commandTake(TCPSession& session, std::string& argument) {
 
 	print_server_log_message(session, logPlayerTook(session.getUsername(), argument));
 	session.add_msg_to_buffer(getTCP_OK_operation(okTaken(argument)));
-	_evt_handler.TCP_item_event(session, argument, "", true);
+	_evt_handler.tcpItemEvent(session, argument, "", true);
 	return;
 }
 
@@ -112,7 +112,7 @@ void	CommandHandler::commandDrop(TCPSession& session, std::string& argument) {
 
 	print_server_log_message(session, logPlayerDropped(session.getUsername(), argument));
 	session.add_msg_to_buffer(getTCP_OK_operation(okDropped(argument)));
-	_evt_handler.TCP_item_event(session, argument, item_type, false);
+	_evt_handler.tcpItemEvent(session, argument, item_type, false);
 	return;
 }
 
@@ -246,7 +246,7 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 	ReturnState command_state = _manager.isEnemyType(session.getUsername(), argument);
 	if (command_state == ReturnState::VALID) {
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.initCombat(session.getUsername())));
-		_evt_handler.TCP_combat_event(session, true);
+		_evt_handler.tcpCombatEvent(session, true);
 		commandCombatStatus(session, argument);
 		session.setSubSessionState(SubSessionState::IN_COMBAT);
 	}
@@ -263,7 +263,7 @@ void	CommandHandler::commandStatus(TCPSession &session, std::string &argument, b
 }
 
 
-void	CommandHandler::commandChat(TCPSession &session, std::string &argument, CHAT_SCOPE scope) {
+void	CommandHandler::commandChat(TCPSession &session, std::string &argument, ChatScope scope) {
 	if (argument.empty()) {
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::EMPTY_CHAT_MESSAGE));
 		return;
@@ -282,34 +282,134 @@ void	CommandHandler::commandChat(TCPSession &session, std::string &argument, CHA
 }
 
 
-// TODO
 void	CommandHandler::commandGroupCreate(TCPSession &session, std::string &argument) {
-	std::ignore = argument;
-	session.add_msg_to_buffer("Not implemented yet.");
+	GroupResultReturn result = _manager.createGroup(session.getUsername(), argument);
+
+	if (result.result == GroupReturn::PLAYER_NO_EXIST) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::PLAYER_NOT_FOUND));
+		return;
+	}
+
+	if (result.result == GroupReturn::IN_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::IN_A_GROUP));
+		return;
+	}
+
+	if (result.result == GroupReturn::GROUP_NAME_TAKEN) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::GROUP_NAME_TAKEN));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
 	return;
 }
 
 
-// TODO
 void	CommandHandler::commandGroupInvite(TCPSession &session, std::string &argument) {
-	std::ignore = argument;
-	session.add_msg_to_buffer("Not implemented yet.");
+	if (argument.empty()) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::MISSING_USERNAME));
+		return;
+	}
+
+	GroupResultReturn result = _manager.inviteToGroup(session.getUsername(), argument);
+
+	if (result.result == GroupReturn::PLAYER_NO_EXIST) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::PLAYER_NOT_FOUND));
+		return;
+	}
+
+	if (result.result == GroupReturn::NOT_IN_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NOT_IN_GROUP));
+		return;
+	}
+
+	if (result.result == GroupReturn::PLAYER_INVITED_IN_A_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::ALREADY_IN_GROUP));
+		return;
+	}
+
+	if (result.result == GroupReturn::ALREADY_INVITED) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::ALREADY_INVITED));
+		return;
+	}
+
+	if (result.result == GroupReturn::NOT_LEADER) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NOT_GROUP_LEADER));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
+	_evt_handler.tcpGroupEvent(session, GroupEventType::INVITE, result.members_list, argument);
+
 	return;
 }
 
 
-// TODO
 void	CommandHandler::commandGroupJoin(TCPSession &session, std::string &argument) {
 	std::ignore = argument;
-	session.add_msg_to_buffer("Not implemented yet.");
+
+	GroupResultReturn result = _manager.joinGroup(session.getUsername());
+
+	if (result.result == GroupReturn::IN_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::IN_A_GROUP));
+		return;
+	}
+
+	if (result.result == GroupReturn::NO_INVITATION) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NO_GROUP_INVITATION));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
+	_evt_handler.tcpGroupEvent(session, GroupEventType::JOIN, result.members_list);
+
 	return;
 }
 
 
-// TODO
 void	CommandHandler::commandGroupLeave(TCPSession &session, std::string &argument) {
 	std::ignore = argument;
-	session.add_msg_to_buffer("Not implemented yet.");
+
+	GroupResultReturn result = _manager.leaveGroup(session.getUsername());
+
+	if (result.result == GroupReturn::PLAYER_NO_EXIST) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::PLAYER_NOT_FOUND));
+		return;
+	}
+
+	if (result.result == GroupReturn::NOT_IN_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NOT_IN_GROUP));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
+	_evt_handler.tcpGroupEvent(session, GroupEventType::LEAVE, result.members_list);
+
+	return;
+}
+
+
+void	CommandHandler::commandGroupInfo(TCPSession &session, std::string &argument) {
+	std::ignore = argument;
+
+	GroupResultReturn result = _manager.infoGroup(session.getUsername());
+
+	if (result.result == GroupReturn::PLAYER_NO_EXIST) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::PLAYER_NOT_FOUND));
+		return;
+	}
+
+	if (result.result == GroupReturn::NOT_IN_GROUP) {
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::NOT_IN_GROUP));
+		return;
+	}
+
+	session.add_msg_to_buffer(getTCP_OK_operation(result.success_msg));
+
 	return;
 }
 
@@ -348,6 +448,7 @@ void	CommandHandler::commandHelpGame(TCPSession &session, std::string &argument)
 		case GameCommand::GROUP_INVITE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupInviteCommand));	break;
 		case GameCommand::GROUP_JOIN:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupJoinCommand));	break;
 		case GameCommand::GROUP_LEAVE:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupLeaveCommand));	break;
+		case GameCommand::GROUP_INFO:	session.add_msg_to_buffer(getTCP_OK_operation(helpGroupInfoCommand));	break;
 		case GameCommand::USE_ITEM:		session.add_msg_to_buffer(getTCP_OK_operation(helpUseItemCommand));		break;
 		case GameCommand::TAKE:			session.add_msg_to_buffer(getTCP_OK_operation(helpTakeCommand));		break;
 		case GameCommand::DROP:			session.add_msg_to_buffer(getTCP_OK_operation(helpDropCommand));		break;

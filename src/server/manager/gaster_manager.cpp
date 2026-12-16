@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   gaster_manager.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 15:50:49 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/16 11:13:39 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@
 # include "base_class/entities/Player.hpp"
 # include "base_class/entities/Entity.hpp"
 # include "base_class/items/Item.hpp"
-# include "config/Enums.hpp"
+#include "config/Groups.hpp"
 # include "core/CombatManager.hpp"
 # include "core/QuestManager.hpp"
 # include "core/DialogueManager.hpp"
@@ -140,6 +140,9 @@ bool				GasterManager::disconnectPlayer(const std::string &player_name) {
 	if (_combat_lists.find(player_name) != _combat_lists.end())
 		finishCombat(player_name);
 
+	// if in group, remove from the group
+	removePlayerFromGroup(player);
+
 	// store the player (if he wants to reconnect later)
 	_world_state.old_players[player->getName()] = std::move(_world_state.players[player_name]);
 	_world_state.players.erase(player_name);
@@ -233,50 +236,6 @@ const std::string	GasterManager::getPlayerStatus(const std::string &player_name,
 		result += "\"Magic\": " +std::to_string(player->getMagicValue());
 
 	return result;
-}
-
-
-const std::string	GasterManager::useItem(const std::string &player_name, const std::string &item_name) {
-	Player* player = getPlayer(player_name);
-	if (!player)
-		return "";
-    std::optional<ItemID> item_id = player->getItemIdByName(item_name);
-    if (item_id == std::nullopt) {
-        // Not in the inventory: does this item exist in the game at all?
-        if (_world_data.items.find(item_name) == _world_data.items.end()) {
-            print_log_warn("GasterManager", errCantFindItem(item_name));
-            return ITEM_NO;
-        }
-        print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
-        return ITEM_NO_INVENTORY;
-    }
-
-    Item* item = player->getItem(*item_id);
-
-
-	if (!player->checkItemInInventory(item->getUniqueID())) {
-		print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
-		return ITEM_NO_INVENTORY;
-	}
-
-	std::string result_message = "";
-
-	if (item->getType() == ItemType::WEAPON)
-		result_message = logPlayerUseWeapon(item_name);
-
-	else if (item->getType() == ItemType::KEY)
-		result_message = logPlayerUseKey(item_name);
-
-
-	else {
-		int hp_gained = item->getHP();
-		player->setHealth(std::clamp(player->getHealth() + hp_gained, 0, player->getMaxHealth()));
-		print_log("GasterManager", logCombatItemUsed(player_name, item_name, hp_gained));
-		result_message = logPlayerUseConsumable(item_name, hp_gained);
-		player->removeItemFromInventory(item->getUniqueID());
-	}
-
-	return result_message;
 }
 
 

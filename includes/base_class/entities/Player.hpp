@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/17 16:05:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 14:23:20 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:08:30 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,11 +17,15 @@
 # include <optional>
 # include <unordered_map>
 # include <vector>
+# include <chrono>
 
 # include "Entity.hpp"
 # include "base_class/items/Item.hpp"
 # include "config/Enums.hpp"
 # include "config/Groups.hpp"
+
+
+# define TIME_IN_MIN_BEFORE_GROUP_INVITE_EXPIRE	2
 
 
 // PlayerID for the session
@@ -38,7 +42,10 @@ class Player : public Entity {
 		// Information
 		std::unordered_map<std::string, int>	_dialogue_state;
 		std::string								_current_shop_id;
-		Groups									_group;
+		Groups*									_group = nullptr;
+		Groups*									_pending_invite = nullptr;
+		bool									_has_pending_invite = false;
+		std::chrono::steady_clock::time_point	_invite_expiry;
 
 		// Stats
 		int	_defense = 5;
@@ -63,7 +70,8 @@ class Player : public Entity {
 		int							getMoney() const;
 		const std::string			getCurrentShop() const;
 		int							getMagicValue() const;
-		Groups						getGroup() const;
+		Groups*						getGroup();
+		const Groups*				getGroup() const;
 
 		// --- SETTER ---
 		void	addQuest(const std::string& quest_id);
@@ -96,6 +104,11 @@ class Player : public Entity {
 
 		// --- GROUP SYSTEM ---
 		bool	isInGroup() const;
-		void	addToGroup(Groups& group);
-		void	removeFromGroup(Groups& group);
+		void	addToGroup(Groups* group);
+		void	removeFromGroup(Groups* group);
+		void	inviteToGroup(Groups* group);
+
+		bool	hasGroupInvitation() const;
+		Groups*	getInvitedGroup();
+		void	clearGroupInvitation();
 };

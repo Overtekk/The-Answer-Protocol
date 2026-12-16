@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   tcp_responses.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 15:01:39 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 15:59:25 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/16 11:10:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,13 +20,18 @@ namespace {
 		switch (e) {
 			case TCPErrorCode::COMMAND_NOT_FOUND:		return {127, "COMMAND_NOT_FOUND",		"This command doesn't exist."};
 			case TCPErrorCode::NAME_IN_USE:				return {201, "NAME_IN_USE",				"Requested username already taken."};
-			case TCPErrorCode::INVALID_USERNAME:		return {202, "INVALID_USERNAME",		"Username length is 3-20 characters."};
+			case TCPErrorCode::INVALID_USERNAME:		return {202, "INVALID_USERNAME",		"Username length is 3-20 characters, without space."};
 			case TCPErrorCode::MISSING_USERNAME:		return {203, "MISSING_USERNAME",		"Username is missing after the command."};
 			case TCPErrorCode::MISSING_NPC:				return {204, "MISSING_NPC",				"NPC is missing after the command."};
 			case TCPErrorCode::MISSING_ITEM:			return {205, "MISSING_ITEM",			"Item is missing after the command."};
 			case TCPErrorCode::NO_EXIT:					return {301, "NO_EXIT",					"Invalid movement direction."};
+			case TCPErrorCode::NO_GROUP_INVITATION:		return {400, "NO_GROUP_INVITATION",		"You have no invitation to join a group."};
 			case TCPErrorCode::NOT_IN_GROUP:			return {401, "NOT_IN_GROUP",			"Group operation requires group membership."};
 			case TCPErrorCode::ALREADY_IN_GROUP:		return {402, "ALREADY_IN_GROUP",		"Player already belongs to a group."};
+			case TCPErrorCode::GROUP_NAME_TAKEN:		return {403, "GROUP_NAME_TAKEN",		"A group with this name already exists."};
+			case TCPErrorCode::ALREADY_INVITED:			return {402, "ALREADY_INVITED",			"Player have been invited into another group. Wait please."};
+			case TCPErrorCode::IN_A_GROUP:				return {402, "IN_A_GROUP",				"You already are in a group."};
+			case TCPErrorCode::NOT_GROUP_LEADER:		return {402, "NOT_GROUP_LEADER",		"Only the group leader can invite someone to the group."};
 			case TCPErrorCode::ITEM_NOT_FOUND:			return {404, "ITEM_NOT_FOUND",			"Requested item not available in room."};
 			case TCPErrorCode::ITEM_NOT_IN_INVENTORY:	return {404, "ITEM_NOT_IN_INVENTORY",	"Requested item not in player inventory."};
 			case TCPErrorCode::NPC_NOT_FOUND:			return {404, "NPC_NOT_FOUND",			"Requested NPC not present in room."};

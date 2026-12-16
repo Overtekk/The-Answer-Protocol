@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 11:00:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:15:02 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 10:52:24 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,4 +23,5 @@ struct Groups {
 	std::string				name;
 	Player*					leader = nullptr;
 	std::vector<Player*>	members;
+	std::vector<Player*>	invitation;
 };

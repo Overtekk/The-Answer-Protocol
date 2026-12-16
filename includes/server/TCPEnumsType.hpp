@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:29:29 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 09:38:49 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,9 @@ enum class SessionState { CONNECTED, LOGGING, AUTHENTICATED, CLOSING };
 enum class SubSessionState { MOVING, IN_COMBAT, IN_SHOP };
 enum class OperationState { SUCCESS, WAITING, DECONNEXION, ERROR, NETWORK_ERROR };
 
-enum class CHAT_SCOPE { GLOBAL, LOCAL, GROUP };
+enum class ChatScope { GLOBAL, LOCAL, GROUP };
+enum class GroupEventType { INVITE, JOIN, LEAVE };
+
 
 // === COMMANDHANDLER ===
 enum class HandshakeCommand {
@@ -37,10 +39,11 @@ enum class GameCommand {
 	CHAT_ROOM,
 	CHAT_GROUP,
 	WHO,
-	GROUP_CREATE, //todo
-	GROUP_INVITE, //todo
-	GROUP_JOIN, //todo
-	GROUP_LEAVE, //todo
+	GROUP_CREATE,
+	GROUP_INVITE,
+	GROUP_JOIN,
+	GROUP_LEAVE,
+	GROUP_INFO,
 	USE_ITEM,
 	TAKE,
 	DROP,

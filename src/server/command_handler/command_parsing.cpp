@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 16:19:49 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 17:12:38 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/15 11:35:10 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,6 +132,7 @@ bool	CommandHandler::parseGameCommand(const std::string& cmd_str, GameCommand& c
 		{"GROUP INVITE",		GameCommand::GROUP_INVITE},
 		{"GROUP JOIN",			GameCommand::GROUP_JOIN},
 		{"GROUP LEAVE",		GameCommand::GROUP_LEAVE},
+		{"GROUP INFO",			GameCommand::GROUP_INFO},
 		{"TAKE",				GameCommand::TAKE},
 		{"DROP",				GameCommand::DROP},
 		{"INVENTORY",			GameCommand::INVENTORY},

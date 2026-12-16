@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   TCPError.hpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 14:52:14 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 15:56:54 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/16 11:09:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,9 @@ enum class TCPErrorCode {
 	NAME_IN_USE,				// USERNAME ALREADY USED
 	NO_EXIT,					// NO EXIT IN THIS DIRECTION
 	NOT_IN_GROUP,				// CLIENT NOT IN A GROUP
+	IN_A_GROUP,					// PLAYER IS IN A GROUP
 	ALREADY_IN_GROUP,			// CLIENT ALREADY IN A GROUP
+	GROUP_NAME_TAKEN,			// A GROUP WITH THIS NAME ALREADY EXISTS
 	ITEM_NOT_FOUND,				// ITEM NOT FOUND
 	ITEM_NOT_IN_INVENTORY,		// ITEM NOT IN INVENTORY
 	NPC_NOT_FOUND,				// NPC NOT FOUND
@@ -46,6 +48,9 @@ enum class TCPErrorCode {
 	NO_MONEY,					// NOT ENOUGHT MONEY
 	ENTITY_SPARED,				// ENTITY HAVE BEEN SPARED
 	EMPTY_CHAT_MESSAGE,			// MESSAGE OF PLAYER IS EMPTY
+	NO_GROUP_INVITATION,
+	ALREADY_INVITED,
+	NOT_GROUP_LEADER,
 	INVALID_CHAT_SCOPE,			// SCOPE OF CHAT COMMAND IS INVALID
 	INVENTORY_FULL,				// INVENTORY FULL
 	INVALID_ITEM				// INVALID_ITEM

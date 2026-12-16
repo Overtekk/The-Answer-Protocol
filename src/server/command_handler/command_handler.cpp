@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 14:27:45 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:08:11 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -130,8 +130,10 @@ void	CommandHandler::clearDisconnectedPlayer(TCPSession &session) {
 		return;
 
 	const std::string zone = _manager.getPlayerRoom(player_name);
+	const std::vector<std::string> mates = _manager.getGroupMates(player_name);
 	_manager.disconnectPlayer(session.getUsername());
-	_evt_handler.TCP_spawn_event(player_name, zone, false);
+	_evt_handler.tcpSpawnEvent(player_name, zone, false);
+	_evt_handler.tcpGroupEvent(session, GroupEventType::LEAVE, mates);
 }
 
 
@@ -250,13 +252,14 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 		case GameCommand::USE_ITEM:		commandUseItem(session, argument);		break;
 		case GameCommand::EQUIP:		commandEquip(session, argument);		break;
 		case GameCommand::HELP:			commandHelpGame(session, argument);		break;
-		case GameCommand::CHAT_GLOBAL:	commandChat(session, argument, CHAT_SCOPE::GLOBAL);	break;
-		case GameCommand::CHAT_ROOM:	commandChat(session, argument, CHAT_SCOPE::LOCAL);	break;
-		case GameCommand::CHAT_GROUP:	commandChat(session, argument, CHAT_SCOPE::GROUP);	break;
+		case GameCommand::CHAT_GLOBAL:	commandChat(session, argument, ChatScope::GLOBAL);	break;
+		case GameCommand::CHAT_ROOM:	commandChat(session, argument, ChatScope::LOCAL);	break;
+		case GameCommand::CHAT_GROUP:	commandChat(session, argument, ChatScope::GROUP);	break;
 		case GameCommand::GROUP_CREATE:	commandGroupCreate(session, argument);	break;
 		case GameCommand::GROUP_INVITE:	commandGroupInvite(session, argument);	break;
 		case GameCommand::GROUP_JOIN:	commandGroupJoin(session, argument);	break;
 		case GameCommand::GROUP_LEAVE:	commandGroupLeave(session, argument);	break;
+		case GameCommand::GROUP_INFO:	commandGroupInfo(session, argument);	break;
 		// for the GUI
 		case GameCommand::SHOWMYMONEYPLS: commandGUIShowMoney(session, argument);	break;
 		default:						commandUnknown(session, command);
@@ -415,10 +418,12 @@ void	CommandHandler::commandQuit(TCPSession& session, std::string& argument) {
 
 	if (_manager.checkIfUserExist(player_name)) {
 		const std::string zone = _manager.getPlayerRoom(player_name);
+		const std::vector<std::string> mates = _manager.getGroupMates(player_name);
 
 		// disconnect the player from the world
 		_manager.disconnectPlayer(player_name);
-		_evt_handler.TCP_spawn_event(player_name, zone, false);
+		_evt_handler.tcpSpawnEvent(player_name, zone, false);
+		_evt_handler.tcpGroupEvent(session, GroupEventType::LEAVE, mates);
 	}
 
 	session.setSessionState(SessionState::CLOSING);
@@ -443,6 +448,12 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 	}
 
 	if (argument.length() < 3 || argument.length() > 20) {
+		print_server_log_warning(session, ERR_LOG_INVALID_USERNAME);
+		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::INVALID_USERNAME));
+		return;
+	}
+
+	if (argument.find_first_of(" \t") != std::string::npos) {
 		print_server_log_warning(session, ERR_LOG_INVALID_USERNAME);
 		session.add_msg_to_buffer(getTCP_error(TCPErrorCode::INVALID_USERNAME));
 		return;
@@ -483,7 +494,7 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 	const std::string zone = _manager.getPlayerRoom(player_name);
 
 	print_server_log_message(session, LOG_JOINED_GAME);
-	_evt_handler.TCP_spawn_event(player_name, zone, true);
+	_evt_handler.tcpSpawnEvent(player_name, zone, true);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }
