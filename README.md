@@ -197,6 +197,11 @@ All the RFC codes are defined with their original number and name. The RFC does 
 | 203 | MISSING_USERNAME | `CONNECT` without a username |
 | 204 | MISSING_NPC | Command sent without its NPC argument |
 | 205 | MISSING_ITEM | Command sent without its item argument |
+| 400 | NO_GROUP_INVITATION | `GROUP JOIN` without a valid invitation (none, or expired after 2 minutes) |
+| 402 | IN_A_GROUP | `GROUP CREATE` or `GROUP JOIN` while already in a group |
+| 402 | ALREADY_INVITED | The invited player already has a pending invitation |
+| 402 | NOT_GROUP_LEADER | `GROUP INVITE` sent by a member who is not the leader |
+| 403 | GROUP_NAME_TAKEN | `GROUP CREATE` with the name of an existing group |
 | 404 | PLAYER_NOT_FOUND | Player not found |
 | 404 | ROOM_NOT_FOUND | Room not found |
 | 404 | QUEST_NOT_FOUND | Quest not found |
@@ -210,6 +215,7 @@ All the RFC codes are defined with their original number and name. The RFC does 
 | 501 | NOT_YOURN_TURN | Command sent during the enemy turn |
 | 502 | ALREADY_IN_COMBAT | The enemy is already fighting another player |
 | 600 | NO_MONEY | Not enough money |
+| 700 | EMPTY_CHAT_MESSAGE | `CHAT` without a message |
 | 900 | CONNEXION ERROR | Disconnected from the server (shares the code of `CONNECTION_FAILED`) |
 | 904 | SYSTEM_ERROR | The server cannot start because of a system error |
 
@@ -226,6 +232,18 @@ All the RFC codes are defined with their original number and name. The RFC does 
 - Formats are more descriptive than in the RFC, for example `EVT ROOM PRESENCE ENTER: player <name> entered <room>`.
 - `EVT STATS players=<n>` counts the players of the room, not of the whole server.
 - Added events: `EVT TAKE ITEM` and `EVT DROP ITEM`, so players of a room see the items change.
+- Group events are sent only to the concerned players:
+
+| Event | Sent to | When |
+| :---- | :------ | :--- |
+| `EVT GROUP INVITE: <invited> has received an invite to join your group by <leader>` | The invited player | After a successful `GROUP INVITE` |
+| `EVT GROUP JOIN: <player> has joined the group` | The other members of the group | After a successful `GROUP JOIN` |
+| `EVT GROUP LEAVE: <player> has left the group` | The remaining members of the group | After `GROUP LEAVE`, `QUIT`, or a lost connection |
+
+- `GROUP CREATE` accepts an optional name (the RFC has none). Group names are unique.
+- Only the leader can invite. A player who is already in a group cannot be invited.
+- An invitation expires after **2 minutes**. A player has only one pending invitation at a time, and a new one is accepted once the previous one has expired.
+- When the leader leaves, the first remaining member becomes the leader. When the last member leaves, the group is deleted.
 
 ---
 
@@ -266,11 +284,12 @@ Shown when connecting with the username of a saved player.
 | `QUEST <quest id>` | Describe one of your quests |
 | `QUESTS` | List your quests |
 | `STATUS` | Show your health and defense |
-| `CHAT <GLOBAL\|ROOM\|GROUP> <message>` | **TODO** |
-| `GROUP CREATE` | **TODO** |
-| `GROUP INVITE <username>` | **TODO** |
-| `GROUP JOIN` | **TODO** |
-| `GROUP LEAVE` | **TODO** |
+| `CHAT <GLOBAL\|ROOM\|GROUP> <message>` | Send a message to everyone, to the players of your room, or to your group |
+| `GROUP CREATE [name]` | Create a group (default name: `<username>'s group`) |
+| `GROUP INVITE <username>` | Invite a player to your group (leader only) |
+| `GROUP JOIN` | Join the group of your last invitation |
+| `GROUP LEAVE` | Leave your group |
+| `GROUP INFO` | Show the name, the leader and the members of your group |
 | `HELP [command]` | List the commands or explain one |
 | `QUIT` | Leave the game |
 
@@ -461,6 +480,27 @@ Both players start in the same room, **Cyber City** (`spawn`). Restart the serve
 | kris: `drop sugar` | frisk receives an `EVT DROP ITEM` event, and can take it |
 | Close frisk's client with `quit`, then `who` | frisk is not listed anymore |
 | Start it again and type `connect frisk` | The server proposes `KEEP`, `DELETE` or `CHANGE` |
+
+### Groups
+Start three clients: kris, frisk and a third player (`susie`).
+
+| Step | Expected result |
+| :--- | :-------------- |
+| kris: `group invite frisk` | `ERR 401 NOT_IN_GROUP` |
+| kris: `group create team` | `OK` |
+| kris: `group create team` | `ERR 402 IN_A_GROUP` |
+| frisk: `group create team` | `ERR 403 GROUP_NAME_TAKEN` |
+| frisk: `group invite kris` | `ERR 401 NOT_IN_GROUP` |
+| kris: `group invite frisk` | `OK`, frisk receives `EVT GROUP INVITE` |
+| susie: `group create team2`, then `group invite frisk` | `ERR 402 ALREADY_INVITED` |
+| frisk: `group join` | `OK`, kris receives `EVT GROUP JOIN` |
+| frisk: `group invite susie` | `ERR 402 NOT_GROUP_LEADER` |
+| kris: `group info` | Name, leader and the two members |
+| kris: `chat group hello` | frisk receives `<kris> hello`, susie receives nothing |
+| frisk: `group leave` | kris receives `EVT GROUP LEAVE` |
+| frisk: `group join` | `ERR 400 NO_GROUP_INVITATION` |
+| kris: `group invite frisk`, wait 2 minutes, frisk: `group join` | `ERR 400 NO_GROUP_INVITATION` (expired) |
+| kris: `group invite frisk`, frisk: `group join`, then close frisk's client | kris receives `EVT GROUP LEAVE` |
 
 
 ### Combat System
