@@ -6,13 +6,15 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 09:26:13 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/16 09:34:30 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 09:36:35 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <string>
 # include <vector>
 # include <cstddef>
+# include <memory>
+# include <unordered_map>
 # include <nlohmann/json.hpp>
 
 # include "server/TCPEvent.hpp"
@@ -46,6 +48,7 @@ void TCPEvent::updateEvents(std::unordered_map<int, std::unique_ptr<TCPSession>>
 		_sessions_list.push_back(session);
 	}
 }
+
 
 // * Handles Room Events. *
 void TCPEvent::tcpRoomEvent(TCPSession& session, const std::string& zone_name, bool leave) {
@@ -91,6 +94,7 @@ void TCPEvent::tcpGroupEvent(TCPSession& session, std::string& group_name) { // 
 	session.add_msg_to_buffer(GroupLeaveEvent(session.getUsername(), group_name));
 }
 
+
 // * Handles Stats Event. *
 std::string TCPEvent::tcpStatsEvent(const std::string& player_name, const std::string& zone_name, bool spawn) {
 	int	count = 0;
@@ -109,6 +113,7 @@ std::string TCPEvent::tcpStatsEvent(const std::string& player_name, const std::s
 
 	return StatsPlayersEvent(std::to_string(count));
 }
+
 
 // * Handles Item Events *
 void TCPEvent::tcpItemEvent(TCPSession& session, const std::string& item_name, std::string item_type, bool take) {
@@ -132,6 +137,7 @@ void TCPEvent::tcpItemEvent(TCPSession& session, const std::string& item_name, s
 			other.player_session->add_msg_to_buffer(event);
 	}
 }
+
 
 // * Handles Spawn Event. *
 void TCPEvent::tcpSpawnEvent(const std::string& player_name, const std::string& player_zone, bool spawn) {
@@ -160,6 +166,7 @@ void TCPEvent::tcpSpawnEvent(const std::string& player_name, const std::string& 
 	}
 }
 
+
 // * Handles Combat Events. *
 void TCPEvent::tcpCombatEvent(TCPSession& session, bool start) {
 	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
@@ -183,6 +190,7 @@ void TCPEvent::tcpCombatEvent(TCPSession& session, bool start) {
 	}
 }
 
+
 // * Handles Death Event. *
 void TCPEvent::tcpDeathEvent(TCPSession& session) {
 	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
@@ -199,6 +207,7 @@ void TCPEvent::tcpDeathEvent(TCPSession& session) {
 			other.player_session->add_msg_to_buffer(event);
 	}
 }
+
 
 // === UTILS ===
 // * Retrieves the item type *
