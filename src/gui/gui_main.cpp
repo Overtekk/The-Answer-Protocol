@@ -6,13 +6,12 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 11:11:01 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/14 16:22:59 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # define HOXML_IMPLEMENTATION
 # define RAYTMX_IMPLEMENTATION
-# include "raytmx.h"
 
 # include <string>
 # include <poll.h>
@@ -87,7 +86,7 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 
 	// Setup the first room
 	connection.send_commande("LOOK --details", Commande::LOOK);
-	while (room.updateRoomState() == false) {
+	while (room.setFirstRoom() == false) {
 		connection.recive();
 	}
 

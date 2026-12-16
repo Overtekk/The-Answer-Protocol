@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 15:01:39 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 11:01:31 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:10:17 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,18 +38,20 @@ namespace {
 			case TCPErrorCode::PLAYER_NOT_FOUND:		return {404, "PLAYER_NOT_FOUND",		"The player can't be found."};
 			case TCPErrorCode::ROOM_NOT_FOUND:			return {404, "ROOM_NOT_FOUND",			"The room can't be found."};
 			case TCPErrorCode::QUEST_NOT_FOUND:			return {404, "QUEST_NOT_FOUND",			"The requested quest can't be found."};
+			case TCPErrorCode::INVALID_ITEM:			return {405, "INVALID_ITEM",			"Item doesn't exist."};
 			case TCPErrorCode::NPC_NOT_HOSTILE:			return {405, "NPC_NOT_HOSTILE",			"NPC cannot be attacked (not an enemy)."};
 			case TCPErrorCode::ENTITY_SPARED:			return {405, "ENTITY_SPARED",			"Entity have been spared. Cannot attack it."};
 			case TCPErrorCode::NPC_NOT_SHOP:			return {405, "NPC_NOT_SHOP",			"NPC is not a shop."};
 			case TCPErrorCode::NO_QUEST_AVAILABLE:		return {406, "NO_QUEST_AVAILABLE",		"NPC has no quests or quest already completed."};
 			case TCPErrorCode::NPC_NO_DIALOGUE:			return {407, "NPC_NO_DIALOGUE",			"It doesn't want to speak."};
+			case TCPErrorCode::INVENTORY_FULL:			return {408, "INVENTORY_FULL",			"Inventory is full."};
 			case TCPErrorCode::ITEM_NOT_WEAPON:			return {409, "ITEM_NOT_WEAPON",			"Item requested is not a weapon."};
 			case TCPErrorCode::NOT_IN_COMBAT:			return {500, "NOT_IN_COMBAT",			"You are not in a combat currently."};
 			case TCPErrorCode::NOT_YOUR_TURN:			return {501, "NOT_YOURN_TURN",			"It's not your turn. Be patient."};
 			case TCPErrorCode::ALREADY_IN_COMBAT:		return {502, "ALREADY_IN_COMBAT",		"This entity is already in a combat."};
 			case TCPErrorCode::NO_MONEY:				return {600, "NO_MONEY",				"You don't have enought money."};
 			case TCPErrorCode::EMPTY_CHAT_MESSAGE:		return {700, "EMPTY_CHAT_MESSAGE",		"Write a least 1 character. Empty message is not fun."};
-			case TCPErrorCode::INVALID_ChatScope:		return {701, "INVALID_ChatScope",		"Invalid scope. Valid scope: GLOBAL, ROOM, GROUP"};
+			case TCPErrorCode::INVALID_CHAT_SCOPE:		return {701, "INVALID_CHAT_SCOPE",		"Invalid scope. Valid scope: GLOBAL, ROOM, GROUP"};
 			case TCPErrorCode::CONNECTION_FAILED:		return {900, "CONNECTION_FAILED",		"Connection establishment failed."};
 			case TCPErrorCode::CONNEXION_ERROR:			return {900, "CONNEXION ERROR",			"You have been disconnected."};
 			case TCPErrorCode::SEND_FAILED:				return {901, "SEND_FAILED",				"Message transmission failed."};

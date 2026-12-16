@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/14 11:17:09 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/14 16:09:46 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -258,6 +258,31 @@ const std::string	ServerLink::getDropReply() {
 	return (line);
 }
 
+const std::string	ServerLink::getUseItemReply() {
+	if (this->lines.empty() == true) { return ("");}
+
+	// if the commande is not the use item response
+	if (this->lines.front().find("OK You used") != 0) {
+		// and if there is no use item error msg
+		std::string	err_msg1 = getTCP_error(TCPErrorCode::ITEM_NOT_IN_INVENTORY);
+		std::string	err_msg2 = getTCP_error(TCPErrorCode::INVALID_ITEM);
+		if (this->lines.front() != err_msg1.substr(0, err_msg1.size() - 2) and this->lines.front() != err_msg2.substr(0, err_msg2.size() - 2)) {
+			// this is not our message
+			return ("");
+		}
+	}
+
+	if (this->debug == true) {std::cout << "[DEBUG] Use Item responce = [" << this->lines.front() << "]\n"; }
+
+	// get the command result ad pop it
+	std::string line = std::move(this->lines.front());
+	this->lines.pop();
+
+	// remove the commande TAKE from the commande_log to recall it later if needed
+	_commande_log.erase(std::remove(_commande_log.begin(), _commande_log.end(), Commande::USE_ITEM), _commande_log.end());
+	return (line);
+}
+
 const std::string	ServerLink::look() {
 	// if look was already sent by someone we will wait the next call
 	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::LOOK) <= 0) {
@@ -296,7 +321,15 @@ const std::string	ServerLink::drop(const std::string &item_id) {
 	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::DROP) <= 0) {
 		this->send_commande("DROP " + item_id, Commande::DROP);
 	}
-	return (this->getInventoryReply());
+	return (this->getDropReply());
+}
+
+const std::string	ServerLink::useItem(const std::string &item_id) {
+	// if use item was already sent by someone we will wait the next call
+	if (std::count(_commande_log.begin(), _commande_log.end(), Commande::USE_ITEM) <= 0) {
+		this->send_commande("USE ITEM " + item_id, Commande::USE_ITEM);
+	}
+	return (this->getUseItemReply());
 }
 
 bool				ServerLink::isConnected() const

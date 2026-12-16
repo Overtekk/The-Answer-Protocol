@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/17 16:05:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 13:39:06 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:08:30 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,15 +84,16 @@ class Player : public Entity {
 		void	setCurrentShop(const std::string& entity_id);
 
 		// --- INVENTORY SYSTEM ---
-		Item* 			addItemToInventory(Item* item);
-		Item* 			popItemFromInventory(ItemID id);
-		bool			removeItemFromInventory(ItemID id);
-		const Item*		getItem(ItemID id) const;
-		Item* 			getItem(ItemID id);
+		Item* 					addItemToInventory(Item* item);
+		Item* 					popItemFromInventory(ItemID id);
+		bool					removeItemFromInventory(ItemID id);
+		const Item*				getItem(ItemID id) const;
+		Item* 					getItem(ItemID id);
 		std::optional<ItemID>	getItemIdByName(const std::string& name) const;
-		bool 			checkItemInInventory(ItemID id) const;
-		std::string		getItemInInventory(bool add_details) const;
-		std::string		getConsumableInInventory() const;
+		int						getInventorySize();
+		bool 					checkItemInInventory(ItemID id) const;
+		std::string				getItemInInventory(bool add_details) const;
+		std::string				getConsumableInInventory() const;
 
 		Item*			getEquippedWeapon() const;
 		void			setEquippedWeapon(Item* new_weapon);

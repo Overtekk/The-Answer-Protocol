@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 10:44:45 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:09:44 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -177,7 +177,7 @@ void	CommandHandler::commandUseItem(TCPSession& session, std::string& argument) 
 	}
 
 	else if (result == "ITEM NO") {
-		session.add_msg_to_buffer((getTCP_error(TCPErrorCode::ITEM_NOT_FOUND)));
+		session.add_msg_to_buffer((getTCP_error(TCPErrorCode::INVALID_ITEM)));
 		return;
 	}
 

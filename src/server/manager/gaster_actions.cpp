@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:15:47 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 10:49:06 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:13:49 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,7 @@
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 # include "utils/utils.h"
+# include "config/config.hpp"
 
 
 // ==========
@@ -114,6 +115,11 @@ ReturnState			GasterManager::takeItem(const std::string& player_name, const std:
 		return ReturnState::ITEM_NOT_IN_PLAYER_ROOM;
 	}
 
+	if (player->getInventorySize() >= MAX_ITEMS_IN_INVENTORY) {
+		print_log_warn("GasterManager",errInventoryFull(player_name));
+		return ReturnState::INVENTORY_FULL;
+	}
+
 	// Pop item from the room
 	Item* item_room = player_room->popItem(item->getUniqueID());
 
@@ -161,14 +167,19 @@ const std::string	GasterManager::useItem(const std::string &player_name, const s
 	Player* player = getPlayer(player_name);
 	if (!player)
 		return "";
-
 	std::optional<ItemID> item_id = player->getItemIdByName(item_name);
 	if (item_id == std::nullopt) {
-		print_log_warn("GasterManager", errCantFindItem(item_name));
-		return ITEM_NO;
+		// Not in the inventory: does this item exist in the game at all?
+		if (_world_data.items.find(item_name) == _world_data.items.end()) {
+			print_log_warn("GasterManager", errCantFindItem(item_name));
+			return ITEM_NO;
+		}
+		print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));
+		return ITEM_NO_INVENTORY;
 	}
 
 	Item* item = player->getItem(*item_id);
+
 
 	if (!player->checkItemInInventory(item->getUniqueID())) {
 		print_log_warn("GasterManager", errItemNotInInventory(player_name, item_name));

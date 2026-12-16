@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:39:30 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 10:49:18 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 11:13:39 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -237,7 +237,6 @@ const std::string	GasterManager::getPlayerStatus(const std::string &player_name,
 
 	return result;
 }
-
 
 
 // ===========
