@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 13:02:00 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 09:34:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -131,7 +131,7 @@ void	CommandHandler::clearDisconnectedPlayer(TCPSession &session) {
 
 	const std::string zone = _manager.getPlayerRoom(player_name);
 	_manager.disconnectPlayer(session.getUsername());
-	_evt_handler.TCP_spawn_event(player_name, zone, false);
+	_evt_handler.tcpSpawnEvent(player_name, zone, false);
 }
 
 
@@ -419,7 +419,7 @@ void	CommandHandler::commandQuit(TCPSession& session, std::string& argument) {
 
 		// disconnect the player from the world
 		_manager.disconnectPlayer(player_name);
-		_evt_handler.TCP_spawn_event(player_name, zone, false);
+		_evt_handler.tcpSpawnEvent(player_name, zone, false);
 	}
 
 	session.setSessionState(SessionState::CLOSING);
@@ -484,7 +484,7 @@ void	CommandHandler::commandConnect(TCPSession& session, std::string& argument) 
 	const std::string zone = _manager.getPlayerRoom(player_name);
 
 	print_server_log_message(session, LOG_JOINED_GAME);
-	_evt_handler.TCP_spawn_event(player_name, zone, true);
+	_evt_handler.tcpSpawnEvent(player_name, zone, true);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }

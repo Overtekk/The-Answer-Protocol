@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 09:26:13 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/15 13:58:34 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 09:34:30 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,7 @@ void TCPEvent::updateEvents(std::unordered_map<int, std::unique_ptr<TCPSession>>
 }
 
 // * Handles Room Events. *
-void TCPEvent::TCP_room_event(TCPSession& session, const std::string& zone_name, bool leave) {
+void TCPEvent::tcpRoomEvent(TCPSession& session, const std::string& zone_name, bool leave) {
 	std::string	event;
 
 	// Retrieve the event
@@ -57,7 +57,7 @@ void TCPEvent::TCP_room_event(TCPSession& session, const std::string& zone_name,
 	else
 		event = EnterRoomEvent(session.getUsername(), zone_name);
 
-	std::string	stats = TCP_stats_event(session.getUsername(), zone_name, false);
+	std::string	stats = tcpStatsEvent(session.getUsername(), zone_name, false);
 
 	// Sends event to every players in the room
 	for (const SessionDetails& other : _sessions_list) {
@@ -74,13 +74,13 @@ void TCPEvent::TCP_room_event(TCPSession& session, const std::string& zone_name,
 }
 
 // * Handles Global Event. *
-// void TCPEvent::TCP_global_event(TCPSession& session) { // todo
+// void TCPEvent::tcpGlobalEvent(TCPSession& session) { // todo
 // 	;
 // }
 
 
 // * Handle Group Events. *
-void TCPEvent::TCP_group_event(TCPSession& session, std::string& group_name) { // todo
+void TCPEvent::tcpGroupEvent(TCPSession& session, std::string& group_name) { // todo
 	// Player receives an invite
 	session.add_msg_to_buffer(GroupInviteEvent(session.getUsername(), group_name));
 
@@ -92,7 +92,7 @@ void TCPEvent::TCP_group_event(TCPSession& session, std::string& group_name) { /
 }
 
 // * Handles Stats Event. *
-std::string TCPEvent::TCP_stats_event(const std::string& player_name, const std::string& zone_name, bool spawn) {
+std::string TCPEvent::tcpStatsEvent(const std::string& player_name, const std::string& zone_name, bool spawn) {
 	int	count = 0;
 
 	// Counts the players in the same room
@@ -111,7 +111,7 @@ std::string TCPEvent::TCP_stats_event(const std::string& player_name, const std:
 }
 
 // * Handles Item Events *
-void TCPEvent::TCP_item_event(TCPSession& session, const std::string& item_name, std::string item_type, bool take) {
+void TCPEvent::tcpItemEvent(TCPSession& session, const std::string& item_name, std::string item_type, bool take) {
 	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
 
 	std::string	event;
@@ -134,8 +134,8 @@ void TCPEvent::TCP_item_event(TCPSession& session, const std::string& item_name,
 }
 
 // * Handles Spawn Event. *
-void TCPEvent::TCP_spawn_event(const std::string& player_name, const std::string& player_zone, bool spawn) {
-	std::string	stats = TCP_stats_event(player_name, player_zone, spawn);
+void TCPEvent::tcpSpawnEvent(const std::string& player_name, const std::string& player_zone, bool spawn) {
+	std::string	stats = tcpStatsEvent(player_name, player_zone, spawn);
 	std::string	event;
 
 	if (spawn == true)
@@ -161,7 +161,7 @@ void TCPEvent::TCP_spawn_event(const std::string& player_name, const std::string
 }
 
 // * Handles Combat Events. *
-void TCPEvent::TCP_combat_event(TCPSession& session, bool start) {
+void TCPEvent::tcpCombatEvent(TCPSession& session, bool start) {
 	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
 	std::string	event;
 
@@ -184,7 +184,7 @@ void TCPEvent::TCP_combat_event(TCPSession& session, bool start) {
 }
 
 // * Handles Death Event. *
-void TCPEvent::TCP_death_event(TCPSession& session) {
+void TCPEvent::tcpDeathEvent(TCPSession& session) {
 	std::string	zone_name = _manager.getPlayerRoom(session.getUsername());
 	std::string	event = DeathEvent(session.getUsername());
 

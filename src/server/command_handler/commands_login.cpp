@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 10:04:24 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:04:55 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 09:34:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,7 @@ void	CommandHandler::commandLoggingUsernameKeep(TCPSession& session, std::string
 
 	const std::string zone = _manager.getPlayerRoom(wanted_name);
 	print_server_log_message(session, LOG_JOINED_GAME);
-	_evt_handler.TCP_spawn_event(wanted_name, zone, true);
+	_evt_handler.tcpSpawnEvent(wanted_name, zone, true);
 	session.add_msg_to_buffer(getTCP_OK_operation(SERVER_OK_CONNECTED));
 	return;
 }

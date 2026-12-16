@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:40:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:02:49 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 09:34:21 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,13 +44,13 @@ bool	CommandHandler::manageCombatTurn(TCPSession& session) {
 void	CommandHandler::manageCombatResult(TCPSession &session, CombatStatus& result, std::string& argument, const std::string& rewards) {
 	if (result == CombatStatus::PLAYER_LOSE) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_COMBAT_LOSE));
-		_evt_handler.TCP_death_event(session);
+		_evt_handler.tcpDeathEvent(session);
 		session.setSubSessionState(SubSessionState::MOVING);
 		return;
 	}
 	else if (result == CombatStatus::ENTITY_LOSE) {
 		session.add_msg_to_buffer(getTCP_OK_operation(ACT_COMBAT_WON));
-		_evt_handler.TCP_combat_event(session, false);
+		_evt_handler.tcpCombatEvent(session, false);
 
 		if (!rewards.empty())
 			session.add_msg_to_buffer(getTCP_OK_operation(rewards));
@@ -66,7 +66,7 @@ void	CommandHandler::manageCombatResult(TCPSession &session, CombatStatus& resul
 
 void	CommandHandler::manageCombatFinish(TCPSession &session) {
 	_manager.finishCombat(session.getUsername());
-	_evt_handler.TCP_combat_event(session, false);
+	_evt_handler.tcpCombatEvent(session, false);
 	session.setSubSessionState(SubSessionState::MOVING);
 }
 

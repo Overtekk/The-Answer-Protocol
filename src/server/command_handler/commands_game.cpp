@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 15:24:24 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 09:34:30 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,8 +66,8 @@ void	CommandHandler::commandMove(TCPSession& session, std::string& argument) {
 	session.add_msg_to_buffer(getTCP_OK_operation(okRoom(_manager.getPlayerRoom(session.getUsername()))));
 
 	// Sends message that the player enters or leaves the room
-	_evt_handler.TCP_room_event(session, prev_room, true);
-	_evt_handler.TCP_room_event(session, _manager.getPlayerRoom(session.getUsername()), false);
+	_evt_handler.tcpRoomEvent(session, prev_room, true);
+	_evt_handler.tcpRoomEvent(session, _manager.getPlayerRoom(session.getUsername()), false);
 
 	return;
 }
@@ -93,7 +93,7 @@ void	CommandHandler::commandTake(TCPSession& session, std::string& argument) {
 
 	print_server_log_message(session, logPlayerTook(session.getUsername(), argument));
 	session.add_msg_to_buffer(getTCP_OK_operation(okTaken(argument)));
-	_evt_handler.TCP_item_event(session, argument, "", true);
+	_evt_handler.tcpItemEvent(session, argument, "", true);
 	return;
 }
 
@@ -112,7 +112,7 @@ void	CommandHandler::commandDrop(TCPSession& session, std::string& argument) {
 
 	print_server_log_message(session, logPlayerDropped(session.getUsername(), argument));
 	session.add_msg_to_buffer(getTCP_OK_operation(okDropped(argument)));
-	_evt_handler.TCP_item_event(session, argument, item_type, false);
+	_evt_handler.tcpItemEvent(session, argument, item_type, false);
 	return;
 }
 
@@ -246,7 +246,7 @@ void	CommandHandler::commandAttack(TCPSession &session, std::string& argument) {
 	ReturnState command_state = _manager.isEnemyType(session.getUsername(), argument);
 	if (command_state == ReturnState::VALID) {
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.initCombat(session.getUsername())));
-		_evt_handler.TCP_combat_event(session, true);
+		_evt_handler.tcpCombatEvent(session, true);
 		commandCombatStatus(session, argument);
 		session.setSubSessionState(SubSessionState::IN_COMBAT);
 	}
