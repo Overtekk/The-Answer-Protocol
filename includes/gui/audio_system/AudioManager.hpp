@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 09:19:11 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/15 13:58:41 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/17 11:23:10 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,25 +38,23 @@ class AudioManager {
 				CloseAudioDevice();
 		};
 
-		// Load/Unload Music and SFX
+		// Load/Unload Music and SFX || Location will be changed
 		void	loadSFX(std::string sfx_name, std::string sfx_path);
 		void	unloadSFX(Sound sfx);
 
 		void	loadMusic(std::string music_name, std::string music_path);
 		void	unloadMusic(Music music);
 
-		// Play Music and SFX
-		void	playSFX(Sound sfx);
-		void	playMusic(Music music);
-		void	stopMusic(Music music);
-
-		// Volume Control
-		void	setMusicVolume(Music music, float volume);
-
-		// Pause/Resume Music
-		void	PauseMusic(Music music);
-		void	ResumeMusic(Music music);
+		// Music Control
+		void	playMusic(Music music, float volume, float pitch);
+		void	playSFX(Sound sfx, float volume, float pitch);
+		void	pauseMusic(Music music);
+		void	resumeMusic(Music music);
+		void	stopMusic(Music music, float fade);
 
 		// Update
 		void	updateMusic(Music music);
+
+		// Volume Control
+		void	setVolume(Music music, float volume);
 };
