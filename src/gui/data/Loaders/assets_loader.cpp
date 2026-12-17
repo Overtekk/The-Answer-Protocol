@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   assets_loader.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 13:21:45 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/10 10:18:56 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/17 16:39:48 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,26 @@ Texture2D  &LoadSprite(LoadedAssets& assets, const std::string &path) {
     return (assets.assets.sprites.at(path));
 }
 
+Sound	&LoadSound(LoadedAssets& assets, const std::string &path) {
+    // if assets not already loaded
+    if (assets.assets.sounds.find(path) == assets.assets.sounds.end()){
+        assets.assets.sounds.emplace(path, LoadSound(path.c_str()));
+
+        std::cout << "LOADED [" << path << "]\n";
+    }
+    return (assets.assets.sounds.at(path));
+}
+
+Music	&LoadMusic(LoadedAssets& assets, const std::string &path) {
+    // if assets not already loaded
+    if (assets.assets.musics.find(path) == assets.assets.musics.end()){
+        assets.assets.musics.emplace(path, LoadMusicStream(path.c_str()));
+
+        std::cout << "LOADED [" << path << "]\n";
+    }
+    return (assets.assets.musics.at(path));
+}
+
 bool LoadAssets(WorldConfig& config, LoadedAssets& assets) {
     std::cout << "\n";
 
@@ -61,6 +81,34 @@ bool LoadAssets(WorldConfig& config, LoadedAssets& assets) {
             LoadTile(assets, loc.tile_map)}
         );
         if (assets.tile_maps[name] == nullptr) {
+            UnloadAssets(assets);
+            return (false);
+        }
+    }
+
+    // Load Musics
+    for (const auto &[name, music] : config.music) {
+        Music loaded_music = LoadMusic(assets, music.path);
+
+        assets.musics.insert(
+            {name,
+            loaded_music}
+        );
+        if (!IsMusicValid(loaded_music)) {
+            UnloadAssets(assets);
+            return (false);
+        }
+    }
+
+    // Load Sounds
+    for (const auto &[name, sound] : config.sound) {
+        Sound loaded_sound = LoadSound(assets, sound.path);
+
+        assets.sounds.insert(
+            {name,
+            loaded_sound}
+        );
+        if (!IsSoundValid(loaded_sound)) {
             UnloadAssets(assets);
             return (false);
         }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   assets_unloader.cpp                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 14:04:20 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/10 10:19:05 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/17 16:54:43 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,13 +17,25 @@
 
 void UnloadAssets(LoadedAssets& assets) {
     for (auto loaded_sprites : assets.assets.sprites) {
-       UnloadTexture(loaded_sprites.second);
+        UnloadTexture(loaded_sprites.second);
     }
 
     for (auto loaded_tiles_map : assets.assets.tile_maps) {
-       UnloadTMX(loaded_tiles_map.second);
+        UnloadTMX(loaded_tiles_map.second);
+    }
+
+    for (auto loaded_musics : assets.assets.musics) {
+        UnloadMusicStream(loaded_musics.second);
+    }
+
+    for (auto loaded_sounds : assets.assets.sounds) {
+        UnloadSound(loaded_sounds.second);
     }
     assets.sprites.clear();
     assets.tile_maps.clear();
-    UnloadFont(assets.font);
+    assets.musics.clear();
+    assets.sounds.clear();
+
+    if (IsFontValid(assets.font))
+        UnloadFont(assets.font);
 }

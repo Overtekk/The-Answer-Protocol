@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   config_messages.h                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 14:25:27 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/17 15:30:21 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -346,3 +346,5 @@ inline std::string	errBadMovement(const std::string& player_name, const std::str
 
 // === ERRORS - OTHER ===
 inline std::string	errRandomGenerationBounds(int min, int max) { return std::to_string(min) + " superior to " + std::to_string(max); }
+inline std::string	warnInvalidSound() { return "Invalid sound"; }
+inline std::string	warnInvalidMusic() { return "Invalid music"; }
