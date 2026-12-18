@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:34 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/16 16:39:40 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/18 11:19:03 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,7 @@
 # include "server/TCPSocket.hpp"
 # include "protocol/TCPError.hpp"
 # include "server/TCPEnumsType.hpp"
+# include "gui/connection/event_struct.h"
 
 enum class Commande {
 	CONNECT,
@@ -53,16 +54,28 @@ class ServerLink
 		const std::vector<TCPErrorCode>	_getCommandErrors(const Commande &command);
 
 	public:
-		std::deque<Commande>							commande_log;
-		std::queue<std::string>							lines;
-		std::unordered_map<EventType, std::deque<int>>	events;
-		bool											debug;
+		std::deque<Commande>									commande_log;
+		std::queue<std::string>									lines;
+		std::unordered_map<EventType, std::deque<EventData>>	events;
+		bool													debug;
 
         ServerLink(int argc, char** argv, bool debug = false);
         ~ServerLink();
 
 		// recive all data sent by the server
 		void 							recive();
+
+	//=========================================================================
+	//=============================   EVENT  ==================================
+	//=========================================================================
+
+	bool							hasEvent(EventType type);
+
+	void							addEvent(std::string line);
+
+	std::vector<EventData*>			getEvent(EventType type);
+
+	void							clearEvents();
 
 	//=========================================================================
 	//=============================   SEND   ==================================

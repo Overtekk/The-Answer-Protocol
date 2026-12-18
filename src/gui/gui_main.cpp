@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 16:54:05 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/18 16:29:18 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@
 # include "gui/HUD/TextBoxs/TextBoxManager.hpp"
 # include "gui/HUD/MainHUD.hpp"
 # include "gui/connection/ServerLink.hpp"
+# include "server/TCPEnumsType.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "gui/data/VisualWorldState.hpp"
 # include "gui/GameCamera.hpp"
@@ -33,7 +34,7 @@
 # include "utils/gui.h"
 
 
-
+void	debugEvent(ServerLink &connection, EventType type);
 
 static int gui_parser(WorldConfig& world_data) {
 	YAML::Node root = load_file(DATA_PATH);
@@ -95,6 +96,7 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
     while (!WindowShouldClose())
     {
 		connection.recive();
+
 		camera.update(room.getCurrentRoom());
 		TextBoxManager::access().updatedTextBoxes();
 
@@ -122,6 +124,8 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 			TextBoxManager::access().drawTextBoxes();
 
         EndDrawing();
+
+		connection.clearEvents();
     }
 
 	UnloadAssets(assets);
@@ -139,3 +143,15 @@ int main(int argc, char** argv) {
 	return (1);
 }
 
+void	debugEvent(ServerLink &connection, EventType type) {
+	if (connection.hasEvent(type) == true) {
+		for (auto evt_data: connection.getEvent(type)) {
+			std::cout << "\nEVT REPLY("<< event_to_string(type) << ") = [" << evt_data->raw << "\n";
+			std::cout << "DATA PARSED:\n";
+			for (auto data_parsed: evt_data->data) {
+				std::cout << "	" << data_parsed << "\n";
+			}
+			std::cout << "\n";
+		}
+	}
+}
