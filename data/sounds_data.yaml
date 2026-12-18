@@ -1,17 +1,9 @@
 sounds:
   testsound:
     name: "testsound"
-    path: "test.wav"
-
-  test2:
-    name: "test2"
-    path: "test.ogg"
+    path: "assets/sounds/test.wav"
 
 musics:
-  test:
-    name: "testt"
-    path: "test.ogg"
-
-  test2:
-    name: "test2"
-    path: "test.ogg"
+  testmusic:
+    name: "testmusic"
+    path: "assets/musics/test.ogg"

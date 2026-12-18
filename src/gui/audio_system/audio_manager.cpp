@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 09:18:08 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/17 15:36:44 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/18 14:01:16 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,6 +73,13 @@ void	AudioManager::stopMusic(Music music, float fade) {
 	StopMusicStream(music);
 }
 
+// === CHANGE MUSIC ===
+void	AudioManager::changeMusic(Music last_music, Music next_music, float volume, float pitch, float fade) {
+	stopMusic(last_music, fade);
+
+	playMusic(next_music, volume, pitch);
+}
+
 // === PAUSE/RESUME MUSIC ===
 void	AudioManager::pauseMusic(Music music) {
 	PauseMusicStream(music);
@@ -87,6 +94,18 @@ void	AudioManager::resumeMusic(Music music) {
 // * Needs to be used while the game's window is open (inside the loop) *
 void	AudioManager::updateMusic(Music music) {
 	UpdateMusicStream(music);
+}
+
+// === DEVICE CONTROL ===
+void	AudioManager::initDevice() {
+	if (!IsAudioDeviceReady())
+		InitAudioDevice();
+}
+
+
+void	AudioManager::closeDevice() {
+	if (!IsAudioDeviceReady())
+		CloseAudioDevice();
 }
 
 // === VOLUME CONTROL ===

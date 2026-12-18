@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 09:19:11 by npillet           #+#    #+#             */
-/*   Updated: 2026/12/17 15:31:24 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/18 13:52:39 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,27 +26,22 @@ class AudioManager {
 
 	public:
 		static AudioManager &access() {
-			if (!IsAudioDeviceReady())
-				InitAudioDevice();
-
 			static AudioManager audio;
 			return (audio);
 		};
 
-		~AudioManager() {
-			if (!IsAudioDeviceReady())
-				CloseAudioDevice();
-		};
+		// Device Control
+		void	initDevice();
+		void	closeDevice();
 
 		// Music Control
 		std::string	playMusic(Music music, float volume, float pitch);
 		std::string	playSFX(Sound sfx, float volume, float pitch);
-		void	pauseMusic(Music music);
-		void	resumeMusic(Music music);
-		void	stopMusic(Music music, float fade);
-
-		// Update
-		void	updateMusic(Music music);
+		void		pauseMusic(Music music);
+		void		resumeMusic(Music music);
+		void		stopMusic(Music music, float fade);
+		void		changeMusic(Music last_music, Music next_music, float volume, float pitch, float fade);
+		void		updateMusic(Music music);
 
 		// Volume Control
 		void	setVolume(Music music, float volume);

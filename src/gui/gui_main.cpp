@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   gui_main.cpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 16:22:59 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/18 14:22:30 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@
 # include "raylib.h"
 # include "gui/HUD/TextBoxs/TextBoxManager.hpp"
 # include "gui/HUD/MainHUD.hpp"
+# include "gui/audio_system/AudioManager.hpp"
 # include "gui/connection/ServerLink.hpp"
 # include "gui/rooms/RoomManager.hpp"
 # include "gui/data/VisualWorldState.hpp"
@@ -63,19 +64,21 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 	SetExitKey(KEY_DELETE);
 
 	ServerLink			connection(argc, argv);
-
+	AudioManager::access().initDevice();
+	
 	LoadedAssets		assets;
-	LoadAssets(world_config, assets);
+	if (!LoadAssets(world_config, assets))
+		return;
 	VisualWorldState	data("Kris", assets.sprites.at("player"), std::make_tuple(19, 38), 1.0f, assets);
 	RoomManager			room(data, connection, data.user.get());
 	// initiat the texture for the singleton TextBoxManager Class
 	TextBoxManager::access().loadAssets(assets);
-	
+
 	connection.send_commande("CONNECT Nomi", Commande::CONNECT);
-	
+
 	data.user->giveRoomManager(&room);
 	data.user->setPos(Vector2 {400, 225});
-	
+
 	MainHUD				hud(data, connection, assets);
 	GameCamera			camera(data.user.get(), data.user->getPos(), 2.0);
 
@@ -125,6 +128,8 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
     }
 
 	UnloadAssets(assets);
+	AudioManager::access().closeDevice();
+
     CloseWindow();
 }
 

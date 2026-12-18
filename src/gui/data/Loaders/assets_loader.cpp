@@ -6,7 +6,7 @@
 /*   By: npillet <npillet@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/12 13:21:45 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/17 16:39:48 by npillet          ###   ########.fr       */
+/*   Updated: 2026/12/18 11:37:29 by npillet          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,12 +90,13 @@ bool LoadAssets(WorldConfig& config, LoadedAssets& assets) {
     for (const auto &[name, music] : config.music) {
         Music loaded_music = LoadMusic(assets, music.path);
 
-        assets.musics.insert(
+        assets.assets.musics.insert(
             {name,
             loaded_music}
         );
         if (!IsMusicValid(loaded_music)) {
             UnloadAssets(assets);
+            std::cout << "c'est mort (musics)\n";
             return (false);
         }
     }
@@ -104,12 +105,13 @@ bool LoadAssets(WorldConfig& config, LoadedAssets& assets) {
     for (const auto &[name, sound] : config.sound) {
         Sound loaded_sound = LoadSound(assets, sound.path);
 
-        assets.sounds.insert(
+        assets.assets.sounds.insert(
             {name,
             loaded_sound}
         );
         if (!IsSoundValid(loaded_sound)) {
             UnloadAssets(assets);
+            std::cout << "c'est mort (sounds)\n";
             return (false);
         }
     }
