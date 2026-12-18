@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 12:14:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 09:30:30 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 16:08:14 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,10 @@
 # include <queue>
 
 # include "config/Enums.hpp"
+# include "server/TCPEnumsType.hpp"
+
+
+# include <string>
 
 
  // === HELPER ===
@@ -42,6 +46,7 @@ std::string	direction_to_string(Direction dir);
 std::string	enemy_type_to_string(EnemyType type);
 std::string	item_type_to_string(ItemType type);
 std::string quest_state_to_string(QuestState state);
+std::string	event_to_string(EventType event);
 // Convert String > Enum
 Direction direction_str_to_enum(const std::string& direction_str);
 

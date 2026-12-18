@@ -6,10 +6,11 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 13:48:05 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/15 16:51:55 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/18 14:07:19 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include <deque>
 # include <iostream>
 # include <poll.h>
 # include <csignal>
@@ -20,10 +21,12 @@
 # include <utility>
 # include <vector>
 
+#include "gui/connection/event_struct.h"
 # include "server/TCPSocket.hpp"
 # include "protocol/TCPError.hpp"
 # include "gui/connection/ServerLink.hpp"
 # include "utils/common.h"
+// # include "gui/connection/event_struct.h"
 
 
 ServerLink::ServerLink(
@@ -71,9 +74,13 @@ void	ServerLink::recive() {
 
 		if (sub_str.length() > 0) {
 			// skip the greeting lines send automaticaly by the server and EVT
-			if (sub_str != "OK hello proto=1" and sub_str != "Use \"connect [USERNAME]\" to launch the game" and sub_str.find("EVT") != 0) {
-				// std::cout << "DEBUG = [" << sub_str << "]\n";
-				this->lines.push(sub_str);
+			if (sub_str != "OK hello proto=1" and sub_str != "Use \"connect [USERNAME]\" to launch the game") {
+				if (sub_str.find("EVT") == 0) {
+					addEvent(sub_str);
+				}
+				else {
+					this->lines.push(sub_str);
+				}
 			}
 		}
 			this->_buffer.erase(0, pos + 1);
@@ -93,10 +100,45 @@ const std::string	ServerLink::_extractLine() {
 }
 
 //=============================================================================
-//============================= CONNECT  ======================================
+//==============================  EVENT  ======================================
 //=============================================================================
 
-bool				ServerLink::connect(const std::string &user_name, bool keep) {
+bool					ServerLink::hasEvent(EventType type) {
+	if (events.find(type) == events.end()) {
+		return (false);
+	}
+	return (not events.at(type).empty());
+}
+
+void					ServerLink::addEvent(std::string line) {
+	EventData	evt_data = parse_event(line);
+
+	if (hasEvent(evt_data.type) == false) {
+		events.emplace(evt_data.type, std::deque<EventData>());
+	}
+	events.at(evt_data.type).push_back(evt_data);
+}
+
+std::vector<EventData*>	ServerLink::getEvent(EventType type) {
+	std::vector<EventData*> result;
+
+	for (auto &evt_data: events.at(type)) {
+		result.push_back(&evt_data);
+	}
+	return (result);
+}
+
+void					ServerLink::clearEvents() {
+	for (auto &event_queue: events) {
+		event_queue.second.clear();
+	}
+}
+
+//=============================================================================
+//============================= CONNECT =======================================
+//=============================================================================
+
+bool					ServerLink::connect(const std::string &user_name, bool keep) {
 	std::string line;
 
 	line = getSend(Commande::CONNECT, user_name);
@@ -120,7 +162,7 @@ bool				ServerLink::connect(const std::string &user_name, bool keep) {
 //=============================   SEND   ======================================
 //=============================================================================
 
-void				ServerLink::send_commande(const std::string &commande, Commande type)
+void					ServerLink::send_commande(const std::string &commande, Commande type)
 {
 	this->_sock.sendData(commande + "\n");
 	this->commande_log.push_back(type);
@@ -130,34 +172,34 @@ void				ServerLink::send_commande(const std::string &commande, Commande type)
 //=============================   GET   =======================================
 //=============================================================================
 
-const std::string	ServerLink::getReply(const Commande &command){
+const std::string		ServerLink::getReply(const Commande &command){
 	if (this->lines.empty() == true or this->commande_log.front() != command) { return (""); }
 
 	if (this->debug == true) {std::cout << "[DEBUG] " << commandToString(command) << " responce = [" << this->lines.front() << "]\n"; }
 	return (_extractLine());
 }
 
-const std::string	ServerLink::look() {
+const std::string		ServerLink::look() {
 	return (getSend(Commande::LOOK, "--details"));
 }
 
-const std::string	ServerLink::move(const std::string &direction) {
+const std::string		ServerLink::move(const std::string &direction) {
 	return (getSend(Commande::MOVE, direction));
 }
 
-const std::string	ServerLink::take(const std::string &item_id) {
+const std::string		ServerLink::take(const std::string &item_id) {
 	return (getSend(Commande::TAKE, item_id));
 }
 
-const std::string	ServerLink::inventory() {
+const std::string		ServerLink::inventory() {
 	return (getSend(Commande::INVENTORY, "--details"));
 }
 
-const std::string	ServerLink::drop(const std::string &item_id) {
+const std::string		ServerLink::drop(const std::string &item_id) {
 	return (getSend(Commande::DROP, item_id));
 }
 
-const std::string	ServerLink::useItem(const std::string &item_id) {
+const std::string		ServerLink::useItem(const std::string &item_id) {
 	return (getSend(Commande::USE_ITEM, item_id));
 }
 
@@ -165,7 +207,7 @@ const std::string	ServerLink::useItem(const std::string &item_id) {
 //============================   UTILS   ======================================
 //=============================================================================
 
-bool				ServerLink::isConnected() const
+bool					ServerLink::isConnected() const
 {
 	return (this->_connected);
 }
