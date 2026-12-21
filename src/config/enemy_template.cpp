@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 09:41:20 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 14:37:15 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:24:11 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,13 +82,14 @@ const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 			{ "act_warmify_1", "Talked about the color of the summer sun shining on a beach ball." },
 			{ "act_warmify_2", "Talked about the steam of a fresh hot chocolate." },
 			{ "act_warmify_3", "Talked about the warmth of a loving embrace." },
-			{ "act_check_oufit_half_warm", "Swatchling's color got a little bit warmer...!" },
-			{ "act_check_oufit_half_cold", "Swatchling's color turned a lot/a little bit colder...!" },
-			{ "act_check_oufit_nothing", "But Swatchling is already as warm/cold as can be!" },
-			{ "act_check_oufit_green", "Swatchling's as become like grass." },
-			{ "act_check_oufit_orange", "Swatchling's as become like a clementine." },
-			{ "act_check_oufit_yellow", "Swatchling's as become like a banana." },
-			{ "act_check_oufit_red", "Swatchling's as become like an apple." },
+			{ "act_check_outfit_nothing", "But Swatchling is already as warm/cold as can be!" },
+			{ "act_check_outfit_blue", "Swatchling's as become like the sky." },
+			{ "act_check_outfit_green", "Swatchling's as become like grass." },
+			{ "act_check_outfit_orange", "Swatchling's as become like a clementine." },
+			{ "act_check_outfit_yellow", "Swatchling's as become like a banana." },
+			{ "act_check_outfit_red", "Swatchling's as become like an apple." },
+			{ "act_warm_result", "Swatchling's color got a little bit warmer...!" },
+			{ "act_cold_result", "Swatchling's color turned a little bit colder...!" },
 			{ "low_hp", "The Swatchling is dreading doing all of the work by itself." },
 			{ "can_spare", "The Swatchlings are relieved their wardrobe has been coordinated. " }
 		} } },

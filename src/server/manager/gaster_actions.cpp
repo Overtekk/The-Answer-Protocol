@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:15:47 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 11:13:49 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:39:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -325,14 +325,8 @@ ReturnState			GasterManager::adminKill(const std::string& player_name) {
 		return ReturnState::PLAYER_NOT_FOUND;
 
 	// End the combat if the player is fighting
-	auto combat_it = _combat_lists.find(player_name);
-	if (combat_it != _combat_lists.end()) {
-		combat_it->second.entity->setHealth(combat_it->second.entity->getMaxHealth());
-		combat_it->second.entity->setCombat(false);	// the enemy can be fought again
-		print_log("GasterManager", logCombatEnded(player_name, combat_it->second.entity->getName()));
-		_combat_manager.finishCombat(player);
-		_combat_lists.erase(combat_it);
-	}
+	if (_combat_lists.find(player_name) != _combat_lists.end())
+		finishCombat(player_name);
 
 	respawnPlayer(player);
 

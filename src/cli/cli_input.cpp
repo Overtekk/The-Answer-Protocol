@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 12:31:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 12:36:13 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:29:26 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,9 @@
 
 # include "cli/cli.hpp"
 # include "config/config_messages.h"
+
+
+# define ESCAPE_KEY	'\033'
 
 
 static const std::vector<std::string>	CLEAR_COMMANDS = {
@@ -83,6 +86,33 @@ bool	send_line(int fd, std::string line) {
 	}
 
 	return true;
+}
+
+
+// convert the keys pressed during a mini game to commands. An arrow is 3 characters: ESC [ A (or ESC O A)
+std::vector<std::string>	keys_to_commands(const std::string& keys) {
+	std::vector<std::string> commands;
+
+	for (size_t i = 0; i < keys.size(); i++) {
+		if (keys[i] == ' ') {
+			commands.push_back(SPACE_CMD);
+			continue;
+		}
+
+		// not an arrow
+		if (keys[i] != ESCAPE_KEY || i + 2 >= keys.size() || (keys[i + 1] != '[' && keys[i + 1] != 'O'))
+			continue;
+
+		switch (keys[i + 2]) {
+			case 'A':	commands.push_back(UP_CMD);		break;
+			case 'B':	commands.push_back(DOWN_CMD);	break;
+			case 'C':	commands.push_back(RIGHT_CMD);	break;
+			case 'D':	commands.push_back(LEFT_CMD);	break;
+		}
+		i += 2;
+	}
+
+	return commands;
 }
 
 

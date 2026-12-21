@@ -314,7 +314,7 @@ entities:
 
   swatchlings: # mini-game = make all oufits the same colors
     name: "Swatchlings"
-    description: "A conical crow which lives in the ground. Disturbs Shi's crops, only because it wants to play with him."
+    description: "The Swatchlings wipe at the face of their chained pocketwatch, which is digital."
     sprite: "assets/sprites/player/kris_walk.png"
     type: "enemy"
     hp: 111

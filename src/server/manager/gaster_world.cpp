@@ -6,10 +6,11 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 10:59:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 17:12:46 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:59:40 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+# include <algorithm>
 # include <memory>
 # include <stdexcept>
 # include <utility>
@@ -207,9 +208,11 @@ Item*					GasterManager::createStartingWeapon(std::string& player_name) {
 
 
 void					GasterManager::deleteEntity(Entity* entity) {
-	// Get room where entity is
-	std::string room = entity->getZone();
-	_world_state.rooms[room]->popEntity(entity->getName());
+	// Remove it from every room where it is (the same entity can be in several rooms)
+	for (const auto& [room_id, config] : _world_data.locations) {
+		if (std::find(config.spawns.begin(), config.spawns.end(), entity->getID()) != config.spawns.end())
+			_world_state.rooms[room_id]->popEntity(entity->getName());
+	}
 
 	// Delete it from world state
 	_world_state.entities.erase(entity->getID());
