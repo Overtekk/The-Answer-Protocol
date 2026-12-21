@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:07:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 14:38:16 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:45:30 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,7 @@ class CombatManager {
 		~CombatManager() = default;
 
 		// INIT & FINISH
-		const std::string	initCombat(Player* player, Entity* entity);
+		const std::string	initCombat(Player* player, Entity* entity, CombatContext& context);
 		void				finishCombat(Player* player);
 
 		// COMBAT STATUS
@@ -74,6 +74,7 @@ class CombatManager {
 		const std::string	completeMinigame(Entity* entity, CombatContext& context);
 		const std::string	nextFrame(Entity* entity, CombatContext& context);
 		void				jump(Entity* entity, CombatContext& context);
+		void				move(Entity* entity, CombatContext& context, Direction direction);
 
 		// SPARE
 		bool				trySpare(Entity* entity);

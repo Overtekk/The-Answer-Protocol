@@ -6,7 +6,7 @@
 /*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:04:28 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/14 15:52:01 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/21 15:59:40 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -234,7 +234,7 @@ const std::string			GasterManager::initCombat(const std::string &player_name) {
 		return "";
 	}
 
-	return _combat_manager.initCombat(it->second.player, it->second.entity);
+	return _combat_manager.initCombat(it->second.player, it->second.entity, it->second.context);
 }
 
 
@@ -336,6 +336,13 @@ CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name,
 
 	bool flag = false;
 	if (result == CombatStatus::PLAYER_LOSE) {
+		// reset the enemy for the next combat
+		Enemy* enemy = dynamic_cast<Enemy*>(it->second.entity);
+		if (enemy) {
+			enemy->changeAttackedState(false);
+			enemy->setCanBeSparedState(false);
+		}
+
 		it->second.entity->setHealth(it->second.entity->getMaxHealth());		// fill entity with max hp
 		it->second.entity->setCombat(false);	// the enemy can be fought again
 		// respawn player
@@ -413,6 +420,14 @@ void						GasterManager::finishCombat(const std::string &player_name) {
 	it->second.entity->setCombat(false);	// the enemy can be fought again
 	print_log("GasterManager", logCombatEnded(player_name, it->second.entity->getName()));
 	_combat_manager.finishCombat(it->second.player);
+
+	// spared: the enemy leaves the world, like when it is killed
+	if (enemy && enemy->hasBeenSpared()) {
+		std::string entity_id = enemy->getID();
+		deleteEntity(enemy);
+		print_log("GasterManager", SuccessEntityDeleted(entity_id));
+	}
+
 	_combat_lists.erase(it);
 }
 
@@ -483,6 +498,19 @@ void						GasterManager::addMinigamePress(const std::string &player_name) {
 		}
 		it->second.context.last_press = now;
 	}
+}
+
+
+void						GasterManager::addMinigameMove(const std::string &player_name, Direction direction) {
+	const auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return;
+	}
+
+	// only during the attack of the enemy
+	if (it->second.context.next_frame)
+		_combat_manager.move(it->second.entity, it->second.context, direction);
 }
 
 

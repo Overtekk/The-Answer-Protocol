@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 16:19:49 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/15 11:35:10 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:27:31 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@
 
 # include "server/CommandHandler.hpp"
 # include "server/TCPEnumsType.hpp"
+# include "config/Enums.hpp"
+# include "config/config_messages.h"
 
 
 # define IGNORED_CHARS	" \t\r\n"
@@ -175,6 +177,25 @@ bool	CommandHandler::parseCombatCommand(const std::string& cmd_str, CombatComman
 	}
 
 	cmd = it->second;
+	return true;
+}
+
+
+// arrows of the player during a mini game
+bool	CommandHandler::parseMinigameMove(const std::string& cmd_str, Direction& direction) {
+	static const std::unordered_map<std::string, Direction> move_map = {
+		{UP_CMD,	Direction::NORTH},
+		{DOWN_CMD,	Direction::SOUTH},
+		{LEFT_CMD,	Direction::WEST},
+		{RIGHT_CMD,	Direction::EAST}
+	};
+
+	auto it = move_map.find(cmd_str);
+	if (it == move_map.end()) {
+		return false;
+	}
+
+	direction = it->second;
 	return true;
 }
 

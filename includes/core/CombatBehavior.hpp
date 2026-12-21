@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:03:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 14:16:44 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:44:35 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include <vector>
 
 # include "core/CombatTypes.hpp"
+# include "config/Enums.hpp"
 
 class DialogueManager;
 class CombatManager;
@@ -39,6 +40,8 @@ class	CombatBehavior {
 		// Destructor
 		virtual ~CombatBehavior() = default;
 
+		virtual std::string	getStartText(CombatContext& context);
+
 		ActReturn	act(Enemy* enemy, CombatContext& context, const std::string& action);
 
 		virtual EnemyTurnResult	enemyTurn(Player* player, Entity* entity, CombatContext& context) = 0;
@@ -48,8 +51,10 @@ class	CombatBehavior {
 		virtual std::string		completeMinigame(Enemy* enemy, CombatContext& context);
 		virtual std::string		nextFrame(CombatContext& context);
 		virtual void			jump(CombatContext& context);
+		virtual void			move(CombatContext& context, Direction direction);
 
 	protected :
+		virtual bool						hasDefaultCheck() const;
 		virtual std::vector<std::string>	getActionNames() const = 0;
 		virtual std::optional<ActReturn>	actSpecific(Enemy* enemy, CombatContext& context, const std::string& action) = 0;
 };

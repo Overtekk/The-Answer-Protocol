@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 15:03:35 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:45:52 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,7 @@
 #include "core/custom_combat_behavior/KawKawBehavior.hpp"
 # include "core/custom_combat_behavior/VirovirokunBehavior.hpp"
 # include "core/custom_combat_behavior/MausBehavior.hpp"
+# include "core/custom_combat_behavior/SwatchlingsBehavior.hpp"
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 
@@ -40,6 +41,7 @@ CombatManager::CombatManager(DialogueManager& dialogue_manager):
 		_behaviors[EnemyBehavior::VIROVIROKUN] = std::make_unique<VirovirokunBehavior>(_dialogue_manager, *this);
 		_behaviors[EnemyBehavior::MAUS] = std::make_unique<MausBehavior>(_dialogue_manager, *this);
 		_behaviors[EnemyBehavior::KAWKAW] = std::make_unique<KawKawBehavior>(_dialogue_manager, *this);
+		_behaviors[EnemyBehavior::SWATCHLINGS] = std::make_unique<SwatchlingsBehavior>(_dialogue_manager, *this);
 	}
 
 
@@ -47,11 +49,11 @@ CombatManager::CombatManager(DialogueManager& dialogue_manager):
 // =====================         PUBLIC      ==================================
 // ============================================================================
 // INIT & FINISH
-const std::string	CombatManager::initCombat(Player* player, Entity* entity) {
+const std::string	CombatManager::initCombat(Player* player, Entity* entity, CombatContext& context) {
 	player->setCombat(true);
 	entity->setCombat(true);
 
-	return _dialogue_manager.getEncounterDialogue(entity->getID());
+	return _dialogue_manager.getEncounterDialogue(entity->getID()) + getBehavior(entity->getBehavior()).getStartText(context);
 }
 
 
@@ -206,6 +208,11 @@ const std::string	CombatManager::nextFrame(Entity *entity, CombatContext &contex
 
 void				CombatManager::jump(Entity *entity, CombatContext &context) {
 	return getBehavior(entity->getBehavior()).jump(context);
+}
+
+
+void				CombatManager::move(Entity *entity, CombatContext &context, Direction direction) {
+	return getBehavior(entity->getBehavior()).move(context, direction);
 }
 
 

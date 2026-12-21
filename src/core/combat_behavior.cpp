@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:15:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/08 14:17:03 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:45:08 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ CombatBehavior::CombatBehavior(DialogueManager& dialogue_manager, CombatManager&
 ActReturn	CombatBehavior::act(Enemy* enemy, CombatContext& context, const std::string& action) {
 	ActReturn result;
 
-	if (action == "check") {
+	if (hasDefaultCheck() && action == "check") {
 		result.message = getCheckStatus(enemy, context);
 		result.extra_delay = std::chrono::seconds(TIME_AFTER_CHECK_IN_SEC);
 		return result;
@@ -51,13 +51,21 @@ ActReturn	CombatBehavior::act(Enemy* enemy, CombatContext& context, const std::s
 	if (specific)
 		return *specific;
 
-	std::vector<std::string> names = {"check"};
+	std::vector<std::string> names;
+	if (hasDefaultCheck())
+		names.push_back("check");
 	std::vector<std::string> more = getActionNames();
 	names.insert(names.end(), more.begin(), more.end());
 
 	result.message = getActListCommands(names);
 	result.next_turn = false;
 	return result;
+}
+
+
+// text added to the encounter dialogue (nothing by default)
+std::string	CombatBehavior::getStartText(CombatContext&) {
+	return "";
 }
 
 
@@ -85,9 +93,18 @@ std::string	CombatBehavior::nextFrame(CombatContext&) {
 void		CombatBehavior::jump(CombatContext&) {}
 
 
+void		CombatBehavior::move(CombatContext&, Direction) {}
+
+
 // ============================================================================
 // =====================         PRIVATE      =================================
 // ============================================================================
+
+// false if the enemy doesn't have the normal "act check"
+bool				CombatBehavior::hasDefaultCheck() const {
+	return true;
+}
+
 
 const std::string	CombatBehavior::getCheckStatus(Enemy* enemy, const CombatContext&) const {
 	std::string result;

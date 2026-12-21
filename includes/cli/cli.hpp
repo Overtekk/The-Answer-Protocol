@@ -6,13 +6,14 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 12:30:00 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 12:34:46 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:28:47 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #pragma once
 
 # include <string>
+# include <vector>
 
 # include "linenoise.h"
 
@@ -42,6 +43,9 @@ void	complete_command(const char* buf, linenoiseCompletions* completions);
 
 // * Send one line to the server. False if the send failed. *
 bool	send_line(int fd, std::string line);
+
+// * Convert the keys pressed during a mini game to commands (space and arrows). *
+std::vector<std::string>	keys_to_commands(const std::string& keys);
 
 // * Translate and send one line typed by the user. False if the send failed. *
 bool	handle_line(int fd, const std::string& input, bool& quit, bool& clean_on_ok);

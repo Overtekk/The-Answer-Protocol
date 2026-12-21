@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 11:08:01 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 16:04:28 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,11 @@
 # define COMBAT_MINIGAME_START		"- combat minigame started -"
 # define COMBAT_MINIGAME_END		"- combat minigame ended -"
 # define SPACE_CMD					"SPACE"
+# define UP_CMD						"UP"
+# define DOWN_CMD					"DOWN"
+# define LEFT_CMD					"LEFT"
+# define RIGHT_CMD					"RIGHT"
+# define GRID_ROW_SEPARATOR			"|"
 
 # define MAUSE_GAME_START			"Mauses are coming! Press [SPACE] to avoid them!"
 
