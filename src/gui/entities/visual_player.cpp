@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   visual_player.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nomin <nomin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/25 11:07:51 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:24:33 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/22 14:11:53 by nomin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,4 +23,6 @@ VisualPlayer::VisualPlayer(
 			float scale
 ) : VisualEntity(id, texture, sprite_dim, scale) {}
 
-void	VisualPlayer::updateMovement() {}
+void	VisualPlayer::updateMovement() {
+	setDirection(1, 0);
+}

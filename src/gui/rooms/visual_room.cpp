@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   visual_room.cpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nomin <nomin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/01 12:00:27 by nbuchy            #+#    #+#             */
-/*   Updated: 2026/12/10 10:29:59 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/22 14:26:26 by nomin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,6 @@
 
 # include "gui/rooms/VisualRoom.hpp"
 # include "gui/Items/VisualItemInRoom.hpp"
-# include "utils/utils.h"
 
 
 VisualRoom::VisualRoom(

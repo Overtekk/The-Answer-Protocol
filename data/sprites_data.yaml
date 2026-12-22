@@ -2,6 +2,10 @@ sprites:
   player:
     name: "player"
     path: "assets/sprites/player/kris_walk.png"
+	
+  player2:
+    name: "player2"
+    path: "assets/sprites/player/Chris_walk.png"
 
   test2:
     name: "test2"

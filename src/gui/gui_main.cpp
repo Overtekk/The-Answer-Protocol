@@ -3,13 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   gui_main.cpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: nomin <nomin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:13:57 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/18 16:29:18 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/22 14:12:39 by nomin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include <tuple>
 # define HOXML_IMPLEMENTATION
 # define RAYTMX_IMPLEMENTATION
 
@@ -32,6 +33,7 @@
 # include "config/config_messages.h"
 # include "utils/parser.h"
 # include "utils/gui.h"
+# include "gui/entities/VisualPlayer.hpp"
 
 
 void	debugEvent(ServerLink &connection, EventType type);
@@ -71,11 +73,13 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 	RoomManager			room(data, connection, data.user.get());
 	// initiat the texture for the singleton TextBoxManager Class
 	TextBoxManager::access().loadAssets(assets);
+	VisualPlayer		chris("Chris", assets.sprites.at("player2"), std::make_tuple(19, 38), 1.0f);
 	
 	connection.send_commande("CONNECT Nomi", Commande::CONNECT);
 	
 	data.user->giveRoomManager(&room);
 	data.user->setPos(Vector2 {400, 225});
+	chris.setPos(Vector2 {400, 225});
 	
 	MainHUD				hud(data, connection, assets);
 	GameCamera			camera(data.user.get(), data.user->getPos(), 2.0);
@@ -108,6 +112,8 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 			}
 			hud.update();
 		}
+		
+		chris.update();
 
         BeginDrawing();
             ClearBackground(BLACK);
@@ -117,6 +123,8 @@ static void graphic(WorldConfig& world_config, int argc, char** argv)
 				room.drawRoom(&camera);
 				data.user->onDraw();
 				data.user->draw_foot();
+
+				chris.onDraw();
 			}
 			EndMode2D();
 

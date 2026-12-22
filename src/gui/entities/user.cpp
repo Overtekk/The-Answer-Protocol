@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   user.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nomin <nomin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/25 11:07:51 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:23:11 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/22 12:15:38 by nomin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 # include <string>
 
 # include "raylib.h"
-# include "raytmx.h"
 # include "gui/entities/User.hpp"
 # include "gui/rooms/RoomManager.hpp"
 
