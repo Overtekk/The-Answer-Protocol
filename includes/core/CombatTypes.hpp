@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 10:31:04 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 16:11:54 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:44:12 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,20 @@
 
 
 enum class CrowState { SLEEP, WARN, WATCH };
+
+// from the coldest to the warmest (the order is important)
+enum class OutfitColor { BLUE, GREEN, YELLOW, ORANGE, RED };
+
+
+// Bomb of the Swatchlings attack
+struct Bomb {
+	int		row = 0;
+	int		col = 0;
+	bool	exploded = false;
+	int		wave = 0;	// the bombs appear by waves
+	int		explosion_frames = 0;	// frames left before the explosion disappears
+	std::chrono::steady_clock::time_point	explode_time;
+};
 
 
 // Return of an action
@@ -71,6 +85,16 @@ struct CombatContext {
 	bool		has_moved = false;
 	bool		just_pecked = false;
 	bool		peck_done = false;
+
+	// for swatchlings
+	std::vector<OutfitColor>	outfits;
+	std::vector<Bomb>			bombs;
+	int			bomb_wave = 0;	// last wave that appeared
+	int			bombs_left = 0;	// bombs that have not appeared yet
+	int			bombs_hit = 0;
+	int			player_row = 0;
+	int			player_col = 0;
+	bool		just_hit = false;
 
 	std::optional<std::chrono::steady_clock::time_point>	minigame_deadline;
 	std::chrono::steady_clock::time_point					last_press;

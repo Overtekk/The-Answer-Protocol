@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 11:08:11 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:28:04 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -278,6 +278,15 @@ void	CommandHandler::handleCombatCommand(TCPSession &session, const std::string 
 	if (raw_command == SPACE_CMD) {
 		if (_manager.isInMinigame(session.getUsername())) {
 			_manager.addMinigamePress(session.getUsername());
+		}
+		return;
+	}
+
+	// move in a combat mini game
+	Direction direction;
+	if (parseMinigameMove(raw_command, direction)) {
+		if (_manager.isInMinigame(session.getUsername())) {
+			_manager.addMinigameMove(session.getUsername(), direction);
 		}
 		return;
 	}

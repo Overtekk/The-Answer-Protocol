@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 12:31:26 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 16:48:01 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:30:58 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include <unistd.h>
 
 # include "cli/cli.hpp"
+# include "config/config_messages.h"
 # include "utils/colored_text.h"
 
 
@@ -24,6 +25,8 @@
 
 // true when the last thing printed is an animation frame (cursor still on its line)
 static bool frame_on_screen = false;
+// number of lines of this frame (more than 1 for a grid)
+static int frame_height = 1;
 
 
 // ==========
@@ -57,6 +60,34 @@ static void	color_marked(std::string& text, bool use_color) {
 }
 
 
+// draw a frame over the previous one. A grid is cut in several lines
+static void	print_frame(std::string frame) {
+	// go back to the first line of the previous frame
+	if (frame_on_screen && frame_height > 1)
+		std::cout << "\033[" << frame_height - 1 << "A";
+
+	const std::string separator = GRID_ROW_SEPARATOR;
+	size_t pos = frame.find(separator);
+
+	// remove the "[ " and " ]" around a grid
+	if (pos != std::string::npos) {
+		frame = frame.substr(2, frame.size() - 4);
+		pos = frame.find(separator);
+	}
+
+	frame_height = 1;
+	while (pos != std::string::npos) {
+		std::cout << "\r\033[K" << frame.substr(0, pos) << NEW_LINE;
+		frame.erase(0, pos + separator.size());
+		frame_height++;
+		pos = frame.find(separator);
+	}
+
+	std::cout << "\r\033[K" << frame;
+	frame_on_screen = true;
+}
+
+
 // ==========
 // = PUBLIC =
 // ==========
@@ -72,9 +103,7 @@ void	clear_screen() {
 void	print_server_line(const std::string &line) {
 	// mini game
 	if (is_key_mode() && line.rfind("OK [", 0) == 0 && isatty(STDOUT_FILENO)) {
-		std::cout << "\r\033[K";
-		std::cout << line.substr(3);
-		frame_on_screen = true;
+		print_frame(line.substr(3));
 		return;
 	}
 

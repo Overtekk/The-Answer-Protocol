@@ -321,6 +321,9 @@ Some enemies ask for a specific input:
 | `ACT CURE` | Your turn, against Virovirokun | Ask a question. Three right answers make the enemy spareable |
 | `ACT <1\|2\|3>` | After `ACT CURE` | Answer the question within 30 seconds |
 | `DODGE <left\|right>` | Turn of Virovirokun | Dodge the syringe before the time limit |
+| `ACT CHECK <1\|2\|3>` | Your turn, against the Swatchlings | Look at the outfit of one Swatchling |
+| `ACT COLD <1\|2\|3>` / `ACT WARM <1\|2\|3>` | Your turn, against the Swatchlings | Make one outfit colder or warmer (blue, green, yellow, orange, red). They can be spared when the three outfits are the same |
+| `UP` / `DOWN` / `LEFT` / `RIGHT` | Turn of the Swatchlings | Move in the grid to avoid the row and the column of the bombs (arrow keys in the CLI client) |
 
 ### Shop
 | Command | Description |

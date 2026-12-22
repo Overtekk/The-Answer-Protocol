@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   config_messages.h                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: nomin <nomin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 16:23:22 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/22 11:50:16 by nomin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,6 +58,11 @@
 # define COMBAT_MINIGAME_START		"- combat minigame started -"
 # define COMBAT_MINIGAME_END		"- combat minigame ended -"
 # define SPACE_CMD					"SPACE"
+# define UP_CMD						"UP"
+# define DOWN_CMD					"DOWN"
+# define LEFT_CMD					"LEFT"
+# define RIGHT_CMD					"RIGHT"
+# define GRID_ROW_SEPARATOR			"|"
 
 # define MAUSE_GAME_START			"Mauses are coming! Press [SPACE] to avoid them!"
 

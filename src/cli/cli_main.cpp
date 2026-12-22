@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 12:14:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 12:35:27 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:30:10 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,8 @@
 
 
 # define MAX_BUFFER_SIZE 1024
+# define MAX_KEYS_SIZE 32
+# define CTRL_C_KEY '\003'
 
 
 static volatile sig_atomic_t cli_quit = 0;
@@ -118,23 +120,25 @@ int main(int argc, char** argv) {
 				linenoiseShow(&edit_state);
 		}
 
-		// combat mini game (read space)
+		// combat mini game (read space and arrows)
 		if (interactive && is_key_mode() && (fds[0].revents & POLLIN)) {
-			char c;
+			char tmp[MAX_KEYS_SIZE];
 
-			int read_result = read(STDIN_FILENO, &c, 1);
+			// an arrow is 3 characters, so read them all at the same time
+			ssize_t read_result = read(STDIN_FILENO, tmp, sizeof tmp);
 			// read failed
 			if (read_result <= 0)
 				break;
+
+			std::string keys(tmp, read_result);
 			// ctrl + c
-			if (c == 3)
+			if (keys.find(CTRL_C_KEY) != std::string::npos)
 				break;
 
-			if (c == ' ') {
-				bool send_result = send_line(client_fd, SPACE_CMD);
-				if (!send_result) {
+			for (const std::string& command : keys_to_commands(keys)) {
+				if (!send_line(client_fd, command)) {
 					connect = false;
-					break;
+					goto finish;
 				}
 			}
 		}
