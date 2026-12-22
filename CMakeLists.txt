@@ -108,6 +108,7 @@ set(GUI_SOURCES	${GUI_MAIN}	${COMMON_SOURCES}
 	src/server/tcp_socket.cpp
 	src/server/protocol/tcp_responses.cpp
 	src/gui/connection/server_link.cpp
+	src/gui/connection/event_struct.cpp
 	src/gui/parser/gui_parser.cpp
 	src/gui/data/Loaders/assets_loader.cpp
 	src/gui/data/Loaders/assets_unloader.cpp

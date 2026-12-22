@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   TCPEnumsType.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 09:38:49 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/17 14:22:17 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,4 +84,23 @@ enum class UsernameLoggingCommand {
 	CHANGE,
 	QUIT,
 	HELP
+};
+
+enum class EventType {
+	SPAWN,
+	QUIT,
+	ROOM_ENTER,
+	ROOM_LEAVE,
+	GROUP_INVITE,
+	CHAT,
+	GROUP_JOIN,
+	GROUP_LEAVE,
+	STATS,
+	TAKE_ITEM,
+	DROP_ITEM,
+	START_COMBAT,
+	FINISH_COMBAT,
+	DEATH,
+	GIVE_ITEM,
+	UNKNOWN
 };

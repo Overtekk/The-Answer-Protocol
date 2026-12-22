@@ -3,16 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   enum_convert.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
+/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/02 16:48:05 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 10:38:42 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/16 16:08:44 by nbuchy           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <string>
 
 # include "config/Enums.hpp"
+# include "server/TCPEnumsType.hpp"
 
 
 // *Return a direction enum in string format.*
@@ -80,5 +81,26 @@ Direction direction_str_to_enum(const std::string& direction_str) {
 	}
 	else {
 		return Direction::UNKNOWN;
+	}
+}
+
+std::string	event_to_string(EventType event) {
+	switch (event) {
+		case EventType::SPAWN:			return ("ROOM PRESENCE ENTER");
+		case EventType::QUIT:			return ("ROOM PRESENCE LEAVE");
+		case EventType::ROOM_ENTER:		return ("ROOM PRESENCE ENTER");
+		case EventType::ROOM_LEAVE:		return ("ROOM PRESENCE LEAVE");
+		case EventType::GROUP_INVITE:	return ("GROUP INVITE");
+		case EventType::CHAT:			return ("CHAT");
+		case EventType::GROUP_JOIN:		return ("GROUP JOIN");
+		case EventType::GROUP_LEAVE:	return ("GROUP LEAVE");
+		case EventType::STATS:			return ("STATS");
+		case EventType::TAKE_ITEM:		return ("TAKE ITEM");
+		case EventType::DROP_ITEM:		return ("DROP ITEM");
+		case EventType::START_COMBAT:	return ("START COMBAT");
+		case EventType::FINISH_COMBAT:	return ("FINISH COMBAT");
+		case EventType::DEATH:			return ("DEATH");
+		case EventType::GIVE_ITEM:		return ("GIVE ITEM");
+		default:						return ("UNKNOWN");
 	}
 }
