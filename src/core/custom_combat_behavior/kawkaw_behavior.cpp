@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 16:42:21 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:34:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,9 +29,15 @@
 
 # define MIN_PATH_LENGTH		15
 # define MAX_PATH_LENGTH		30
+# define HARD_MIN_PATH_LENGTH	10
+# define HARD_MAX_PATH_LENGTH	18
 # define FRAMES_PER_CELL		4	// time given for each cell of the path
 # define PECK_STEPS_BACK		2
 # define NOT_ESCAPED_DAMAGE		20
+# define HARD_FRAMES_PER_CELL	3
+# define HARD_MIN_SLEEP_FRAMES	4
+# define HARD_MAX_SLEEP_FRAMES	8
+# define FASTEST_SLEEP_FRAMES	2
 
 # define MAX_NUMBER_FIND		20
 # define MIN_NUMBER_FIND 		0
@@ -53,21 +59,23 @@ KawKawBehavior::KawKawBehavior(DialogueManager& dialogue_manager, CombatManager&
 // ============================================================================
 EnemyTurnResult				KawKawBehavior::enemyTurn(Player* player, Entity* entity, CombatContext& context) {
 	std::ignore = player;
-	std::ignore = entity;
 
 	EnemyTurnResult result;
 
 	context.crow_state = CrowState::SLEEP;
 	context.crow_frames = _combat_manager.getRandomInt(6, 12);
-	context.path_length = _combat_manager.getRandomInt(MIN_PATH_LENGTH, MAX_PATH_LENGTH);
-	context.attack_frames = context.path_length * FRAMES_PER_CELL;
+	if (context.hard_mode)
+		context.path_length = _combat_manager.getRandomInt(HARD_MIN_PATH_LENGTH, HARD_MAX_PATH_LENGTH);
+	else
+		context.path_length = _combat_manager.getRandomInt(MIN_PATH_LENGTH, MAX_PATH_LENGTH);
+	context.attack_frames = context.path_length * (context.hard_mode ? HARD_FRAMES_PER_CELL : FRAMES_PER_CELL);
 	context.heart_pos = 0;
 	context.pecks = 0;
 	context.has_moved = false;
 	context.just_pecked = false;
 	context.peck_done = false;
 
-	result.messages.push_back("Play scarecrow! Press [SPACE] to reach the door, but NOT when KawKaw is watching!");
+	result.messages.push_back("Play scarecrow! Press [SPACE] to reach the door, but NOT when " + entity->getName() + " is watching!");
 	result.messages.push_back(COMBAT_MINIGAME_START);
 	context.next_frame = std::chrono::steady_clock::now();
 
@@ -88,9 +96,9 @@ InputResult					KawKawBehavior::resolveEnemyTurn(Player* player, Entity *entity,
 	if (escaped)
 		result.messages.push_back("You slipped away!");
 	else
-		result.messages.push_back("KawKaw caught up with you!");
+		result.messages.push_back(entity->getName() + " caught up with you!");
 
-	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage));
+	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage, context));
 
 	return result;
 }
@@ -149,7 +157,10 @@ std::string					KawKawBehavior::nextFrame(CombatContext& context) {
 		}
 		else {
 			context.crow_state = CrowState::SLEEP;
-			context.crow_frames = _combat_manager.getRandomInt(6, 12);
+			if (context.hard_mode)
+				context.crow_frames = _combat_manager.getRandomInt(std::max(FASTEST_SLEEP_FRAMES, HARD_MIN_SLEEP_FRAMES - context.hard_level), HARD_MAX_SLEEP_FRAMES - 2 * context.hard_level);
+			else
+				context.crow_frames = _combat_manager.getRandomInt(6, 12);
 		}
 	}
 

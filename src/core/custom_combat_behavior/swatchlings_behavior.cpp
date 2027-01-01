@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/20 14:21:05 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 16:05:48 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:34:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@
 
 # define GRID_SIZE				8
 # define MIN_NUMBER_OF_BOMBS	3
+# define MAX_NUMBER_OF_BOMBS	7
 # define MIN_BOMBS_BY_WAVE		1
 # define MAX_BOMBS_BY_WAVE		3
 # define EXPLOSION_FRAMES		2
@@ -43,6 +44,8 @@
 # define WAVE_SPEED_UP_IN_MS		150
 # define FASTEST_BOMB_TIME_IN_MS	1500
 # define BOMB_WARNING_IN_MS			700
+# define HARD_SPEED_UP_IN_MS		300
+# define HARD_BOMBS_PER_LEVEL		2
 
 # define TIME_AFTER_ACT_IN_SEC	2
 
@@ -110,6 +113,8 @@ EnemyTurnResult				SwatchlingsBehavior::enemyTurn(Player* player, Entity* entity
 	// the more the colors are different, the more there are bombs
 	context.bombs.clear();
 	context.bombs_left = MIN_NUMBER_OF_BOMBS + getColorsDistance(context);
+	if (context.hard_mode)
+		context.bombs_left = MAX_NUMBER_OF_BOMBS + context.hard_level * HARD_BOMBS_PER_LEVEL;
 	context.bomb_wave = 0;
 	context.bombs_hit = 0;
 	context.just_hit = false;
@@ -135,7 +140,7 @@ InputResult					SwatchlingsBehavior::resolveEnemyTurn(Player* player, Entity *en
 		result.messages.push_back("Bombs that hit you: " + std::to_string(context.bombs_hit));
 
 	int damage = context.bombs_hit * entity->getAttackValue();
-	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage));
+	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage, context));
 
 	return result;
 }
@@ -364,6 +369,8 @@ void						SwatchlingsBehavior::spawnBomb(CombatContext& context, bool aim_player
 	} while (already_used || (bomb.row == context.player_row && bomb.col == context.player_col));
 
 	int time_left = _combat_manager.getRandomInt(MIN_BOMB_TIME_IN_MS, MAX_BOMB_TIME_IN_MS) - (context.bomb_wave - 1) * WAVE_SPEED_UP_IN_MS;
+	if (context.hard_mode)
+		time_left -= HARD_SPEED_UP_IN_MS;
 	time_left = std::max(time_left, FASTEST_BOMB_TIME_IN_MS);
 
 	bomb.explode_time = std::chrono::steady_clock::now() + std::chrono::milliseconds(time_left);

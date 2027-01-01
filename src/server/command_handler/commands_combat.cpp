@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:40:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 09:34:21 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:00:55 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,8 +79,12 @@ void	CommandHandler::commandCombatAttack(TCPSession &session, std::string& argum
 
 	session.add_msg_to_buffer(getTCP_OK_operation( _manager.combatPlayerAttack(session.getUsername())));
 	std::string rewards;
+	std::string killed;
 
-	CombatStatus result = _manager.checkCombatStatus(session.getUsername(), rewards);
+	CombatStatus result = _manager.checkCombatStatus(session.getUsername(), rewards, killed);
+	if (!killed.empty())
+		session.add_msg_to_buffer(getTCP_OK_operation(killed));
+
 	manageCombatResult(session, result, argument, rewards);
 	return;
 }
@@ -88,6 +92,12 @@ void	CommandHandler::commandCombatAttack(TCPSession &session, std::string& argum
 
 void	CommandHandler::commandCombatFlee(TCPSession &session, std::string& argument) {
 	std::ignore = argument;
+
+	// some bosses can't be fled (the player keeps his turn)
+	if (!_manager.canFlee(session.getUsername())) {
+		session.add_msg_to_buffer(getTCP_OK_operation(ACT_CANT_FLEE));
+		return;
+	}
 
 	bool result = _manager.tryFlee(session.getUsername());
 	if (result) {
@@ -108,9 +118,24 @@ void	CommandHandler::commandCombatAct(TCPSession &session, std::string& argument
 	ActReturn result = _manager.combatAct(session.getUsername(), argument);
 	session.add_msg_to_buffer(getTCP_OK_operation(result.message));
 
+	// the act ended the combat (ex: the crown of K.Round falls)
+	if (result.end_combat) {
+		std::string rewards;
+		if (_manager.trySpare(session.getUsername(), rewards)) {
+			session.add_msg_to_buffer(getTCP_OK_operation(ACT_SUCCESS_SPARE));
+			if (!rewards.empty())
+				session.add_msg_to_buffer(getTCP_OK_operation(rewards));
+			manageCombatFinish(session);
+			return;
+		}
+	}
+
 	// in mini game
-	if (_manager.isInMinigame(session.getUsername()))
+	if (_manager.isInMinigame(session.getUsername())) {
 		session.add_msg_to_buffer(getTCP_OK_operation(COMBAT_MINIGAME_START));
+		if (_manager.pauseActMinigame(session.getUsername()))
+			session.add_msg_to_buffer(getTCP_OK_operation(COMBAT_PRESS_ENTER));
+	}
 
 	if (result.next_turn)
 		session.add_msg_to_buffer(getTCP_OK_operation(_manager.changeCombatWhoTurn(session.getUsername(), CombatTurn::ENTITY, result.extra_delay)));

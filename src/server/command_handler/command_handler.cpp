@@ -6,13 +6,12 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:47:46 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:28:04 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:02:57 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <string>
 # include <unordered_map>
-# include <cctype>
 # include <tuple>
 
 # include "server/CommandHandler.hpp"
@@ -262,6 +261,7 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 		case GameCommand::GROUP_INFO:	commandGroupInfo(session, argument);	break;
 		// for the GUI
 		case GameCommand::SHOWMYMONEYPLS: commandGUIShowMoney(session, argument);	break;
+		case GameCommand::MINIGAME_PAUSE: commandGUIMinigamePause(session, argument);	break;
 		default:						commandUnknown(session, command);
 	}
 
@@ -273,6 +273,12 @@ void	CommandHandler::handleGameCommand(TCPSession& session, const std::string& r
 void	CommandHandler::handleCombatCommand(TCPSession &session, const std::string &raw_line) {
 	// Clear the line received
 	std::string raw_command = clean_line(raw_line);
+
+	// the player has read the instructions of the mini game
+	if (raw_command == READY_CMD) {
+		_manager.startMinigame(session.getUsername());
+		return;
+	}
 
 	// in a combat mini game
 	if (raw_command == SPACE_CMD) {
@@ -555,6 +561,7 @@ void	CommandHandler::sendErrorToUser(TCPSession& session, ReturnState return_err
 		case ReturnState::ENTITY_NOT_SHOP:				error_msg = getTCP_error(TCPErrorCode::NPC_NOT_SHOP);				break;
 		case ReturnState::NO_MONEY:						error_msg = getTCP_error(TCPErrorCode::NO_MONEY);					break;
 		case ReturnState::ENTITY_SPARED:				error_msg = getTCP_error(TCPErrorCode::ENTITY_SPARED);			break;
+		case ReturnState::ENTITY_DEFEATED:				error_msg = getTCP_error(TCPErrorCode::ENTITY_DEFEATED);		break;
 		case ReturnState::INVENTORY_FULL:				error_msg = getTCP_error(TCPErrorCode::INVENTORY_FULL);			break;
 		case ReturnState::VALID:						error_msg = "That shoud'nt be an error.";							break;
 	}

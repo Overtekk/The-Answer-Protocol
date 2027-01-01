@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:13:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 11:20:22 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:01:59 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 # include "base_class/rooms/Room.hpp"
 # include "base_class/entities/Player.hpp"
 # include "base_class/entities/Entity.hpp"
+# include "base_class/entities/Enemy.hpp"
 # include "core/QuestManager.hpp"
 # include "server/manager/GasterManager.hpp"
 # include "config/WorldConfig.hpp"
@@ -63,6 +64,16 @@ TalkResult			GasterManager::getDialogue(const std::string& player_name, const st
 			result.status = TalkStatus::NO_DIALOGUE;
 
 		return result;
+	}
+
+	// a spared enemy can have its own line
+	if (Enemy* enemy = dynamic_cast<Enemy*>(entity_in_room); enemy && enemy->hasBeenSpared()) {
+		std::optional<std::string> spared_line = _combat_manager.getSparedTalk(enemy);
+		if (spared_line) {
+			result.status = TalkStatus::OK;
+			result.text = *spared_line;
+			return result;
+		}
 	}
 
 	// Get the next line of dialogue

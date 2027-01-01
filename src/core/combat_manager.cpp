@@ -6,12 +6,11 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:10:21 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:45:52 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:34:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include <algorithm>
-# include <cctype>
 # include <memory>
 # include <random>
 # include <string>
@@ -27,6 +26,9 @@
 # include "core/custom_combat_behavior/VirovirokunBehavior.hpp"
 # include "core/custom_combat_behavior/MausBehavior.hpp"
 # include "core/custom_combat_behavior/SwatchlingsBehavior.hpp"
+# include "core/custom_combat_behavior/GuardDogBehavior.hpp"
+# include "core/custom_combat_behavior/KRoundBehavior.hpp"
+# include "core/custom_combat_behavior/QueenBehavior.hpp"
 # include "config/Enums.hpp"
 # include "config/config_messages.h"
 
@@ -42,6 +44,9 @@ CombatManager::CombatManager(DialogueManager& dialogue_manager):
 		_behaviors[EnemyBehavior::MAUS] = std::make_unique<MausBehavior>(_dialogue_manager, *this);
 		_behaviors[EnemyBehavior::KAWKAW] = std::make_unique<KawKawBehavior>(_dialogue_manager, *this);
 		_behaviors[EnemyBehavior::SWATCHLINGS] = std::make_unique<SwatchlingsBehavior>(_dialogue_manager, *this);
+		_behaviors[EnemyBehavior::GUARD_DOG] = std::make_unique<GuardDogBehavior>(_dialogue_manager, *this);
+		_behaviors[EnemyBehavior::K_ROUND] = std::make_unique<KRoundBehavior>(_dialogue_manager, *this);
+		_behaviors[EnemyBehavior::QUEEN] = std::make_unique<QueenBehavior>(_dialogue_manager, *this);
 	}
 
 
@@ -131,7 +136,13 @@ const std::string	CombatManager::enemyBasicAttack(Player *player, Entity *entity
 }
 
 
-const std::string	CombatManager::enemyDealDamage(Player *player, Entity *entity, int raw_damage) {
+// the bonus and the limit of the damage are in the context (harder enemies)
+const std::string	CombatManager::enemyDealDamage(Player *player, Entity *entity, int raw_damage, const CombatContext& context) {
+	return enemyDealDamage(player, entity, raw_damage, context.bonus_damage, context.damage_cap);
+}
+
+
+const std::string	CombatManager::enemyDealDamage(Player *player, Entity *entity, int raw_damage, int bonus_damage, int damage_cap) {
 	// player chance
 	float bonus_chance = std::clamp((player->getLuck() * BONUS_CHANCE_MULTIPLIER), 0.0f, 100.0f);
 
@@ -148,7 +159,10 @@ const std::string	CombatManager::enemyDealDamage(Player *player, Entity *entity,
 		}
 	}
 
-	raw_damage = std::min(raw_damage, player->getMaxHealth() / 3);
+	// the bonus of a harder enemy is added after the limit
+	if (damage_cap <= 0)
+		damage_cap = player->getMaxHealth() / 3;
+	raw_damage = std::min(raw_damage, damage_cap) + bonus_damage;
 
 	int total_damage = raw_damage - player_defense;
 
@@ -213,6 +227,34 @@ void				CombatManager::jump(Entity *entity, CombatContext &context) {
 
 void				CombatManager::move(Entity *entity, CombatContext &context, Direction direction) {
 	return getBehavior(entity->getBehavior()).move(context, direction);
+}
+
+
+bool				CombatManager::canFlee(Entity *entity) const {
+	return getBehavior(entity->getBehavior()).canFlee();
+}
+
+
+bool				CombatManager::staysWhenDefeated(Entity *entity) const {
+	return getBehavior(entity->getBehavior()).staysWhenDefeated();
+}
+
+
+const std::string	CombatManager::getPlayerLoseText(Entity *entity) const {
+	Enemy* enemy = dynamic_cast<Enemy*>(entity);
+	if (!enemy)
+		return "";
+
+	return getBehavior(entity->getBehavior()).getPlayerLoseText(enemy);
+}
+
+
+std::optional<std::string>	CombatManager::getSparedTalk(Entity *entity) const {
+	Enemy* enemy = dynamic_cast<Enemy*>(entity);
+	if (!enemy)
+		return std::nullopt;
+
+	return getBehavior(entity->getBehavior()).getSparedTalk(enemy);
 }
 
 

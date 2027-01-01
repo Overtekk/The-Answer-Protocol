@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 16:07:55 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:45:30 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:34:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@ class CombatManager {
 		DialogueManager&	_dialogue_manager;
 		std::unordered_map<EnemyBehavior, std::unique_ptr<CombatBehavior>>	_behaviors;
 
-		inline static constexpr float	BONUS_CHANCE_MULTIPLIER = 0.66f;
+		inline static constexpr float	BONUS_CHANCE_MULTIPLIER = 3.0f;
 		inline static constexpr float	BASE_LUCK_FLEE = 0.5f;
 		inline static constexpr float	BASE_RATIO_ENEMY_HP_FLEE = 20.0f;
 		inline static constexpr float	BASE_RATIO_PLAYER_HP_FLEE = 15.0f;
@@ -62,7 +62,8 @@ class CombatManager {
 		// ATTACK
 		const std::string	playerBasicAttack(Player* player, Entity* entity);
 		const std::string	enemyBasicAttack(Player* player, Entity* entity);
-		const std::string	enemyDealDamage(Player* player, Entity* entity, int raw_damage);
+		const std::string	enemyDealDamage(Player* player, Entity* entity, int raw_damage, int bonus_damage = 0, int damage_cap = 0);
+		const std::string	enemyDealDamage(Player* player, Entity* entity, int raw_damage, const CombatContext& context);
 
 		// ACT
 		ActReturn			enemyAct(Entity* entity, CombatContext& context, const std::string& action);
@@ -75,6 +76,10 @@ class CombatManager {
 		const std::string	nextFrame(Entity* entity, CombatContext& context);
 		void				jump(Entity* entity, CombatContext& context);
 		void				move(Entity* entity, CombatContext& context, Direction direction);
+		bool				canFlee(Entity* entity) const;
+		bool				staysWhenDefeated(Entity* entity) const;
+		const std::string	getPlayerLoseText(Entity* entity) const;
+		std::optional<std::string>	getSparedTalk(Entity* entity) const;
 
 		// SPARE
 		bool				trySpare(Entity* entity);

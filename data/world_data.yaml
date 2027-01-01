@@ -260,6 +260,24 @@ items:
     type: "consumable"
     hp: 8
 
+  pixel_pudding:
+    name: "Pixel Pudding"
+    description: "A pudding made of tiny square pixels. It wobbles in 8 bits."
+    type: "consumable"
+    hp: 30
+
+  acid_soda:
+    name: "Acid Soda"
+    description: "The favorite soda of the Queen. It fizzes in neon green, don't think about the name."
+    type: "consumable"
+    hp: 45
+
+  firewall_fondue:
+    name: "Firewall Fondue"
+    description: "A hot cheese fondue that burns every virus. Dip with care."
+    type: "consumable"
+    hp: 70
+
   revive_mint:
     name: "Revive Mint"
     description: "Heals a fallen ally to MAX HP. A minty green crystal."
@@ -353,7 +371,7 @@ entities:
         wait_for: "completed"
       - last_stage: 8
     type: "boss"
-    hp: 500
+    hp: 300
 
   sans:
     name: "Sans"
@@ -454,9 +472,11 @@ entities:
     type: "shop"
     stock_shop:
       "ultimate_sword": 100
-      "revive_mint": 30
+      "revive_mint": 67
       "bandage": 7
       "bandage_max": 14
+      "giga_salad": 11
+      "cd_bagel": 16
       "remote": 1
     hp: 999
 
@@ -472,9 +492,14 @@ entities:
     type: "shop"
     stock_shop:
       "saber10": 45
-      "revive_mint": 29
+      "revive_mint": 66
+      "bandage": 6
+      "bandage_max": 13
       "giga_salad": 10
       "cd_bagel": 15
+      "pixel_pudding": 14
+      "acid_soda": 22
+      "firewall_fondue": 33
     hp: 999
 
 # --- QUESTS ---

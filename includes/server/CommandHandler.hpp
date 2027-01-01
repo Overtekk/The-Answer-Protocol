@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:38:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:26:55 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:04:23 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,6 +92,7 @@ class CommandHandler {
 		void	commandHelpGame(TCPSession& session, std::string& argument);
 
 		void	commandGUIShowMoney(TCPSession& session, std::string& argument);
+		void	commandGUIMinigamePause(TCPSession& session, std::string& argument);
 		// combats
 		void	commandCombatAttack(TCPSession& session, std::string& argument);
 		void	commandCombatCheck(TCPSession& session, std::string& argument);

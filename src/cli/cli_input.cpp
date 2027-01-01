@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 12:31:45 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:29:26 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:04:10 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,6 +99,14 @@ std::vector<std::string>	keys_to_commands(const std::string& keys) {
 			continue;
 		}
 
+		// [ENTER]: the player has read the instructions
+		if (keys[i] == '\r' || keys[i] == '\n') {
+			if (is_waiting_ready())
+				commands.push_back(READY_CMD);
+			stop_waiting_ready();
+			continue;
+		}
+
 		// not an arrow
 		if (keys[i] != ESCAPE_KEY || i + 2 >= keys.size() || (keys[i + 1] != '[' && keys[i + 1] != 'O'))
 			continue;
@@ -121,6 +129,12 @@ bool	handle_line(int fd, const std::string& input, bool& quit, bool& clean_on_ok
 	std::string line = translate(input);
 	if (line == QUIT_CMD)
 		quit = true;
+
+	// [ENTER] on an empty line starts the mini game
+	if (line.empty() && is_waiting_ready()) {
+		line = READY_CMD;
+		stop_waiting_ready();
+	}
 
 	clean_on_ok = should_clear(line);
 	return send_line(fd, line);

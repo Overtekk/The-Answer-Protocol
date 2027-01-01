@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 15:41:31 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:34:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,8 @@
 # define QUESTION_TIME_IN_SEC			25
 # define FIRST_TIME_DODGE_TIME_IN_SEC	15
 # define DODGE_TIME_IN_SEC				10
+# define HARD_DODGE_TIME_IN_SEC			5
+# define FASTEST_DODGE_TIME_IN_SEC		3
 
 # define DODGE_RIGHT	"dodge right"
 # define DODGE_LEFT		"dodge left"
@@ -111,7 +113,9 @@ EnemyTurnResult	VirovirokunBehavior::enemyTurn(Player* player, Entity* entity, C
 
 	result.waiting_input = true;
 
-	if (context.first_turn) {
+	if (context.hard_mode)
+		result.time_limit = std::chrono::seconds(std::max(FASTEST_DODGE_TIME_IN_SEC, HARD_DODGE_TIME_IN_SEC - context.hard_level));
+	else if (context.first_turn) {
 		result.time_limit = std::chrono::seconds(FIRST_TIME_DODGE_TIME_IN_SEC);
 		context.first_turn = false;
 	}
@@ -137,7 +141,7 @@ InputResult	VirovirokunBehavior::resolveEnemyTurn(Player* player, Entity *entity
 	int damage = entity->getAttackValue() * (CURE_NEEDED - context.cure_count) / CURE_NEEDED;
 	damage = std::max(1, damage);
 
-	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage));
+	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage, context));
 
 	return result;
 }

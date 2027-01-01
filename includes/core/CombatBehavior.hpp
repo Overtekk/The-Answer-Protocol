@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:03:56 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:44:35 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:04:44 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,6 +52,11 @@ class	CombatBehavior {
 		virtual std::string		nextFrame(CombatContext& context);
 		virtual void			jump(CombatContext& context);
 		virtual void			move(CombatContext& context, Direction direction);
+
+		virtual bool						canFlee() const;
+		virtual bool						staysWhenDefeated() const;
+		virtual std::string					getPlayerLoseText(Enemy* enemy) const;
+		virtual std::optional<std::string>	getSparedTalk(Enemy* enemy) const;
 
 	protected :
 		virtual bool						hasDefaultCheck() const;
