@@ -206,6 +206,7 @@ All the RFC codes are defined with their original number and name. The RFC does 
 | 404 | ROOM_NOT_FOUND | Room not found |
 | 404 | QUEST_NOT_FOUND | Quest not found |
 | 405 | ENTITY_SPARED | The enemy was spared and cannot be attacked again |
+| 405 | ENTITY_DEFEATED | The boss was defeated (it stays in its room) and cannot be attacked again |
 | 405 | NPC_NOT_SHOP | NPC is not a shop |
 | 407 | NPC_NO_DIALOGUE | NPC has nothing to say |
 | 408 | NPC_NOT_IN_ROOM | NPC exists but is in another room |
@@ -300,6 +301,7 @@ Shown when connecting with the username of a saved player.
 | `GROUP JOIN` | Join the group of your last invitation |
 | `GROUP LEAVE` | Leave your group |
 | `GROUP INFO` | Show the name, the leader and the members of your group |
+| `MINIGAMEPAUSE <ON\|OFF>` | Wait or not for `READY` before each combat mini game (`ON` by default, `OFF` for a client that shows the instructions itself, like the GUI) |
 | `HELP [command]` | List the commands or explain one |
 | `QUIT` | Leave the game |
 
@@ -314,6 +316,8 @@ Shown when connecting with the username of a saved player.
 | `STATUS` | Show the health of both fighters |
 | `HELP [command]` | List the commands or explain one |
 
+Before each mini game, the server sends the instructions then `- press [ENTER] to start -`: the mini game (and its timer) starts when the client sends `READY`. The CLI sends it when you press [ENTER].
+
 Some enemies ask for a specific input:
 
 | Input | When | Description |
@@ -323,6 +327,17 @@ Some enemies ask for a specific input:
 | `DODGE <left\|right>` | Turn of Virovirokun | Dodge the syringe before the time limit |
 | `ACT CHECK <1\|2\|3>` | Your turn, against the Swatchlings | Look at the outfit of one Swatchling |
 | `ACT COLD <1\|2\|3>` / `ACT WARM <1\|2\|3>` | Your turn, against the Swatchlings | Make one outfit colder or warmer (blue, green, yellow, orange, red). They can be spared when the three outfits are the same |
+| `ACT IGNORE` | Your turn, against the Guard Dog | The dog comes closer (needed before petting it) |
+| `ACT PET` / `ACT PLAY` | Your turn, against the Guard Dog | Pet it 3 times when it is close, then play with it to make it spareable |
+| `ACT FEED` | Your turn, against the Guard Dog | Once per combat: its next attack hurts half as much |
+| `SPACE` | Turn of the Guard Dog | Jump over the orange bones, stay on the ground for the blue ones |
+| `ACT BOW` | Your turn, against K.Round | Loosen its crown. After 8 bows the crown falls and the combat ends. Each bow makes his attacks harder |
+| `SPACE` | Turn of K.Round (roll) | Jump over K.Round when it rolls 👑, stay on the ground when it bounces 💫 |
+| `UP` / `DOWN` | Turn of K.Round (lanes) | K.Round rolls on 3 lanes: go on the lane where no 👑 comes |
+| `SPACE` | Turn of K.Round (boomerang) | Jump when K.Round 👑 comes, wait when he goes away 💨, he always comes back |
+| Arrows | Turn of K.Round (knights) | Leave the 🐴 and ❗ cells (the knights strike in L) before the 💥 |
+| `ACT CHECK` | Your turn, against the Queen | Her only act: she can't be spared and you can't flee, you have to win |
+| `LEFT` / `RIGHT` | Turn of the Queen (acid bottles) | Leave the column under the ❗ before the bottle falls. Her other turns use the attacks of the other enemies, harder |
 | `UP` / `DOWN` / `LEFT` / `RIGHT` | Turn of the Swatchlings | Move in the grid to avoid the row and the column of the bombs (arrow keys in the CLI client) |
 
 ### Shop
@@ -413,8 +428,10 @@ Kris returns to the Dark World to talk to the Queen: she has stolen their moss, 
 
 | Shop | Items |
 | :--- | :---- |
-| Spamton | Remote (1), Bandage (7), Bandage Max (14), Revive Mint (30), Ultimate Sword (100) |
-| Swatch | Giga Salad (10), cd_bagel (15), Revive Mint (29), Saber10 (45) |
+| Spamton | Remote (1), Bandage (7), Bandage Max (14), Giga Salad (11), cd_bagel (16), Revive Mint (30), Ultimate Sword (100) |
+| Swatch | Bandage (6), Bandage Max (13), Giga Salad (10), cd_bagel (15), Pixel Pudding (14, 30 HP), Acid Soda (22, 45 HP), Firewall Fondue (33, 70 HP), Revive Mint (29), Saber10 (45) |
+
+Spamton sells the same consumables as Swatch, but 1 D$ more expensive. Only Swatch, before the Queen, sells the strong healing items.
 
 Every player starts with a **Spoon** found in their kitchen (2 damage).
 

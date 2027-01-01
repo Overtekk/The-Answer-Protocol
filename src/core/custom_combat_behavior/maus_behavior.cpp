@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:44:29 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 16:13:08 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:34:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,10 @@
 # define TIME_OF_PLAYER_ACT_IN_SEC	3
 # define MIN_NUMBER_OF_MOUSE_DURING_ATTACK	3
 # define MAX_NUMBER_OF_MOUSE_DURING_ATTACK	11
+# define HARD_MIN_NUMBER_OF_MOUSE	7
+# define HARD_MAX_NUMBER_OF_MOUSE	13
+# define HARD_MAX_MOUSE_SPACE	7
+# define HARD_MOUSE_PER_LEVEL	2
 # define TRACK_WIDTH	14
 # define JUMP_FRAME	2
 # define LANDING_FRAMES	2
@@ -60,11 +64,14 @@ EnemyTurnResult				MausBehavior::enemyTurn(Player* player, Entity* entity, Comba
 
 	int position = TRACK_WIDTH - 1;
 
-	context.mause_attacking = _combat_manager.getRandomInt(MIN_NUMBER_OF_MOUSE_DURING_ATTACK, MAX_NUMBER_OF_MOUSE_DURING_ATTACK);
+	if (context.hard_mode)
+		context.mause_attacking = _combat_manager.getRandomInt(HARD_MIN_NUMBER_OF_MOUSE, HARD_MAX_NUMBER_OF_MOUSE) + context.hard_level * HARD_MOUSE_PER_LEVEL;
+	else
+		context.mause_attacking = _combat_manager.getRandomInt(MIN_NUMBER_OF_MOUSE_DURING_ATTACK, MAX_NUMBER_OF_MOUSE_DURING_ATTACK);
 
 	for (int attacking_mause = 0; attacking_mause < context.mause_attacking ; attacking_mause++) {
 		context.mause_pos.push_back(position);
-		position += _combat_manager.getRandomInt(5, 9);
+		position += _combat_manager.getRandomInt(5, context.hard_mode ? std::max(5, HARD_MAX_MOUSE_SPACE - context.hard_level) : 9);
 	}
 
 	result.messages.push_back(MAUSE_GAME_START);
@@ -84,7 +91,7 @@ InputResult					MausBehavior::resolveEnemyTurn(Player* player, Entity *entity, C
 	int max_damage = ((player->getMaxHealth() / 3) * (NUMBER_OF_MAUS - context.maus_caught)) / NUMBER_OF_MAUS;
 	int damage = (max_damage * hit) / context.mause_attacking;
 
-	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage));
+	result.messages.push_back(_combat_manager.enemyDealDamage(player, entity, damage, context));
 
 	return result;
 }

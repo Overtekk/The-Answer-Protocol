@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   commands_game.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 09:27:03 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 16:29:07 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/29 14:01:57 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -415,10 +415,26 @@ void	CommandHandler::commandGroupInfo(TCPSession &session, std::string &argument
 }
 
 
+// FOR GUI : show the money
 void	CommandHandler::commandGUIShowMoney(TCPSession &session, std::string &argument) {
 	std::ignore = argument;
 
 	session.add_msg_to_buffer(_manager.getPlayerMoneyForGUI(session.getUsername()));
+}
+
+
+// FOR GUI : disable the enter waiting command during a battle
+void	CommandHandler::commandGUIMinigamePause(TCPSession &session, std::string &argument) {
+	lower_the_string(argument);
+
+	if (argument != "on" && argument != "off") {
+		session.add_msg_to_buffer(getTCP_OK_operation(helpMinigamePauseCommand));
+		return;
+	}
+
+	bool new_state = argument == "on";
+	_manager.setMinigamePause(session.getUsername(), new_state);
+	session.add_msg_to_buffer(getTCP_OK_operation(new_state ? MINIGAME_PAUSE_ON : MINIGAME_PAUSE_OFF));
 }
 
 
@@ -465,6 +481,7 @@ void	CommandHandler::commandHelpGame(TCPSession &session, std::string &argument)
 		case GameCommand::QUIT:			session.add_msg_to_buffer(getTCP_OK_operation(helpQuitCommand));		break;
 		// gui commands
 		case GameCommand::SHOWMYMONEYPLS:	break;
+		case GameCommand::MINIGAME_PAUSE:	session.add_msg_to_buffer(getTCP_OK_operation(helpMinigamePauseCommand));	break;
 	}
 	return;
 }

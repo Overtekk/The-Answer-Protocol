@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 12:31:36 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/10 17:12:43 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:04:13 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,7 @@ enum class ClientMode {LOGIN, GAME, COMBAT, SHOP};
 static ClientMode client_mode = ClientMode::LOGIN;
 
 static bool key_mode = false;
+static bool waiting_ready = false;
 
 
 // ==========
@@ -56,6 +57,16 @@ static bool key_mode = false;
 // ==========
 bool	is_key_mode() {
 	return key_mode;
+}
+
+
+bool	is_waiting_ready() {
+	return waiting_ready;
+}
+
+
+void	stop_waiting_ready() {
+	waiting_ready = false;
 }
 
 
@@ -107,6 +118,9 @@ void	update_mode(const std::string& line) {
 		key_mode = true;
 	else if (line == "OK " COMBAT_MINIGAME_END)
 		key_mode = false;
+
+	else if (line == "OK " COMBAT_PRESS_ENTER)
+		waiting_ready = true;
 
 	else if (line == "OK " logLeaveShop)
 		client_mode = ClientMode::GAME;

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   gaster_combat.cpp                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 11:04:28 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:59:40 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:02:06 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,6 +81,10 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 		// get the combat stats
 		CombatProgress& combat = it->second;
 
+		// the mini game waits for [ENTER]
+		if (combat.waiting_ready)
+			continue;
+
 		// question over
 		if (combat.turn == CombatTurn::PLAYER && combat.context.answer_deadline && now >= *combat.context.answer_deadline) {
 			CombatMessage message1;
@@ -147,6 +151,18 @@ std::vector<CombatMessage>	GasterManager::updateCombats() {
 
 		// Queue empty: it was the last message
 		if (combat.messages.empty()) {
+			// the player reads the instructions, the mini game starts with [ENTER]
+			if ((combat.waiting_input || combat.context.next_frame) && combat.player->hasMinigamePause()) {
+				combat.waiting_ready = true;
+				result.push_back(message);
+
+				CombatMessage press_enter;
+				press_enter.player_name = name;
+				press_enter.text = COMBAT_PRESS_ENTER;
+				result.push_back(press_enter);
+				continue;
+			}
+
 			// combat continue
 			if (combat.waiting_input)	// waiting for player input (turn of enemy)
 				combat.deadline = now + combat.input_time_limit;
@@ -199,8 +215,8 @@ ReturnState					GasterManager::isEnemyType(const std::string& player_name, const
 		return ReturnState::ENTITY_NOT_IN_PLAYER_ROOM;
 	}
 
-	// check if the entity is enemy type
-	if (entity_in_room->getType() != EnemyType::ENEMY) {
+	// check if the entity is enemy or boss type
+	if (entity_in_room->getType() != EnemyType::ENEMY && entity_in_room->getType() != EnemyType::BOSS) {
 		print_log_warn("GasterManager", errEntityNotEnemy(player_name, entity->getName()));
 		return ReturnState::ENTITY_NOT_ENEMY;
 	}
@@ -209,6 +225,11 @@ ReturnState					GasterManager::isEnemyType(const std::string& player_name, const
 	if (enemy && enemy->hasBeenSpared()) {
 		print_log_warn("GasterManager", errEntityHasBeenSpared(player_name, entity->getName()));
 		return ReturnState::ENTITY_SPARED;
+	}
+
+	if (enemy && enemy->hasBeenDefeated()) {
+		print_log_warn("GasterManager", errEntityHasBeenDefeated(player_name, entity->getName()));
+		return ReturnState::ENTITY_DEFEATED;
 	}
 
 	if (entity_in_room->inCombat()) {
@@ -325,6 +346,12 @@ const std::string			GasterManager::combatEnemyAttack(const std::string &player_n
 
 
 CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name, std::string& rewards_msg) {
+	std::string unused_killed_msg;
+	return checkCombatStatus(player_name, rewards_msg, unused_killed_msg);
+}
+
+
+CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name, std::string& rewards_msg, std::string& killed_msg) {
 	const auto it = _combat_lists.find(player_name);
 	if (it == _combat_lists.end()) {
 		print_log_warn("GasterManager", errCantCheckNoCombat(player_name));
@@ -357,8 +384,22 @@ CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name,
 
 		std::string entity_id = it->second.entity->getID();
 		print_log("GasterManager", logCombatWon(player_name, it->second.entity->getName(), rewards_msg));
-		deleteEntity(it->second.entity);
-		print_log("GasterManager", SuccessEntityDeleted(entity_id));
+
+		// last words of the enemy
+		if (_dialogue_manager.hasKey(entity_id, "killed"))
+			killed_msg = okTalk(it->second.entity->getName(), _dialogue_manager.getLine(entity_id, "killed").value_or(""));
+
+		// the enemy stays in the world but can't be fought again
+		if (enemy && _combat_manager.staysWhenDefeated(enemy)) {
+			enemy->changeDefeatedState(true);
+			enemy->changeAttackedState(false);
+			enemy->setHealth(enemy->getMaxHealth());
+			enemy->setCombat(false);
+		}
+		else {
+			deleteEntity(it->second.entity);
+			print_log("GasterManager", SuccessEntityDeleted(entity_id));
+		}
 		flag = true;
 	}
 	if (flag) {
@@ -366,6 +407,17 @@ CombatStatus				GasterManager::checkCombatStatus(const std::string &player_name,
 		_combat_lists.erase(it);
 	}
 	return result;
+}
+
+
+bool						GasterManager::canFlee(const std::string &player_name) {
+	const auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return false;
+	}
+
+	return _combat_manager.canFlee(it->second.entity);
 }
 
 
@@ -421,8 +473,8 @@ void						GasterManager::finishCombat(const std::string &player_name) {
 	print_log("GasterManager", logCombatEnded(player_name, it->second.entity->getName()));
 	_combat_manager.finishCombat(it->second.player);
 
-	// spared: the enemy leaves the world, like when it is killed
-	if (enemy && enemy->hasBeenSpared()) {
+	// spared: the enemy leaves the world, like when it is killed (a boss stays)
+	if (enemy && enemy->hasBeenSpared() && enemy->getType() != EnemyType::BOSS) {
 		std::string entity_id = enemy->getID();
 		deleteEntity(enemy);
 		print_log("GasterManager", SuccessEntityDeleted(entity_id));
@@ -456,7 +508,7 @@ bool						GasterManager::isWaitingInput(const std::string &player_name) const {
 		return false;
 	}
 
-	if (it->second.waiting_input && it->second.messages.empty())
+	if (it->second.waiting_input && it->second.messages.empty() && !it->second.waiting_ready)
 		return true;
 
 	return false;
@@ -480,6 +532,9 @@ void						GasterManager::addMinigamePress(const std::string &player_name) {
 		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
 		return;
 	}
+
+	if (it->second.waiting_ready)
+		return;
 
 	if (it->second.entity->getBehavior() == EnemyBehavior::KAWKAW && it->second.context.minigame_deadline) {
 		it->second.context.is_space_pressed = true;
@@ -509,8 +564,68 @@ void						GasterManager::addMinigameMove(const std::string &player_name, Directi
 	}
 
 	// only during the attack of the enemy
-	if (it->second.context.next_frame)
+	if (it->second.context.next_frame && !it->second.waiting_ready)
 		_combat_manager.move(it->second.entity, it->second.context, direction);
+}
+
+
+// a mini game started by an act (player turn) waits for [ENTER]
+bool						GasterManager::pauseActMinigame(const std::string &player_name) {
+	const auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return false;
+	}
+
+	if (!it->second.context.minigame_deadline || !it->second.player->hasMinigamePause())
+		return false;
+
+	it->second.waiting_ready = true;
+	it->second.pause_start = std::chrono::steady_clock::now();
+	return true;
+}
+
+
+// the player pressed [ENTER]: the timers start now
+bool						GasterManager::startMinigame(const std::string &player_name) {
+	const auto it = _combat_lists.find(player_name);
+	if (it == _combat_lists.end()) {
+		print_log_warn("GasterManager", errCantAttackNoCombat(player_name));
+		return false;
+	}
+
+	CombatProgress& combat = it->second;
+	if (!combat.waiting_ready)
+		return false;
+
+	const auto now = std::chrono::steady_clock::now();
+	combat.waiting_ready = false;
+
+	// mini game of an act: move the timers of the time of the pause
+	if (combat.context.minigame_deadline) {
+		const auto pause_time = now - combat.pause_start;
+		*combat.context.minigame_deadline += pause_time;
+		if (combat.context.next_number)
+			*combat.context.next_number += pause_time;
+	}
+
+	else if (combat.waiting_input)
+		combat.deadline = now + combat.input_time_limit;
+
+	else if (combat.context.next_frame)
+		combat.context.next_frame = now + std::chrono::milliseconds(FRAME_TIME_IN_MS);
+
+	return true;
+}
+
+
+bool						GasterManager::setMinigamePause(const std::string &player_name, bool new_state) {
+	Player* player = getPlayer(player_name);
+	if (!player)	// already logged by getPlayer()
+		return false;
+
+	player->setMinigamePause(new_state);
+	return true;
 }
 
 
@@ -590,8 +705,12 @@ void	GasterManager::closeEnemyTurn(CombatProgress &combat) {
 		combat.messages.push("- Your turn -");
 	}
 
-	else if (combat.end_status == CombatStatus::PLAYER_LOSE)
+	else if (combat.end_status == CombatStatus::PLAYER_LOSE) {
+		std::string lose_text = _combat_manager.getPlayerLoseText(combat.entity);
+		if (!lose_text.empty())
+			combat.messages.push(lose_text);
 		combat.messages.push("You lose the combat.");
+	}
 
 	else
 		combat.messages.push("You won the combat.");

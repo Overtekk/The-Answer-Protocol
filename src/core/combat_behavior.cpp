@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   CombatBehavior.cpp                                 :+:      :+:    :+:   */
+/*   combat_behavior.cpp                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 11:15:54 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:45:08 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:03:31 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,6 +94,29 @@ void		CombatBehavior::jump(CombatContext&) {}
 
 
 void		CombatBehavior::move(CombatContext&, Direction) {}
+
+
+bool		CombatBehavior::canFlee() const {
+	return true;
+}
+
+
+// true if the enemy is not deleted when it is killed
+bool		CombatBehavior::staysWhenDefeated() const {
+	return false;
+}
+
+
+// text said by the enemy when the player dies (nothing by default)
+std::string	CombatBehavior::getPlayerLoseText(Enemy*) const {
+	return "";
+}
+
+
+// line said by the enemy when it has been spared (normal dialogues by default)
+std::optional<std::string>	CombatBehavior::getSparedTalk(Enemy*) const {
+	return std::nullopt;
+}
 
 
 // ============================================================================

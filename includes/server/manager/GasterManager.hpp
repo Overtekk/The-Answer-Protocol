@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:52:27 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:25:38 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:34:00 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,7 @@ struct TalkResult {
 
 // Combat logic
 enum class CombatTurn {PLAYER, ENTITY, NONE};
-inline constexpr std::chrono::milliseconds	COMBAT_CLOCK_DELAY{1000};
+inline constexpr std::chrono::milliseconds	COMBAT_CLOCK_DELAY{600};
 
 // A message to send to a player (the server writes it in the session of the player).
 struct CombatMessage {
@@ -67,6 +67,9 @@ struct CombatProgress {
 	bool									waiting_input = false;
 	std::chrono::milliseconds				input_time_limit{0};
 	std::chrono::steady_clock::time_point	deadline;
+	// the mini game waits for the player to press [ENTER]
+	bool									waiting_ready = false;
+	std::chrono::steady_clock::time_point	pause_start;
 };
 
 
@@ -179,6 +182,8 @@ class GasterManager {
 		const std::string			combatPlayerAttack(const std::string& player_name);
 		const std::string			combatEnemyAttack(const std::string& player_name);
 		CombatStatus				checkCombatStatus(const std::string& player_name, std::string& rewards_msg);
+		CombatStatus				checkCombatStatus(const std::string& player_name, std::string& rewards_msg, std::string& killed_msg);
+		bool						canFlee(const std::string& player_name);
 		bool						tryFlee(const std::string& player_name);
 		bool						trySpare(const std::string& player_name, std::string& rewards_msg);
 		void						finishCombat(const std::string& player_name);
@@ -186,6 +191,9 @@ class GasterManager {
 		bool						isWaitingInput(const std::string& player_name) const;
 		bool						isInMinigame(const std::string& player_name) const;
 		void						addMinigamePress(const std::string& player_name);
+		bool						pauseActMinigame(const std::string& player_name);
+		bool						startMinigame(const std::string& player_name);
+		bool						setMinigamePause(const std::string& player_name, bool new_state);
 		void						addMinigameMove(const std::string& player_name, Direction direction);
 		std::vector<std::string>	combatEnemyInput(const std::string& player_name, const std::string& input);
 		CombatTurn					getCombatWhoTurn(const std::string& player_name);

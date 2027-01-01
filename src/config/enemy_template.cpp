@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 09:41:20 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:24:11 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:23:01 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -139,9 +139,13 @@ const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 			{ "act_bow", "You bowed to K. ROUND." },
 			{ "act_bow_result", "It bowed back. Its crown loosened a little." },
 			{ "check_bow_1", "Its crown start to move." },
-			{ "check_bow_2", "Its crown is moving." },
-			{ "check_bow_3", "Its crown is at the edge." },
-			{ "check_bow_4", "Its crown start to fall." },
+			{ "check_bow_2", "Its crown is moving a bit." },
+			{ "check_bow_3", "Its crown is moving a bit more." },
+			{ "check_bow_4", "Its crown is moving at lot." },
+			{ "check_bow_5", "Its crown is moving at lot more." },
+			{ "check_bow_6", "Its crown is almost not on his head." },
+			{ "check_bow_7", "Its crown start to fall." },
+			{ "check_bow_8", "Its crown is at the edge." },
 			{ "low_hp", "K.Round's shuffle becomes lethargic." },
 			{ "spare", "K.Round lose his crown. He run away." }
 		} } },
@@ -161,7 +165,10 @@ const EnemyTemplate* find_enemy_template(const std::string& entity_id) {
 			{ "neutral_1", "The skyline echoes with regal laughter." },
 			{ "neutral_2", "The fountain flows ominously." },
 			{ "neutral_3", "Smells like overclocked high heels." },
-			{ "neutral_4", "Moss feels you with DETERMINATION." }
+			{ "neutral_4", "Moss feels you with DETERMINATION." },
+			{ "player_lose", "The Queen laughs: \"Hahaha! Is that all? Come back when you are a bit more fun!\"" },
+			{ "half_hp", "The Queen enjoys the show, but she needs more. Her attacks will be harder!" },
+			{ "quarter_hp", "The Queen's enjoyment is on the edge. Her attacks will be monstrous!" }
 		} } }
 	};
 

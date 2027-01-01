@@ -6,7 +6,7 @@
 /* By: roandrie <roandrie@student.42lehavre.fr   +#+  +:+       +#+        */
 /*                                             +#+#+#+#+#+   +#+           */
 /* Created: 2026/09/21 14:06:43 by roandrie        #+#    #+#              */
-/* Updated: 2026/11/23 15:07:08 by roandrie        ###   ########.fr       */
+/* Updated: 2026/12/29 13:52:26 by roandrie        ###   ########.fr       */
 /*                                                                         */
 /* *********************************************************************** */
 
@@ -84,6 +84,9 @@ int	Player::getMoney() const { return _money; }
 int	Player::getMagicValue() const { return _magic; }
 
 
+bool	Player::hasMinigamePause() const { return _minigame_pause; }
+
+
 const std::string	Player::getCurrentShop() const { return _current_shop_id; }
 
 
@@ -123,6 +126,9 @@ void	Player::setMagic(int new_value) { _magic = std::max(0, new_value); }
 
 
 void	Player::setCurrentShop(const std::string &entity_id) { _current_shop_id = entity_id; }
+
+
+void	Player::setMinigamePause(bool new_state) { _minigame_pause = new_state; }
 
 
 // ============================================================================

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 14:52:14 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 11:09:17 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:04:33 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,6 +47,7 @@ enum class TCPErrorCode {
 	ALREADY_IN_COMBAT,			// ENTITY IS ALREADY IS A COMBAT
 	NO_MONEY,					// NOT ENOUGHT MONEY
 	ENTITY_SPARED,				// ENTITY HAVE BEEN SPARED
+	ENTITY_DEFEATED,			// ENTITY HAVE BEEN DEFEATED (BUT STAYS IN THE WORLD)
 	EMPTY_CHAT_MESSAGE,			// MESSAGE OF PLAYER IS EMPTY
 	NO_GROUP_INVITATION,
 	ALREADY_INVITED,

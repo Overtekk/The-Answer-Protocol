@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/10 12:30:00 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:28:47 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:04:59 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,8 @@ void	update_mode(const std::string& line);
 
 // * True while a mini game is running: keys are read one by one. *
 bool	is_key_mode();
+bool	is_waiting_ready();
+void	stop_waiting_ready();
 
 // * Tab completion, called by linenoise. *
 void	complete_command(const char* buf, linenoiseCompletions* completions);

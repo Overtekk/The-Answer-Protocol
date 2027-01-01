@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 16:19:49 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/21 15:27:31 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:00:42 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -146,6 +146,7 @@ bool	CommandHandler::parseGameCommand(const std::string& cmd_str, GameCommand& c
 		{"QUESTS",				GameCommand::QUESTS},
 		{"EQUIP",				GameCommand::EQUIP},
 		{"SHOWMYMONEYPLS",		GameCommand::SHOWMYMONEYPLS},
+		{"MINIGAMEPAUSE",		GameCommand::MINIGAME_PAUSE},
 		{"ITEM INFO",			GameCommand::ITEM_INFO},
 		{"HELP",				GameCommand::HELP}
 	};

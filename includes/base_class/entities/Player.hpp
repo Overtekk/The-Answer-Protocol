@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/17 16:05:44 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/16 11:08:30 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:05:05 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,7 @@
 # include "base_class/items/Item.hpp"
 # include "config/Enums.hpp"
 # include "config/Groups.hpp"
+# include "config/config.hpp"
 
 
 # define TIME_IN_MIN_BEFORE_GROUP_INVITE_EXPIRE	2
@@ -45,6 +46,7 @@ class Player : public Entity {
 		Groups*									_group = nullptr;
 		Groups*									_pending_invite = nullptr;
 		bool									_has_pending_invite = false;
+		bool									_minigame_pause = MINIGAME_PAUSE_BY_DEFAULT;
 		std::chrono::steady_clock::time_point	_invite_expiry;
 
 		// Stats
@@ -70,6 +72,7 @@ class Player : public Entity {
 		int							getMoney() const;
 		const std::string			getCurrentShop() const;
 		int							getMagicValue() const;
+		bool						hasMinigamePause() const;
 		Groups*						getGroup();
 		const Groups*				getGroup() const;
 
@@ -82,6 +85,7 @@ class Player : public Entity {
 		void	setMoney(int new_value);
 		void	setMagic(int new_value);
 		void	setCurrentShop(const std::string& entity_id);
+		void	setMinigamePause(bool new_state);
 
 		// --- INVENTORY SYSTEM ---
 		Item* 					addItemToInventory(Item* item);

@@ -6,7 +6,7 @@
 /*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/06 10:10:24 by roandrie          #+#    #+#             */
-/*   Updated: 2026/11/26 11:11:17 by roandrie         ###   ########.fr       */
+/*   Updated: 2026/12/29 14:05:03 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@ class Enemy : public Entity {
 		bool	_have_been_spared = false;
 		bool	_can_be_spared = false;
 		bool	_have_been_attacked = false;
+		bool	_have_been_defeated = false;
 
 	public :
 		// --- CONSTRUCTOR ---
@@ -38,8 +39,10 @@ class Enemy : public Entity {
 		bool	getCanBeSparedState();
 		bool	hasBeenAttacked();
 		bool	hasBeenSpared();
+		bool	hasBeenDefeated();
 
 		void	setCanBeSparedState(bool new_state);
 		void	changeAttackedState(bool new_state);
 		void	changeSparedState(bool new_state);
+		void	changeDefeatedState(bool new_state);
 };

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   TCPEnumsType.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nbuchy <nbuchy@student.42lehavre.fr>       +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 10:33:07 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/17 14:22:17 by nbuchy           ###   ########.fr       */
+/*   Updated: 2026/12/29 14:04:25 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,6 +55,7 @@ enum class GameCommand {
 	QUESTS,
 	EQUIP,
 	SHOWMYMONEYPLS,
+	MINIGAME_PAUSE,
 	ITEM_INFO,
 	HELP,
 };

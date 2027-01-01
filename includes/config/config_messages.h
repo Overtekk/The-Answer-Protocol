@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   config_messages.h                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nomin <nomin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: roandrie <roandrie@student.42lehavre.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/10 11:51:32 by roandrie          #+#    #+#             */
-/*   Updated: 2026/12/22 11:50:16 by nomin            ###   ########.fr       */
+/*   Updated: 2026/12/29 14:04:48 by roandrie         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,6 +30,7 @@
 // ==============
 # define ACT_SUCCESS_FLEE		"You take your shoes and flee with success!"
 # define ACT_FAILED_FLEE		"You slipped on a rock. You didn't succeed!"
+# define ACT_CANT_FLEE			"You can't run away from this fight!"
 # define ACT_COMBAT_WON			"You won the combat."
 # define ACT_COMBAT_LOSE		"You lose the combat."
 # define ACT_SUCCESS_SPARE		"You spared the entity successfully!"
@@ -57,7 +58,9 @@
 # define SERVER_ASK_USERNAME		"Use \"connect [USERNAME]\" to launch the game"
 # define COMBAT_MINIGAME_START		"- combat minigame started -"
 # define COMBAT_MINIGAME_END		"- combat minigame ended -"
+# define COMBAT_PRESS_ENTER			"- press [ENTER] to start -"
 # define SPACE_CMD					"SPACE"
+# define READY_CMD					"READY"
 # define UP_CMD						"UP"
 # define DOWN_CMD					"DOWN"
 # define LEFT_CMD					"LEFT"
@@ -211,6 +214,9 @@ inline std::string	logCombatEnded(const std::string& player_name, const std::str
 # define helpConnectCommand		"CONNECT: Connect you to the game with the provided username."
 # define helpHelpCommand		"HELP: give information about a command."
 # define helpQuitCommand		"QUIT: leave the game."
+# define helpMinigamePauseCommand	"MINIGAMEPAUSE [ON/OFF]: wait for [ENTER] before each combat mini game (for the GUI)."
+# define MINIGAME_PAUSE_ON		"The mini games wait for [ENTER] before starting."
+# define MINIGAME_PAUSE_OFF		"The mini games start right away."
 
 # define helpLookCommand		"LOOK: give informations about the current room (name, rooms connexion, players, items, entities...)"
 # define helpMoveCommand		"MOVE: move to the next room using \"NORTH\", \"EAST\", \"WEST\", \"SOUTH\" if possible."
@@ -304,6 +310,7 @@ inline std::string	errCantGetPlayerRoom(const std::string& player_name) { return
 inline std::string	errEntityNotInRoom(const std::string& player_name, const std::string& entity_name) { return "player \"" + player_name + "\" can't interact with \"" + entity_name + "\": not in the room."; }
 inline std::string	errEntityNotEnemy(const std::string& player_name, const std::string& entity_name) { return "player \"" + player_name + "\" can't fight \"" + entity_name + "\": not an enemy."; }
 inline std::string	errEntityAlreadyInCombat(const std::string& player_name, const std::string& entity_name) { return "player \"" + player_name + "\" can't fight \"" + entity_name + "\": already in a combat."; }
+inline std::string	errEntityHasBeenDefeated(const std::string& player_name, const std::string& entity_name) { return "player \"" + player_name + "\" can't fight \"" + entity_name + "\": it has been defeated previously."; }
 inline std::string	errEntityHasBeenSpared(const std::string& player_name, const std::string& entity_name) { return "player \"" + player_name + "\" can't fight \"" + entity_name + "\": it has been spared previously."; }
 inline std::string	errEntityNotShop(const std::string& entity_name) { return "\"" + entity_name + "\" not a shop."; }
 inline std::string	errItemNotInRoom(const std::string& player_name, const std::string& item_name) { return "player \"" + player_name + "\" can't take item \"" + item_name + "\": not in the room."; }
